@@ -1,4 +1,4 @@
-import { CircuitBoard, Zap, Gauge, Radio, Server, Code, Terminal, Activity, Wrench, LayoutDashboard } from 'lucide-react';
+import { CircuitBoard, Zap, Gauge, Radio, Server, Code, Activity, Wrench, LayoutDashboard } from 'lucide-react';
 
 export type ProjectCategory = 'SAE' | 'INDEPENDANT';
 

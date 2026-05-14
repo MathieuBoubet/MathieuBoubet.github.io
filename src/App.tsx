@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+
 import Lenis from 'lenis';
-import { Linkedin, Mail, PenTool, CheckCircle2, Cpu, Github, Activity, Target, FileText } from 'lucide-react';
+import { Linkedin, Mail, PenTool, CheckCircle2, Cpu, Github, Activity, FileText } from 'lucide-react';
 import ProjectModal from './components/ProjectModal';
 import ProjectCard from './components/ProjectCard';
 import Hero from './components/Hero';
