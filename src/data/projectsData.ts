@@ -412,8 +412,8 @@ export const projects: Project[] = [
     },
     {
         id: 'saas-leadgen',
-        title: 'Système d\'Acquisition de Données',
-        titleEn: 'Data Acquisition System',
+        title: 'Système d\'Acquisition de Données Leboncoin',
+        titleEn: 'Leboncoin Data Acquisition System',
         subtitle: 'Automatisation & Dashboard',
         subtitleEn: 'Automation & Dashboard',
         category: 'INDEPENDANT',
@@ -435,11 +435,11 @@ export const projects: Project[] = [
                 descriptionEn: "Architecture of the extraction engine and interface.",
                 details: [
                     "Développer un moteur de scraping asynchrone pour l'extraction massive de données.",
-                    "Modéliser la base de données et l'interface utilisateur orientée business (Analytics)."
+                    "Modéliser la base de données et l'interface utilisateur orientée business."
                 ],
                 detailsEn: [
                     "Develop an asynchronous scraping engine for massive data extraction.",
-                    "Model the database and business-oriented user interface (Analytics)."
+                    "Model the database and business-oriented user interface."
                 ],
                 color: 'text-emerald-400'
             },

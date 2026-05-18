@@ -9,10 +9,76 @@ import Timeline from './components/Timeline';
 import { projects, type Project } from './data/projectsData';
 import { useLanguage } from './context/LanguageContext';
 
+export type Interest = {
+  id: string;
+  type: 'PRO' | 'PERSO';
+  image: string;
+  title: string;
+  titleEn: string;
+  description: string;
+  descriptionEn: string;
+};
+
+const interestsData: Interest[] = [
+  // PRO
+  {
+    id: 'pro1', type: 'PRO', image: '/su33.jpg',
+    title: 'Électronique d\'Aviation & Télémétrie', titleEn: 'Aviation Electronics & Telemetry',
+    description: "Je voue un intérêt prononcé pour l'étude des architectures électroniques embarquées, notamment dans l'aéronautique militaire (chasseurs de pointe, systèmes de guidage). Je me passionne pour la théorie derrière le traitement du signal radar et les autodirecteurs infrarouges. Cette curiosité technique aiguise mon esprit d'analyse fonctionnelle sur des systèmes hautement complexes. C'est une démarche d'apprentissage continu qui nourrit directement mes compétences en conception, particulièrement dans les domaines des radiofréquences et de l'acquisition de données.",
+    descriptionEn: "I have a strong interest in the study of embedded electronic architectures, particularly in military aeronautics (advanced fighter jets, guidance systems). I am passionate about the theory behind radar signal processing and infrared seekers. This technical curiosity sharpens my functional analysis skills on critical and highly complex systems. It is a continuous learning process that directly feeds my design skills, particularly in the fields of radio frequencies and data acquisition."
+  },
+  {
+    id: 'pro2', type: 'PRO', image: 'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?q=80&w=2069&auto=format&fit=crop',
+    title: 'Rétro-ingénierie & Maintenance', titleEn: 'Reverse Engineering & Maintenance',
+    description: "La rétro-ingénierie et la réparation de systèmes électroniques et mécaniques (carte de flipper, robot de piscine, protocoles de communication) sont pour moi des exercices très stimulants. J'aime décortiquer le fonctionnement intime d'un équipement en panne pour identifier la cause racine et effectuer les opérations correctives adéquates. Cette pratique forge une méthodologie de diagnostic rigoureuse, une capacité de résolution de problèmes poussée, et une patience à toute épreuve face à des systèmes non documentés, tout en m'exerçant à restaurer la fiabilité d'équipements industriels et de loisir.",
+    descriptionEn: "Reverse engineering and repairing electronic and mechanical systems (pinball boards, robot cleaners, communication protocols) are very stimulating exercises for me. I enjoy dissecting the intimate workings of faulty equipment to identify the root cause and perform the appropriate corrective actions. This practice builds a rigorous diagnostic methodology, strong problem-solving skills, and unfailing patience when faced with undocumented systems, while helping me to restore the reliability of industrial and leisure equipment."
+  },
+  {
+    id: 'pro3', type: 'PRO', image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=2070&auto=format&fit=crop',
+    title: 'Scripting & Automatisation', titleEn: 'Scripting & Automation',
+    description: "Je conçois quelques scripts pour automatiser la gestion d'infrastructures et l'optimisation des ressources. Qu'il s'agisse de réguler l'énergie via des flux d'API domotiques, de configurer des systèmes d'exploitation ou de déployer des chaînes logicielles en bloc, j'aborde l'informatique avec une logique d'industrialisation et d'automatisation. Cet attrait pour le scripting développe ma rigueur dans l'application de procédures d'installation simples mais souvent chronophages, et ma capacité à éliminer les tâches répétitives pour gagner en efficacité.",
+    descriptionEn: "I design several scripts to automate infrastructure management and resource optimization. Whether it involves regulating energy via home automation API streams, configuring operating systems, or deploying software chains in bulk, I approach IT with an industrialization mindset and automation. This attraction to scripting develops my rigor in applying simple but often time-consuming installation procedures and my ability to eliminate repetitive tasks to gain efficiency."
+  },
+  {
+    id: 'pro4', type: 'PRO', image: '/solvia.jpg',
+    title: 'Architecture Web & SaaS (Solvia)', titleEn: 'Web Architecture & SaaS (Solvia)',
+    description: "Je conçois et développe des solutions applicatives distribuées de bout en bout, de la modélisation de bases de données jusqu'au déploiement sur des infrastructures cloud modernes. Cette expertise s'est concrétisée par le développement de ProspectIA sous l'entité Solvia : un SaaS complet pour professionnel de l'immobilier combinant des pipelines d'extraction asynchrone de données à haute performance et un dashboard analytique centralisé. Plus qu'un simple projet technique, cette réalisation démontre ma capacité à développer et livrer un produit fini répondant aux exigences et au cahier des charges de véritables professionnels du secteur.",
+    descriptionEn: "I design and develop end-to-end distributed application solutions, from database modeling to deployment on modern cloud infrastructures. This expertise materialized through the development of ProspectIA under the Solvia entity: a complete SaaS for real estate professionals combining high-performance asynchronous data extraction pipelines and a centralized analytical dashboard. More than just a technical project, this achievement demonstrates my ability to develop and deliver a finished product meeting the strict requirements and specifications of real industry professionals."
+  },
+  // PERSO
+  {
+    id: 'perso1', type: 'PERSO', image: '/running.jpg',
+    title: 'Course à pied & Endurance', titleEn: 'Running & Endurance',
+    description: "Je pratique la course à pied de manière très régulière depuis 1 an, avec pour objectif de finir un marathon en moins de 3h30. Ce qui me plaît particulièrement dans cette discipline, c'est la recherche perpétuelle de l'amélioration et le dépassement de soi au quotidien. L'entraînement forge l'endurance et la résilience : il apprend à persévérer face à la douleur physique et mentale, où l'abandon n'est jamais une option. Ma récente victoire de catégorie lors de ma plus longue course officielle est venue récompenser cet engagement. Au-delà de la condition physique, ce sport m'apporte une structure et une rigueur mentale solides, des atouts précieux qui m'accompagnent dans tous mes projets professionnels comme personnels.",
+    descriptionEn: "I have been practicing endurance running on a very regular basis for the past year, with the goal of completing a marathon in under 3:30. What I particularly enjoy about this discipline is the continuous quest for self-improvement on a daily basis. Training builds endurance and resilience: it teaches you to persevere through physical and mental pain, where quitting is never an option. My recent category win in my longest official race rewarded this commitment. Beyond mere physical fitness, this sport provides me with solid structure and mental rigor, valuable assets that support me in all my professional and personal projects."
+  },
+  {
+    id: 'perso2', type: 'PERSO', image: 'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?q=80&w=2071&auto=format&fit=crop',
+    title: 'Échecs & Analyse Stratégique', titleEn: 'Chess & Strategic Analysis',
+    description: "Je joue aux échecs très régulièrement en ligne sur Chess.com et au sein d'un groupe d'amis depuis plus de 5 ans. Ma pratique se concentre particulièrement sur l'étude approfondie des structures d'ouvertures, le calcul tactique de variantes de jeu sous la pression du temps avec les formats Blitz et Rapide, et l'évaluation continue des positions. Ce jeu m'exerce à la prise de décision rapide et à l'analyse stratégique. Il forge une forte capacité de réflexion logique face à des situations comportant de multiples variables changeantes. Gérer son temps sous stress tout en conservant une objectivité absolue sur ses propres erreurs sont des compétences clés que le jeu m'aide à consolider.",
+    descriptionEn: "I have been playing chess very regularly online on Chess.com and with a group of friends for over 5 years. My practice focuses particularly on the in-depth study of opening structures, tactical calculation of game variations under time pressure with the Blitz and Rapid formats, and continuous position evaluation. This game trains me in rapid decision-making and strategic analysis. It builds a strong capacity for logical thinking in situations with multiple changing variables. Managing time under stress while maintaining absolute objectivity regarding one's own mistakes are key skills that chess helps me consolidate."
+  },
+  {
+    id: 'perso3', type: 'PERSO', image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=2070&auto=format&fit=crop',
+    title: 'Immersion Internationale & Adaptabilité', titleEn: 'International Immersion & Adaptability',
+    description: "Dans le cadre de mon stage de BUT, j'ai eu l'opportunité d'effectuer un séjour prolongé au Japon à Tokyo. Si l'IUT facilite la mise en relation pour le stage, j'ai dû gérer la totalité de mon voyage en parfaite autonomie. Cette immersion m'a demandé d'organiser l'intégralité de la logistique dans un environnement totalement nouveau. Au-delà du défi personnel, cette expérience m'a poussé à surmonter la barrière linguistique au quotidien et à faire preuve d'une grande flexibilité face à des contraintes culturelles radicalement différentes. Savoir s'adapter, résoudre des problèmes logistiques imprévus et s'intégrer rapidement dans un nouvel écosystème sont des atouts relationnels et managériaux essentiels que j'ai pu forger sur le terrain.",
+    descriptionEn: "As part of my BUT internship, I had the opportunity to undertake an extended stay in Tokyo, Japan. While the IUT facilitated the initial internship connection, I had to manage my entire trip completely independently. This immersion required me to organize all logistics in a completely new environment. Beyond the personal challenge, this experience pushed me to overcome the daily language barrier and demonstrate great flexibility in the face of radically different cultural constraints. Knowing how to adapt, solve unforeseen logistical problems, and quickly integrate into a new ecosystem are essential interpersonal and managerial skills that I was able to forge in the field."
+  },
+  {
+    id: 'perso4', type: 'PERSO', image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=2070&auto=format&fit=crop',
+    title: 'E-sport & Stratégie d\'Équipe', titleEn: 'E-sports & Team Strategy',
+    description: "Je pratique régulièrement le jeu vidéo en équipe sur des titres compétitifs (Rainbow Six, Overwatch, League of Legends). Cette pratique forge des compétences essentielles de communication sous pression et de prise de décision rapide. Elle m'exerce à traiter un flux important d'informations visuelles et auditives en temps réel pour opérer des choix tactiques optimaux. De plus, elle développe un leadership distribué : je suis capable d'alterner de manière fluide entre une position de commandement, pour formuler des directives stratégiques claires, et une position d'exécution rigoureuse lorsque la situation l'exige. Cette habitude d'agir de façon synchronisée face à l'imprévu constitue un véritable atout pour la conduite de projets techniques collaboratifs.",
+    descriptionEn: "I regularly play team-based video games on competitive titles (Rainbow Six, Overwatch, League of Legends). This practice builds essential skills in communication under pressure and rapid decision-making. It trains me to process a lot of visual and auditory information in real-time to make optimal tactical choices. Furthermore, it develops distributed leadership: I am able to fluidly alternate between a command position, formulating clear strategic directives, and a rigorous execution role when the situation demands it. This habit of acting synchronously in the face of the unexpected is a real asset for leading collaborative technical projects."
+  }
+];
+
+
 function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [projectFilter, setProjectFilter] = useState<'TOP6' | 'ALL' | 'SAE' | 'INDEPENDANT'>('TOP6');
+  const [interestTab, setInterestTab] = useState<'PRO' | 'PERSO'>('PRO');
+  const [selectedInterest, setSelectedInterest] = useState<Interest | null>(null);
   const { lang, setLang, t } = useLanguage();
 
   useEffect(() => {
@@ -80,9 +146,10 @@ function App() {
           <div className="hidden md:flex gap-8">
             <a href="#presentation" className="text-sm font-medium text-accent/80 hover:text-primary transition-colors">{t('Présentation', 'About')}</a>
             <a href="#competences" className="text-sm font-medium text-accent/80 hover:text-primary transition-colors">{t('Compétences', 'Skills')}</a>
-            <a href="#experience" className="text-sm font-medium text-accent/80 hover:text-primary transition-colors">{t('Expérience', 'Experience')}</a>
             <a href="#parcours" className="text-sm font-medium text-accent/80 hover:text-primary transition-colors">{t('Parcours', 'Education')}</a>
+            <a href="#experience" className="text-sm font-medium text-accent/80 hover:text-primary transition-colors">{t('Expérience', 'Experience')}</a>
             <a href="#projets" className="text-sm font-medium text-accent/80 hover:text-primary transition-colors">{t('Projets', 'Projects')}</a>
+            <a href="#interets" className="text-sm font-medium text-accent/80 hover:text-primary transition-colors">{t('Intérêts', 'Interests')}</a>
             <a href="#contact" className="text-sm font-medium text-accent/80 hover:text-primary transition-colors">{t('Contact', 'Contact')}</a>
           </div>
           <div className="flex gap-2 text-xs font-bold bg-surfaceElevated border border-white/10 rounded-full px-3 py-1.5 ml-4">
@@ -159,8 +226,8 @@ function App() {
               </div>
               <p className="text-accent/70 font-light leading-relaxed relative z-10">
                 {t(
-                  "Analyse du besoin, architecture système, choix technologiques justifiés (LM35DZ) et conception de cartes électroniques (DCP/DCD).",
-                  "Requirements analysis, system architecture, justified technological choices (LM35DZ) and electronic board design (DCP/DCD)."
+                  "Analyse du besoin, architecture système, choix technologiques justifiés et conception de cartes électroniques.",
+                  "Requirements analysis, system architecture, justified technological choices and electronic board design."
                 )}
               </p>
             </div>
@@ -322,7 +389,7 @@ function App() {
             {projects
               .filter(p => {
                 if (projectFilter === 'TOP6') {
-                  return ['radiogonio', 'saas-leadgen', 'iot-enphase', 'fintech-arbitrage', 'ia-games', 'robot'].includes(p.id);
+                  return ['radiogonio', 'saas-leadgen', 'iot-enphase', 'flipper', 'ia-games', 'robot'].includes(p.id);
                 }
                 if (projectFilter === 'ALL') return true;
                 return p.category === projectFilter;
@@ -343,6 +410,50 @@ function App() {
                   onClick={handleOpenProject}
                 />
               ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4.5 Centres d'intérêts */}
+      <section id="interets" className="py-24 bg-surfaceElevated relative z-10 border-t border-white/5">
+        <div className="container mx-auto px-6 max-w-5xl">
+          <div className="mb-12 text-center">
+            <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-4 uppercase tracking-widest">{t("Centres d'intérêts", "Interests")}</h2>
+            <div className="h-1 w-20 bg-primary mx-auto mb-8"></div>
+
+            {/* Tabs */}
+            <div className="flex justify-center gap-4 mb-12">
+              <button
+                onClick={() => setInterestTab('PRO')}
+                className={`px-6 py-2 rounded-full font-bold text-sm uppercase tracking-wider transition-all duration-300 border ${interestTab === 'PRO' ? 'bg-primary border-primary text-white shadow-[0_0_15px_rgba(var(--color-primary),0.5)]' : 'bg-surfaceElevated border-white/10 text-accent/60 hover:border-primary/50 hover:text-white'}`}
+              >
+                {t('Professionnel', 'Professional')}
+              </button>
+              <button
+                onClick={() => setInterestTab('PERSO')}
+                className={`px-6 py-2 rounded-full font-bold text-sm uppercase tracking-wider transition-all duration-300 border ${interestTab === 'PERSO' ? 'bg-primary border-primary text-white shadow-[0_0_15px_rgba(var(--color-primary),0.5)]' : 'bg-surfaceElevated border-white/10 text-accent/60 hover:border-primary/50 hover:text-white'}`}
+              >
+                {t('Personnel', 'Personal')}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {interestsData.filter(i => i.type === interestTab).map(interest => (
+              <div
+                key={interest.id}
+                onClick={() => setSelectedInterest(interest)}
+                className="group relative cursor-pointer rounded-2xl overflow-hidden aspect-square border border-white/10 shadow-glass hover:border-primary/50 transition-all duration-500"
+              >
+                <img src={interest.image} alt={interest.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-60 group-hover:opacity-100" />
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent opacity-90 group-hover:opacity-70 transition-opacity duration-500"></div>
+                <div className="absolute inset-0 p-6 flex flex-col justify-end transform group-hover:-translate-y-2 transition-transform duration-500">
+                  <h3 className="text-xl font-bold text-white uppercase tracking-wider text-center leading-snug">
+                    {lang === 'fr' ? interest.title : interest.titleEn}
+                  </h3>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -388,6 +499,34 @@ function App() {
         onClose={handleCloseModal}
         project={selectedProject}
       />
+
+      {/* Modal Centres d'intérêts */}
+      {selectedInterest && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+          <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setSelectedInterest(null)}></div>
+          <div className="relative bg-surfaceElevated border border-white/10 rounded-2xl overflow-hidden w-full max-w-2xl shadow-2xl flex flex-col max-h-[90vh]">
+            <button
+              onClick={() => setSelectedInterest(null)}
+              className="absolute top-4 right-4 p-2 bg-black/50 hover:bg-primary text-white rounded-full transition-colors z-10 border border-white/20"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <div className="h-64 sm:h-80 relative overflow-hidden shrink-0 bg-slate-900">
+              <img src={selectedInterest.image} alt={selectedInterest.title} className="w-full h-full object-cover opacity-80" />
+              <div className="absolute inset-0 bg-gradient-to-t from-surfaceElevated via-surfaceElevated/50 to-transparent"></div>
+              <div className="absolute bottom-8 left-8">
+                <span className="text-xs font-mono text-primary uppercase tracking-widest mb-2 block">{selectedInterest.type === 'PRO' ? t('Professionnel', 'Professional') : t('Personnel', 'Personal')}</span>
+                <h3 className="text-3xl font-bold text-white uppercase tracking-widest">{lang === 'fr' ? selectedInterest.title : selectedInterest.titleEn}</h3>
+              </div>
+            </div>
+            <div className="p-8 overflow-y-auto">
+              <p className="text-accent/80 font-light leading-relaxed text-justify text-lg">
+                {lang === 'fr' ? selectedInterest.description : selectedInterest.descriptionEn}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
