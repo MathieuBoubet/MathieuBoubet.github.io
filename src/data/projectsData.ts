@@ -35,6 +35,10 @@ export interface Project {
         implanter?: ProjectSection;
         maintenir?: ProjectSection;
     };
+    documents?: { title: string; url: string }[];
+    date?: string;
+    reflection?: string;
+    reflectionEn?: string;
 }
 
 export const projects: Project[] = [
@@ -55,6 +59,14 @@ export const projects: Project[] = [
         tags: ['Radiofréquence', 'Antenne HB9CV', '144 MHz'],
         image: '/antenne.jpg',
         isFlagship: true,
+        date: 'S4',
+        reflection: "Projet d'ingénierie le plus complexe et critique du cursus (haute fréquence). La gestion en binôme a imposé une priorisation stricte des tâches et un haut niveau de responsabilité. Ce projet a validé mon attrait prononcé pour le domaine de la radiofréquence et s'est avéré extrêmement gratifiant à son terme.",
+        reflectionEn: "The most complex and critical engineering project of the curriculum (high frequency). Working in pairs imposed strict task prioritization and a high level of responsibility. This project validated my strong interest in the radio frequency domain and proved extremely rewarding upon completion.",
+        documents: [
+            { title: 'DDC (Dossier de Conception)', url: '/docs/radiogoniometre/B1_DDC_EQ108_V3.pdf' },
+            { title: 'DDV (Dossier de Vérification)', url: '/docs/radiogoniometre/CDR_DDV_EQ108_v1.pdf' },
+            { title: 'DDF (Dossier de Fabrication)', url: '/docs/radiogoniometre/CDR_LCF_Battit.docx.pdf' }
+        ],
         sections: {
             concevoir: {
                 title: 'Concevoir',
@@ -138,6 +150,14 @@ export const projects: Project[] = [
         tags: ['Analogique', 'Logique combinatoire', 'PCB', 'LM35DZ'],
         image: '/tdb.jpg',
         isFlagship: false,
+        date: 'S1',
+        reflection: "Introduction à la méthodologie de projet (SAE). Acquisition des bases fondamentales en rédaction de documentation technique et en dimensionnement de composants électroniques discrets.",
+        reflectionEn: "Introduction to project methodology (SAE). Acquisition of fundamental basics in technical documentation writing and discrete electronic component sizing.",
+        documents: [
+            { title: 'DDC (Dossier de Conception)', url: '/docs/thermometre/Dossier De Conception (DDC).pdf' },
+            { title: 'DDV (Dossier de Vérification)', url: '/docs/thermometre/DDV-Dossier De Vérification.pdf' },
+            { title: 'DDF (Dossier de Fabrication)', url: '/docs/thermometre/TDB_DDF.docx.pdf' }
+        ],
         sections: {
             concevoir: {
                 title: 'Concevoir',
@@ -189,6 +209,14 @@ export const projects: Project[] = [
         tags: ['ATmega328P', 'HC-SR04', 'CNY70', 'Pont en H'],
         image: '/robot.png',
         isFlagship: false,
+        date: 'S3',
+        reflection: "Première approche concrète de la mécatronique et de la robotique. L'intégration matérielle croisée avec le système Arduino a exigé une communication et une structuration d'équipe rigoureuses pour éviter les conflits d'intégration entre les différentes parties du projet.",
+        reflectionEn: "First concrete approach to mechatronics and robotics. Cross-hardware integration with the Arduino system required rigorous team communication and structuring to prevent integration conflicts between different project parts.",
+        documents: [
+            { title: 'DDC (Dossier de Conception)', url: '/docs/robot_sumo/B1_DDC_EQ13_V1.docx.pdf' },
+            { title: 'DDV (Dossier de Vérification)', url: '/docs/robot_sumo/DDV_EQ13.docx.pdf' },
+            { title: 'DDF (Dossier de Fabrication)', url: '/docs/robot_sumo/B2_DDF_EQ13.docx.pdf' }
+        ],
         sections: {
             concevoir: {
                 title: 'Concevoir',
@@ -272,6 +300,14 @@ export const projects: Project[] = [
         tags: ['ATmega328P', 'Infrarouge', 'PWM'],
         image: '/kah.jpg',
         isFlagship: false,
+        date: 'S2',
+        reflection: "Premier projet d'envergure avec des responsabilités asymétriques et des équipes distinctes alignées sur un objectif commun. La gestion en sous-groupes a nécessité une synchronisation continue pour garantir l'aboutissement global. C'est également le projet ayant exigé le plus haut standard de rendus documentaires et de présentations orales.",
+        reflectionEn: "First large-scale project with asymmetric responsibilities and distinct teams aligned on a common goal. Sub-group management required continuous synchronization to guarantee overall success. This was also the project requiring the highest standard of documentation and oral presentations.",
+        documents: [
+            { title: 'DDC (Dossier de Conception)', url: '/docs/kart/KAH_DDC.docx.pdf' },
+            { title: 'DDV (Dossier de Vérification)', url: '/docs/kart/KAH_DDV_EQ31.docx.pdf' },
+            { title: 'DDF (Dossier de Fabrication)', url: '/docs/kart/KAH_DDF.docx.pdf' }
+        ],
         sections: {
             concevoir: {
                 title: 'Concevoir',
@@ -324,6 +360,9 @@ export const projects: Project[] = [
         tags: ['Rétro-ingénierie', 'Maintenance', 'Électromécanique', 'Datasheet'],
         image: '/flipper.png',
         isFlagship: false,
+        date: 'Projet Personnel',
+        reflection: "Premier projet de maintenance appliqué en condition réelle, mené en totale autonomie après deux ans de formation GEII. Résolution de dysfonctionnements complexes à l'intersection de l'électronique et de la mécanique (tests de continuité, rétro-ingénierie, lecture de schémas d'époque). C'est le projet indépendant dont je tire la plus grande fierté technique. Il confirme ma volonté d'évoluer vers la réparation de systèmes critiques si je ne me dirige pas vers le secteur de la défense.",
+        reflectionEn: "First applied maintenance project in real conditions, conducted in total autonomy after two years of GEII training. Resolution of complex malfunctions at the intersection of electronics and mechanics (continuity tests, reverse engineering, reading vintage schematics). This is the independent project I take the most technical pride in. It confirms my desire to evolve towards critical systems repair if I do not head towards the defense sector.",
         sections: {
             verifier: {
                 title: 'Vérifier',
@@ -375,6 +414,9 @@ export const projects: Project[] = [
         tags: ['Intelligence Artificielle', 'Python', 'Algorithmique', 'Logique'],
         image: '/2048_et_snake.png',
         isFlagship: false,
+        date: 'Diplôme Universitaire',
+        reflection: "Environnement de test expérimental pour éprouver différents modèles d'entraînement et architectures d'IA. Mise en application concrète et directe des concepts théoriques étudiés lors du Diplôme Universitaire en Intelligence Artificielle.",
+        reflectionEn: "Experimental test environment to trial different training models and AI architectures. Concrete and direct application of theoretical concepts studied during the University Diploma in Artificial Intelligence.",
         sections: {
             concevoir: {
                 title: 'Concevoir',
@@ -411,57 +453,6 @@ export const projects: Project[] = [
         }
     },
     {
-        id: 'saas-leadgen',
-        title: 'Système d\'Acquisition de Données Leboncoin',
-        titleEn: 'Leboncoin Data Acquisition System',
-        subtitle: 'Automatisation & Dashboard',
-        subtitleEn: 'Automation & Dashboard',
-        category: 'INDEPENDANT',
-        description: "Plateforme d'automatisation d'extraction de données avec tableau de bord analytique intégré conçu pour les professionnels de l'immobilier.",
-        descriptionEn: "Data extraction automation platform with integrated analytical dashboard designed for real estate professionals.",
-        mission: "Concevoir un moteur de scraping asynchrone robuste et une interface d'analyse de campagnes d'acquisition.",
-        missionEn: "Design a robust asynchronous scraping engine and an acquisition campaign analysis interface.",
-        result: "Validé. Extraction massive de données réussie sans blocage et suivi des conversions en temps réel opérationnel.",
-        resultEn: "Validated. Successful massive data extraction without blocking and operational real-time conversion tracking.",
-        tags: ['SaaS', 'Scraping', 'Asynchrone', 'Dashboard', 'UI/UX Analytics'],
-        image: '/solvia.jpg',
-        isFlagship: false,
-        sections: {
-            concevoir: {
-                title: 'Concevoir',
-                titleEn: 'Design',
-                icon: Code,
-                description: "Architecture du moteur d'extraction et de l'interface.",
-                descriptionEn: "Architecture of the extraction engine and interface.",
-                details: [
-                    "Développer un moteur de scraping asynchrone pour l'extraction massive de données.",
-                    "Modéliser la base de données et l'interface utilisateur orientée business."
-                ],
-                detailsEn: [
-                    "Develop an asynchronous scraping engine for massive data extraction.",
-                    "Model the database and business-oriented user interface."
-                ],
-                color: 'text-emerald-400'
-            },
-            verifier: {
-                title: 'Vérifier',
-                titleEn: 'Verify',
-                icon: Gauge,
-                description: "Validation des flux de données et conversions.",
-                descriptionEn: "Validation of data flows and conversions.",
-                details: [
-                    "Évaluer la robustesse du scraping face aux sécurités anti-bot.",
-                    "Valider la précision des métriques d'analyse et des taux de conversion affichés."
-                ],
-                detailsEn: [
-                    "Evaluate the scraping robustness against anti-bot securities.",
-                    "Validate the accuracy of analytical metrics and displayed conversion rates."
-                ],
-                color: 'text-violet-400'
-            }
-        }
-    },
-    {
         id: 'iot-enphase',
         title: 'IoT Green IT',
         titleEn: 'IoT Green IT',
@@ -477,6 +468,12 @@ export const projects: Project[] = [
         tags: ['IoT', 'Python', 'API REST', 'Domotique', 'Hardware Control'],
         image: '/enphase.png',
         isFlagship: false,
+        documents: [
+            { title: 'DDC (Cahier des Charges)', url: '/docs/enphase/DDC_Optimisation_Enphase.pdf' }
+        ],
+        date: 'Projet Personnel',
+        reflection: "Résolution concrète d'une problématique imposée (« consommer moins d'énergie sauf si elle est gratuite »). Prise en charge intégrale du cycle en V : de l'étude de faisabilité à la rédaction d'un cahier des charges sur-mesure, jusqu'au déploiement. C'est mon premier système logiciel abouti répondant de bout en bout à un besoin réel d'optimisation énergétique.",
+        reflectionEn: "Concrete resolution of an imposed problem ('consume less energy unless it is free'). Full ownership of the V-model lifecycle: from feasibility study to the drafting of a custom specification document, up to deployment. This is my first completed software system answering an end-to-end real energy optimization need.",
         sections: {
             concevoir: {
                 title: 'Concevoir',
@@ -528,6 +525,9 @@ export const projects: Project[] = [
         tags: ['JavaScript', 'Python', 'Algorithmique', 'Extraction de Données', 'Big Data'],
         image: '/hypixel.png',
         isFlagship: false,
+        date: 'Projet Personnel',
+        reflection: "Premier développement 100% logiciel exploitant des données externes via API pour générer un avantage concurrentiel (trading en jeu). Bien que parti d'un socle de compétences limité en informatique pure, ce projet m'a forcé à assimiler des concepts avancés (Big Data, tri algorithmique) et à concevoir une interface de visualisation de données hébergée localement.",
+        reflectionEn: "First 100% software development exploiting external data via API to generate a competitive advantage (in-game trading). Although starting from a limited foundation in pure computing, this project forced me to assimilate advanced concepts (Big Data, algorithmic sorting) and to design a locally hosted data visualization interface.",
         sections: {
             concevoir: {
                 title: 'Concevoir',
@@ -558,6 +558,60 @@ export const projects: Project[] = [
                 detailsEn: [
                     "Validate the relevance of system-generated alerts against actual game data.",
                     "Test the application's robustness against a massive amount of incoming information."
+                ],
+                color: 'text-violet-400'
+            }
+        }
+    },
+    {
+        id: 'saas-leadgen',
+        title: 'Système d\'Acquisition de Données Leboncoin',
+        titleEn: 'Leboncoin Data Acquisition System',
+        subtitle: 'Automatisation & Dashboard',
+        subtitleEn: 'Automation & Dashboard',
+        category: 'INDEPENDANT',
+        description: "Plateforme d'automatisation d'extraction de données avec tableau de bord analytique intégré conçu pour les professionnels de l'immobilier.",
+        descriptionEn: "Data extraction automation platform with integrated analytical dashboard designed for real estate professionals.",
+        mission: "Concevoir un moteur de scraping asynchrone robuste et une interface d'analyse de campagnes d'acquisition.",
+        missionEn: "Design a robust asynchronous scraping engine and an acquisition campaign analysis interface.",
+        result: "Validé. Extraction massive de données réussie sans blocage et suivi des conversions en temps réel opérationnel.",
+        resultEn: "Validated. Successful massive data extraction without blocking and operational real-time conversion tracking.",
+        tags: ['SaaS', 'Scraping', 'Asynchrone', 'Dashboard', 'UI/UX Analytics'],
+        image: '/solvia.jpg',
+        isFlagship: false,
+        date: 'Production Réelle',
+        reflection: "Développement pour une véritable entité d'entreprise. Apprentissage intensif de la gestion de crise, de la relation client et de la priorisation critique des bugs. Prise de responsabilité maximale (sécurité logicielle, cadre légal) avec une résolution autonome des problèmes. Implémentation d'un pipeline complet : API, base de données, authentification, gestion des sessions et paiements sécurisés.",
+        reflectionEn: "Development for a real corporate entity. Intensive learning in crisis management, customer relations, and critical bug prioritization. Maximum assumption of responsibility (software security, legal framework) with autonomous problem resolution. Implementation of a complete pipeline: API, database, authentication, session management, and secure payments.",
+        sections: {
+            concevoir: {
+                title: 'Concevoir',
+                titleEn: 'Design',
+                icon: Code,
+                description: "Architecture du moteur d'extraction et de l'interface.",
+                descriptionEn: "Architecture of the extraction engine and interface.",
+                details: [
+                    "Développer un moteur de scraping asynchrone pour l'extraction massive de données.",
+                    "Modéliser la base de données et l'interface utilisateur orientée business."
+                ],
+                detailsEn: [
+                    "Develop an asynchronous scraping engine for massive data extraction.",
+                    "Model the database and business-oriented user interface."
+                ],
+                color: 'text-emerald-400'
+            },
+            verifier: {
+                title: 'Vérifier',
+                titleEn: 'Verify',
+                icon: Gauge,
+                description: "Validation des flux de données et conversions.",
+                descriptionEn: "Validation of data flows and conversions.",
+                details: [
+                    "Évaluer la robustesse du scraping face aux sécurités anti-bot.",
+                    "Valider la précision des métriques d'analyse et des taux de conversion affichés."
+                ],
+                detailsEn: [
+                    "Evaluate the scraping robustness against anti-bot securities.",
+                    "Validate the accuracy of analytical metrics and displayed conversion rates."
                 ],
                 color: 'text-violet-400'
             }

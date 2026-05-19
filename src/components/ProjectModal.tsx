@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, CheckCircle2 } from 'lucide-react';
+import { X, CheckCircle2, FileDown, MessageSquare } from 'lucide-react';
 import type { Project } from '../data/projectsData';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -64,6 +64,11 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ isOpen, onClose, project })
                                         {t('Projet Phare', 'Flagship Project')}
                                     </span>
                                 )}
+                                {project.date && (
+                                    <span className="inline-block px-3 py-1 text-xs font-semibold tracking-wider text-primary uppercase bg-primary/10 border border-primary/20 rounded-full">
+                                        {project.date}
+                                    </span>
+                                )}
                                 {project.tags.map(tag => (
                                     <span key={tag} className="inline-block px-3 py-1 text-xs font-semibold tracking-wider text-slate-300 uppercase bg-slate-800/50 border border-slate-700 rounded-full">
                                         {tag}
@@ -107,6 +112,49 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ isOpen, onClose, project })
                                     </section>
                                 );
                             })}
+                            
+                        {/* Personal Reflection Section */}
+                        {project.reflection && (
+                            <section className="space-y-4 pt-4">
+                                <div className="flex items-center gap-3 text-primary mb-4">
+                                    <MessageSquare size={24} />
+                                    <h3 className="text-2xl font-bold text-white">
+                                        {lang === 'en' ? 'Personal Notes' : 'Note Personnelle'}
+                                    </h3>
+                                </div>
+                                <div className="bg-primary/5 rounded-xl p-6 border-l-4 border-primary">
+                                    <p className="text-slate-300 leading-relaxed font-medium italic">
+                                        "{lang === 'en' && project.reflectionEn ? project.reflectionEn : project.reflection}"
+                                    </p>
+                                </div>
+                            </section>
+                        )}
+                            
+                        {/* Project Documents Section */}
+                        {project.documents && project.documents.length > 0 && (
+                            <section className="space-y-4 pt-4">
+                                <div className="flex items-center gap-3 text-primary mb-4">
+                                    <FileDown size={24} />
+                                    <h3 className="text-2xl font-bold text-white">
+                                        {lang === 'en' ? 'Project Documents' : 'Documents du Projet'}
+                                    </h3>
+                                </div>
+                                <div className="flex flex-wrap gap-4">
+                                    {project.documents.map((doc, idx) => (
+                                        <a
+                                            key={idx}
+                                            href={doc.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-center gap-2 bg-surface/50 hover:bg-slate-700 border border-slate-700 hover:border-primary/50 rounded-xl px-5 py-3 transition-colors duration-200"
+                                        >
+                                            <FileDown size={20} className="text-primary" />
+                                            <span className="text-slate-200 text-sm font-medium">{doc.title}</span>
+                                        </a>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
 
                     </div>
                 </motion.div>

@@ -140,7 +140,10 @@ const ProfileSection = () => {
                                 <div className="absolute -left-[5px] top-2 w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
                                 <span className="text-emerald-400 text-sm font-bold tracking-wider mb-1 block">2024 — 2027 (EN COURS)</span>
                                 <h3 className="text-xl font-bold text-white mb-1">BUT GEII • Électronique et Systèmes Embarqués</h3>
-                                <p className="text-slate-400 text-sm">IUT de Bordeaux</p>
+                                <div className="flex items-center gap-3 mt-2">
+                                    <img src="/GEII.jpg" alt="Logo Université Bordeaux" className="h-8 w-auto rounded border border-slate-700/50" />
+                                    <p className="text-slate-400 text-sm">IUT de Bordeaux</p>
+                                </div>
                             </div>
 
                             {/* Item 2 */}

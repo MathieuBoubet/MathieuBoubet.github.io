@@ -58,7 +58,12 @@ const Timeline: React.FC = () => {
                         <h3 className="text-xl font-bold text-white mb-2">
                             {lang === 'fr' ? item.title : item.titleEn}
                         </h3>
-                        <p className="text-accent/60 mb-2 font-mono text-sm">{lang === 'fr' ? item.location : item.locationEn}</p>
+                        <div className="flex items-center gap-3 mb-2">
+                            {index === 0 && (
+                                <img src="/GEII.jpg" alt="Logo IUT de Bordeaux" className="h-8 w-auto rounded border border-slate-700/50" />
+                            )}
+                            <p className="text-accent/60 font-mono text-sm">{lang === 'fr' ? item.location : item.locationEn}</p>
+                        </div>
                         {(item.description || item.descriptionEn) && (
                             <p className="text-slate-300 leading-relaxed font-light">
                                 {lang === 'fr' ? item.description : item.descriptionEn}
