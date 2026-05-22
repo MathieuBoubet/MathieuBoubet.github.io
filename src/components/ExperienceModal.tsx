@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, MapPin, Calendar, Wrench, ShieldAlert, ChevronLeft, ChevronRight, Activity, Cpu } from 'lucide-react';
+import { X, MapPin, Calendar, Wrench, ChevronLeft, ChevronRight, Activity, Cpu } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface ExperienceModalProps {
