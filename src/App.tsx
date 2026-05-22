@@ -6,6 +6,7 @@ import ProjectModal from './components/ProjectModal';
 import ProjectCard from './components/ProjectCard';
 import Hero from './components/Hero';
 import Timeline from './components/Timeline';
+import ExperienceModal from './components/ExperienceModal';
 import { projects, type Project } from './data/projectsData';
 import { useLanguage } from './context/LanguageContext';
 
@@ -22,10 +23,10 @@ export type Interest = {
 const interestsData: Interest[] = [
   // PRO
   {
-    id: 'pro1', type: 'PRO', image: '/su33.jpg',
-    title: 'Électronique d\'Aviation & Télémétrie', titleEn: 'Aviation Electronics & Telemetry',
-    description: "Je voue un intérêt prononcé pour l'étude des architectures électroniques embarquées, notamment dans l'aéronautique militaire (chasseurs de pointe, systèmes de guidage). Je me passionne pour la théorie derrière le traitement du signal radar et les autodirecteurs infrarouges. Cette curiosité technique aiguise mon esprit d'analyse fonctionnelle sur des systèmes hautement complexes. C'est une démarche d'apprentissage continu qui nourrit directement mes compétences en conception, particulièrement dans les domaines des radiofréquences et de l'acquisition de données.",
-    descriptionEn: "I have a strong interest in the study of embedded electronic architectures, particularly in military aeronautics (advanced fighter jets, guidance systems). I am passionate about the theory behind radar signal processing and infrared seekers. This technical curiosity sharpens my functional analysis skills on critical and highly complex systems. It is a continuous learning process that directly feeds my design skills, particularly in the fields of radio frequencies and data acquisition."
+    id: 'pro1', type: 'PRO', image: '/code.png',
+    title: 'Programmation & Développement Bas Niveau', titleEn: 'Programming & Low-Level Development',
+    description: "Je programme depuis l'âge de 15 ans, avec une prédilection pour les langages orientés objet et bas niveau (Python, C#, C++). Mon apprentissage s'est forgé par la pratique ludique, notamment via le développement de cheats pour jeux vidéo. Cette approche m'a forcé à plonger dans le fonctionnement interne des systèmes : reverse engineering, allocation mémoire, manipulation de pointeurs et injection de code. Elle m'a doté d'une solide logique algorithmique et d'une maîtrise des processus au plus près de la machine.",
+    descriptionEn: "I have been programming since I was 15, with a preference for object-oriented and low-level languages (Python, C#, C++). My learning was forged through playful practice, notably by developing video game cheats. This approach forced me to dive into the internal workings of systems: reverse engineering, memory allocation, pointer manipulation, and code injection. It provided me with strong algorithmic logic and mastery of processes close to the machine."
   },
   {
     id: 'pro2', type: 'PRO', image: 'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?q=80&w=2069&auto=format&fit=crop',
@@ -40,10 +41,10 @@ const interestsData: Interest[] = [
     descriptionEn: "I design several scripts to automate infrastructure management and resource optimization. Whether it involves regulating energy via home automation API streams, configuring operating systems, or deploying software chains in bulk, I approach IT with an industrialization mindset and automation. This attraction to scripting develops my rigor in applying simple but often time-consuming installation procedures and my ability to eliminate repetitive tasks to gain efficiency."
   },
   {
-    id: 'pro4', type: 'PRO', image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=2070&auto=format&fit=crop',
+    id: 'pro4', type: 'PRO', image: '/kicad_schema.png',
     title: 'Conception & Routage PCB', titleEn: 'PCB Design & Routing',
-    description: "Je me passionne pour la transition entre le schéma théorique d'un système et sa réalisation physique à travers la conception de circuits imprimés (PCB). Au-delà de la simple connectique, j'affectionne l'analyse des contraintes physiques du routage : l'optimisation du placement des composants, la gestion de l'intégrité des signaux, l'isolation des pistes de puissance et la conception de plans de masse pour limiter les interférences électromagnétiques (CEM). La maîtrise des outils de CAO (comme Altium Designer ou KiCad) me permet de concevoir des prototypes matériels fiables, prêts à être intégrés dans des systèmes embarqués complexes.",
-    descriptionEn: "I am passionate about the transition from a system's theoretical schematic to its physical realization through Printed Circuit Board (PCB) design. Beyond simple connectivity, I enjoy analyzing the physical constraints of routing: optimizing component placement, managing signal integrity, isolating power tracks, and designing ground planes to limit electromagnetic interference (EMI). Mastering CAD tools (like Altium Designer or KiCad) allows me to design reliable hardware prototypes, ready to be integrated into complex embedded systems."
+    description: "Je me passionne pour la transition entre le schéma théorique d'un système et sa réalisation physique à travers la conception de circuits imprimés (PCB). Au-delà de la simple connectique, j'affectionne l'analyse des contraintes physiques du routage : l'optimisation du placement des composants, la gestion de l'intégrité des signaux, l'isolation des pistes de puissance et la conception de plans de masse pour limiter les interférences électromagnétiques (CEM). La maîtrise de KiCad me permet de concevoir des prototypes matériels fiables, qu'ils soient destinés à des architectures embarquées complexes ou à tout autre type de système électronique sur-mesure.",
+    descriptionEn: "I am passionate about the transition from a system's theoretical schematic to its physical realization through Printed Circuit Board (PCB) design. Beyond simple connectivity, I enjoy analyzing the physical constraints of routing: optimizing component placement, managing signal integrity, isolating power tracks, and designing ground planes to limit electromagnetic interference (EMI). Mastering KiCad allows me to design reliable hardware prototypes, whether intended for complex embedded architectures or any other type of custom electronic system."
   },
   // PERSO
   {
@@ -75,6 +76,7 @@ const interestsData: Interest[] = [
 
 function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [isExperienceModalOpen, setIsExperienceModalOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [projectFilter, setProjectFilter] = useState<'TOP6' | 'ALL' | 'SAE' | 'INDEPENDANT'>('TOP6');
   const [interestTab, setInterestTab] = useState<'PRO' | 'PERSO'>('PRO');
@@ -178,11 +180,11 @@ function App() {
                 {t('Présentation', 'About Me')}
               </h2>
               <div className="h-1 w-20 bg-primary mb-6"></div>
-              <h3 className="text-2xl text-white font-light">{t('Salut !', 'Hi there!')}</h3>
+              <h3 className="text-2xl text-white font-light">{t('Bonjour !', 'Hello!')}</h3>
               <p className="text-accent/80 leading-relaxed text-lg font-light text-justify">
                 {t(
-                  "Je m'appelle Mathieu Boubet et je suis étudiant en BUT Génie Électrique et Informatique Industrielle (GEII), complété par un DU en Intelligence Artificielle. J'occupe aujourd'hui une position hybride entre le Hardware et le Software, travaillant notamment sur la conception de systèmes embarqués, l'exploitation de données et le développement asynchrone. Passionné par les sciences du numérique et les nouvelles technologies, j'aspire à travailler sur des projets d'ingénierie complexes et innovants afin de continuer d'élargir mon expertise technique.",
-                  "My name is Mathieu Boubet and I am a student in Electrical Engineering and Industrial Computing (GEII), complemented by a University Diploma in Artificial Intelligence. Today, I hold a hybrid position between Hardware and Software, working notably on embedded systems design, data mining, and asynchronous development. Passionate about digital sciences and new technologies, I aspire to work on complex and innovative engineering projects to further expand my technical expertise."
+                  "Je m'appelle Mathieu Boubet, étudiant en BUT Génie Électrique et Informatique Industrielle (GEII) complété par un DU en Intelligence Artificielle. Mon profil se situe à l'intersection exacte du matériel et du logiciel. De la conception de circuits imprimés (PCB) et la rétro-ingénierie, jusqu'au développement bas niveau ou orienté objet (C#, C++, Python) et l'intégration de systèmes complexes d'acquisition de données. J'aime comprendre le fonctionnement intime des systèmes pour les optimiser, les réparer ou les détourner. Mon objectif est de relever des défis techniques concrets et de concevoir des solutions fiables, de la carte électronique jusqu'à l'application cloud.",
+                  "My name is Mathieu Boubet, a student in Electrical Engineering and Industrial Computing (GEII) complemented by a diploma in Artificial Intelligence. My profile sits at the exact intersection of hardware and software. From PCB design and reverse-engineering, to low-level or object-oriented development (C#, C++, Python) and the integration of complex data acquisition systems. I love understanding how systems work deep down to optimize, repair, or repurpose them. My goal is to tackle concrete technical challenges and design reliable solutions, from the physical board up to the cloud application."
                 )}
               </p>
               <div className="flex flex-wrap gap-4 pt-4">
@@ -314,40 +316,54 @@ function App() {
           <div className="bg-background border border-white/10 rounded-2xl p-8 md:p-12 shadow-glass hover:border-primary/30 transition-all duration-500 group">
             <div className="flex flex-col md:flex-row gap-8 items-center md:items-start">
               <div className="md:w-1/3 w-full flex-shrink-0">
-                <div className="aspect-video md:aspect-square rounded-xl overflow-hidden bg-slate-800 border border-slate-700 relative">
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-500 p-4 text-center">
-                    <span className="font-mono text-sm uppercase mb-2">[{t('Espace Image', 'Image Placeholder')}]</span>
-                    <span className="text-xs">{t('Photo du stage au Japon', 'Photo of Japan internship')}</span>
-                  </div>
+                <div className="aspect-video md:aspect-square rounded-xl overflow-hidden bg-slate-800 border border-slate-700 relative shadow-glass">
+                  <img src="/TFT.jpg" alt="Projet TFT" className="object-cover w-full h-full opacity-70 hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent pointer-events-none"></div>
                 </div>
               </div>
               <div className="md:w-2/3 space-y-4">
                 <div className="flex flex-wrap items-center gap-3 mb-2">
                   <span className="text-primary font-bold tracking-wider uppercase text-sm">{t('Stage Technique', 'Technical Internship')}</span>
-                  <span className="text-xs font-mono bg-slate-800 text-slate-300 px-2 py-1 rounded">{t('Japon', 'Japan')}</span>
+                  <span className="text-xs font-mono bg-slate-800 text-slate-300 px-2 py-1 rounded border border-slate-700">{t('Japon (Labo. de Recherche)', 'Japan (Research Lab)')}</span>
                 </div>
-                <h3 className="text-3xl font-bold text-white">{t('Stage en Ingénierie', 'Engineering Internship')}</h3>
+                <h3 className="text-2xl md:text-3xl font-bold text-white leading-tight">{t("Conception de Système d'Acquisition & Validation Bioélectronique", 'Acquisition System Design & Bioelectronic Validation')}</h3>
                 <p className="text-accent/70 leading-relaxed font-light text-lg">
                   {t(
-                    "[Description à venir : Objectifs du stage, responsabilités techniques, projets réalisés sur place, immersion et adaptation aux standards industriels japonais.]",
-                    "[Upcoming description: Internship goals, technical responsibilities, projects carried out on-site, immersion and adaptation to Japanese industrial standards.]"
+                    "Conception matérielle et logicielle d'un système d'acquisition de données pour une matrice bioélectronique TFT. J'ai mené le développement du firmware Arduino et de l'interface Python (Tkinter) pour piloter l'extraction des données. Face aux contraintes du protocole de mesure différentiel, j'ai pris l'initiative de redessiner entièrement l'architecture matérielle : routage complet d'un circuit multicouche (PCB 4 couches) sous KiCad, avec intégration d'un module de sécurité par relais opto-isolé (PhotoMOS) et multiplexage optimisé par diodes.",
+                    "Hardware and software design of a data acquisition system for a TFT bioelectronic matrix. I led the development of the Arduino firmware and the Python interface (Tkinter) to control data extraction. Faced with the constraints of the differential measurement protocol, I took the initiative to completely redesign the hardware architecture: full routing of a multilayer circuit (4-layer PCB) in KiCad, integrating a safety module via opto-isolated relay (PhotoMOS) and optimized diode multiplexing."
                   )}
                 </p>
                 <ul className="space-y-2 mt-4">
                   <li className="flex items-start gap-2 text-sm text-slate-300">
                     <span className="text-primary mt-1">▹</span>
-                    {t("Immersion dans un environnement technique et culturel international.", "Immersion in an international technical and cultural environment.")}
+                    {t("Conception et routage de la version finale d'un PCB (V3.1) adapté à de nouvelles contraintes (CEM, différentiel).", "Design and routing of the final version of a PCB (V3.1) adapted to new constraints (EMC, differential).")}
                   </li>
                   <li className="flex items-start gap-2 text-sm text-slate-300">
                     <span className="text-primary mt-1">▹</span>
-                    {t("Analyse et résolution de problématiques spécifiques.", "Analysis and resolution of specific engineering problems.")}
+                    {t("Vérification et validation expérimentale en milieu ionique (Analyseur d'impédance Agilent 4294A).", "Verification and experimental validation in an ionic environment (Agilent 4294A Impedance Analyzer).")}
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-slate-300">
+                    <span className="text-primary mt-1">▹</span>
+                    {t("Maintenance et diagnostic matériel (dépannage CMS, résolution de courts-circuits, ajout de sécurité PhotoMOS).", "Maintenance and hardware diagnostics (SMD troubleshooting, resolving short circuits, adding PhotoMOS security).")}
                   </li>
                 </ul>
+                <button
+                    onClick={() => setIsExperienceModalOpen(true)}
+                    className="mt-6 px-6 py-3 bg-primary text-white font-bold rounded-lg hover:bg-primary/80 transition-colors inline-flex items-center gap-2"
+                >
+                    {t('Explorer en détail', 'Explore in detail')}
+                    <span className="text-xl leading-none">→</span>
+                </button>
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      <ExperienceModal 
+        isOpen={isExperienceModalOpen} 
+        onClose={() => setIsExperienceModalOpen(false)} 
+      />
 
       {/* 4. Projets */}
       <section id="projets" className="py-24 bg-background relative z-10">
