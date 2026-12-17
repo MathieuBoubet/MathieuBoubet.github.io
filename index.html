@@ -3,23 +3,43 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/geii-icon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F4F3EE" />
+  <link rel="icon" type="image/svg+xml" href="/mb-mark.svg" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
 
-  <title>Portfolio Mathieu BOUBET - GEII</title>
-  <meta name="description"
-    content="Portfolio technique de Mathieu Boubet. Projets, architecture et développement informatique." />
+  <title>Mathieu Boubet — Électronique Embarquée, RF & Systèmes IA</title>
+  <meta
+    name="description"
+    content="Portfolio d'ingénierie de Mathieu Boubet (BUT3 GEII, DU IA, Stage Université de Tokyo, Labo IMS, DigitalExpress) : PCB multicouches, radiofréquence, systèmes embarqués, IA appliquée et développement logiciel."
+  />
 
-  <meta property="og:title" content="Mathieu Boubet | Portfolio" />
-  <meta property="og:description" content="Architecture et développement de services web." />
+  <meta property="og:title" content="Mathieu Boubet — Électronique Embarquée, RF & Systèmes IA" />
+  <meta
+    property="og:description"
+    content="Du PCB 4 couches au Cloud : projets en électronique embarquée, RF 144 MHz, bioélectronique (UTokyo), fiabilité hardware, IA et logiciel."
+  />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://mathieuboubet.netlify.app/" />
+  <meta property="og:url" content="https://mathieuboubet.github.io/" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('mb-theme');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#0B0F14');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
 <body>

@@ -1,73 +1,32 @@
-# React + TypeScript + Vite
+# Portfolio — Mathieu Boubet
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Portfolio d'ingénierie interactif (Électronique Embarquée, PCB 4 couches, Radiofréquence/SDR, Fiabilité, IA & Développement Web) conçu pour **PC et mobile** et hébergé directement sur **GitHub Pages** (`https://mathieuboubet.github.io/`).
 
-Currently, two official plugins are available:
+## Stack Technique
+- **React 19 + TypeScript + Vite 7 + React Router** (avec pré-génération statique de toutes les routes pour GitHub Pages sans erreur 404)
+- **Tailwind CSS** — Direction artistique *Precision Hardware Lab* (mode clair papier technique + mode sombre paillasse + scènes 3D obsidienne)
+- **Three.js (Vanilla, lazy-loaded par scène)** — PCB 4 couches éclaté en 3D, banc d'essai rotatif 3D (8 modèles matériels/systèmes procéduraux), signal RF harmonique 3D
+- **Explications interactives** — Schémas d'architecture SVG cliquables (Inspecteur) + 7 simulateurs techniques live
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Commandes
+```bash
+npm install
+npm run dev      # Serveur de développement local
+npm run build    # Vérification TypeScript + build de production + routes statiques GitHub Pages
+npm run preview  # Prévisualisation du build de production
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Ajouter un nouveau projet en 1 minute
+1. Dépose une image (ou lance `node scripts/optimize-media.mjs`) dans `public/media/`.
+2. Ajoute une entrée typée `ProjectEntry` dans le pôle correspondant sous `src/content/projects/` :
+   - `hardwareAndReliability.ts`
+   - `rfAndTelecom.ts`
+   - `embeddedAndIot.ts`
+   - `aiAndSoftware.ts`
+3. Ajoute le slug dans `STATIC_ROUTES` de `vite.config.ts` pour la pré-génération GitHub Pages.
+4. `git push` → le workflow `.github/workflows/deploy.yml` compile et publie automatiquement sur GitHub Pages.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Déploiement sur dépôt racine (`https://mathieuboubet.github.io/`)
+1. Crée (ou renomme) ton dépôt GitHub en **`MathieuBoubet.github.io`**.
+2. Pousse ce projet sur `main` ou `master`.
+3. Dans **Settings → Pages → Build and deployment**, sélectionne **Source : GitHub Actions**.
