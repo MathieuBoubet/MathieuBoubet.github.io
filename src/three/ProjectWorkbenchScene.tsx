@@ -18,6 +18,12 @@ import {
   buildSumoRobotModel,
 } from './models/rfAndIotModels';
 import { buildAiVisionPipelineModel, buildCloudStackModel } from './models/aiAndCloudModels';
+import {
+  buildBathThermometerModel,
+  buildPropellerKartModel,
+  buildRafaleSlrModel,
+  buildSolarGpuControlModel,
+} from './models/specialtyModels';
 import type { Model3DKind } from '../content/projects/schema';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -48,8 +54,16 @@ function buildDetailedArtifact(kind: Model3DKind, accentNum: number): Procedural
       return buildLoRaStationModel(m);
     case 'robotics':
       return buildSumoRobotModel(m);
+    case 'propeller-kart':
+      return buildPropellerKartModel(m);
+    case 'solar-gpu':
+      return buildSolarGpuControlModel(m);
     case 'electromech':
       return buildPinballBenchModel(m);
+    case 'bath-thermometer':
+      return buildBathThermometerModel(m);
+    case 'rafale-slr':
+      return buildRafaleSlrModel(m);
     case 'ai-vision':
       return buildAiVisionPipelineModel(m);
     case 'cloud-fullstack':

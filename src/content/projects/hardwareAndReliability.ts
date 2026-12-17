@@ -631,7 +631,7 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
     period: 'S1 · 2024–2025',
     cover: '/media/tdb-real.webp',
     accentHex: '#10B981',
-    modelKind: 'electromech',
+    modelKind: 'bath-thermometer',
     stageLabel: 'ANALOG DESIGN · LM35DZ · ZERO MCU',
     summary: {
       fr: "Dispositif de sécurité domestique 100 % analogique (0–100 °C) alertant des risques de brûlure infantile via capteur LM35DZ (10 mV/°C) et comparateurs calibrés à 36 °C et 39 °C.",
@@ -702,7 +702,7 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
     period: 'Sept — Oct 2024',
     cover: '/media/tdb-schema.webp',
     accentHex: '#D97706',
-    modelKind: 'electromech',
+    modelKind: 'rafale-slr',
     stageLabel: 'ATTINY45V · NE555P · SUPERCAP 5.4V 1F',
     summary: {
       fr: "Système embarqué bicarte superposée (95×40 mm + 70×40 mm) alimenté par supercondensateur 5,4 V / 1 F générant un bruit réacteur PRNG 16 bits sur ATtiny45V et feux stroboscopiques NE555P.",

@@ -362,7 +362,7 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
     period: 'S2 · 2025',
     cover: '/media/kart-helice.webp',
     accentHex: '#D97706',
-    modelKind: 'robotics',
+    modelKind: 'propeller-kart',
     stageLabel: 'IR 38 KHZ · BC337 POWER · 16.18/20',
     summary: {
       fr: "Système complet de télécommande émettrice et carte réceptrice pilotant direction et propulsion d'un kart à hélice jusqu'à 10 mètres par porteuse infrarouge 38 kHz (note officielle 16,18/20).",
@@ -428,7 +428,7 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
     period: 'Projet Personnel',
     cover: '/media/iot-enphase.webp',
     accentHex: '#D97706',
-    modelKind: 'iot-aquastat',
+    modelKind: 'solar-gpu',
     stageLabel: 'ENPHASE API · PYTHON ASYNC · GPU POWER LIMIT',
     summary: {
       fr: "Système d'asservissement énergétique en Python interrogeant en temps réel les micro-onduleurs solaires Enphase pour ajuster dynamiquement le Power Limit d'un GPU et viser un soutirage réseau de 0 kWh.",

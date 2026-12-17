@@ -13,7 +13,11 @@ export type Model3DKind =
   | 'iot-aquastat'
   | 'iot-lora'
   | 'robotics'
+  | 'propeller-kart'
+  | 'solar-gpu'
   | 'electromech'
+  | 'bath-thermometer'
+  | 'rafale-slr'
   | 'ai-vision'
   | 'cloud-fullstack';
 
