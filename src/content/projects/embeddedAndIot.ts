@@ -343,6 +343,10 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
       { src: '/media/sumo-real-2.webp', caption: { fr: 'Intégration électronique du shield de commande KiCad', en: 'Custom KiCad control shield integration' } },
       { src: '/media/sumo-grafcet.webp', caption: { fr: 'Grafcet de stratégie autonome implémenté sur ATmega328P', en: 'Autonomous strategy Grafcet implemented on ATmega328P' } },
     ],
+    reflection: {
+      fr: "Première approche concrète de la mécatronique et de la robotique. L'intégration matérielle croisée avec le système Arduino a exigé une communication et une structuration d'équipe rigoureuses pour éviter les conflits d'intégration entre les différentes parties du projet.",
+      en: "First concrete approach to mechatronics and robotics. Cross-hardware integration with the Arduino system required rigorous team communication and structuring to prevent integration conflicts between different project parts.",
+    },
     documents: [
       { title: 'DDC — Dossier de Conception', url: '/docs/robot_sumo/B1_DDC_EQ13_V1.docx.pdf', kind: 'PDF' },
       { title: 'DDV — Dossier de Vérification', url: '/docs/robot_sumo/DDV_EQ13.docx.pdf', kind: 'PDF' },
@@ -410,6 +414,10 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
       { title: 'DDV — Dossier de Vérification', url: '/docs/kart/KAH_DDV_EQ31.docx.pdf', kind: 'PDF' },
       { title: 'DDF — Dossier de Fabrication', url: '/docs/kart/KAH_DDF.docx.pdf', kind: 'PDF' },
     ],
+    reflection: {
+      fr: "Premier projet d'envergure avec des responsabilités asymétriques et des équipes distinctes alignées sur un objectif commun. La gestion en sous-groupes a nécessité une synchronisation continue pour garantir l'aboutissement global. C'est également le projet ayant exigé le plus haut standard de rendus documentaires et de présentations orales.",
+      en: "First large-scale project with asymmetric responsibilities and distinct teams aligned on a common goal. Sub-group management required continuous synchronization to guarantee overall success. This was also the project requiring the highest standard of documentation and oral presentations.",
+    },
   },
   {
     slug: 'iot-enphase-gpu',
@@ -468,6 +476,10 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
       },
     ],
     simulator: 'enphase-gpu',
+    reflection: {
+      fr: "Résolution concrète d'une problématique imposée (« consommer moins d'énergie sauf si elle est gratuite »). Prise en charge intégrale du cycle en V : de l'étude de faisabilité à la rédaction d'un cahier des charges sur-mesure, jusqu'au déploiement. C'est mon premier système logiciel abouti répondant de bout en bout à un besoin réel d'optimisation énergétique.",
+      en: "Concrete resolution of an imposed problem ('consume less energy unless it is free'). Full ownership of the V-model lifecycle: from feasibility study to the drafting of a custom specification document, up to deployment. This is my first completed software system answering an end-to-end real energy optimization need.",
+    },
     documents: [
       { title: 'DDC — Cahier des Charges Enphase', url: '/docs/enphase/DDC_Optimisation_Enphase.pdf', kind: 'PDF' },
     ],

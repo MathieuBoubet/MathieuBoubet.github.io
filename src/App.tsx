@@ -7,6 +7,7 @@ import { ProjectsPage } from './pages/ProjectsPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { JourneyPage } from './pages/JourneyPage';
 import { SkillsPage } from './pages/SkillsPage';
+import { AtelierPage } from './pages/AtelierPage';
 import { ContactPage } from './pages/ContactPage';
 
 export function App() {
@@ -21,6 +22,7 @@ export function App() {
               <Route path="/projets/:slug" element={<ProjectDetailPage />} />
               <Route path="/parcours" element={<JourneyPage />} />
               <Route path="/competences" element={<SkillsPage />} />
+              <Route path="/atelier" element={<AtelierPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

@@ -1,6 +1,14 @@
-import React, { Suspense, lazy, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Box, ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Box,
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+} from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import {
   allProjects,
@@ -9,104 +17,261 @@ import {
   projectPoles,
   type ProjectPole,
 } from '../content/projects';
+import ShowroomHallScene from '../three/ShowroomHallScene';
+import ProjectWorkbenchScene from '../three/ProjectWorkbenchScene';
 
-const ProjectWorkbenchScene = lazy(() => import('../three/ProjectWorkbenchScene'));
-
-type FilterKey = 'FLAGSHIP' | 'ALL' | ProjectPole;
+type GridFilter = 'ALL' | 'FLAGSHIP' | ProjectPole;
 
 export const ProjectsPage: React.FC = () => {
   const { t, pick } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const initialPole = searchParams.get('pole') as ProjectPole | null;
-  const [filter, setFilter] = useState<FilterKey>(
-    initialPole && projectPoles.some((p) => p.id === initialPole) ? initialPole : 'ALL'
-  );
-  const [viewMode, setViewMode] = useState<'3d' | 'grid'>(() =>
-    typeof window !== 'undefined' && window.innerWidth < 768 ? 'grid' : '3d'
-  );
-  const [activeIndex, setActiveIndex] = useState(0);
+  const poleParam = searchParams.get('pole') as ProjectPole | null;
+  const viewParam = searchParams.get('view');
 
-  const filtered = useMemo(() => {
-    if (filter === 'FLAGSHIP') return flagshipProjects;
-    if (filter === 'ALL') return allProjects;
-    return allProjects.filter((p) => p.pole === filter);
-  }, [filter]);
+  const activePole: ProjectPole | null =
+    poleParam && projectPoles.some((p) => p.id === poleParam) ? poleParam : null;
 
-  const safeIdx = Math.min(activeIndex, Math.max(filtered.length - 1, 0));
-  const activeProject = filtered[safeIdx] ?? allProjects[0];
+  const isIndexMode = viewParam === 'index';
+  const [gridFilter, setGridFilter] = useState<GridFilter>(activePole ?? 'ALL');
+  const [roomIndex, setRoomIndex] = useState(0);
 
-  const handleFilterChange = (next: FilterKey) => {
-    setFilter(next);
-    setActiveIndex(0);
-    if (next === 'ALL' || next === 'FLAGSHIP') {
-      searchParams.delete('pole');
-      setSearchParams(searchParams, { replace: true });
+  useEffect(() => {
+    setRoomIndex(0);
+    if (activePole) setGridFilter(activePole);
+  }, [activePole]);
+
+  const roomProjects = useMemo(() => {
+    if (!activePole) return [];
+    return allProjects.filter((p) => p.pole === activePole);
+  }, [activePole]);
+
+  const safeRoomIdx = Math.min(roomIndex, Math.max(roomProjects.length - 1, 0));
+  const currentRoomProject = roomProjects[safeRoomIdx];
+
+  const gridProjects = useMemo(() => {
+    if (gridFilter === 'ALL') return allProjects;
+    if (gridFilter === 'FLAGSHIP') return flagshipProjects;
+    return allProjects.filter((p) => p.pole === gridFilter);
+  }, [gridFilter]);
+
+  const openPole = (pole: ProjectPole) => {
+    setSearchParams({ pole });
+  };
+
+  const backToHall = () => {
+    setSearchParams({});
+  };
+
+  const switchToIndex = () => {
+    setSearchParams(activePole ? { pole: activePole, view: 'index' } : { view: 'index' });
+  };
+
+  const switchTo3D = () => {
+    if (gridFilter !== 'ALL' && gridFilter !== 'FLAGSHIP') {
+      setSearchParams({ pole: gridFilter });
     } else {
-      setSearchParams({ pole: next }, { replace: true });
+      setSearchParams({});
     }
   };
 
-  const stepProject = (delta: number) => {
-    setActiveIndex((prev) => (prev + delta + filtered.length) % filtered.length);
-  };
+  // Keyboard left/right inside 3D gallery room
+  useEffect(() => {
+    if (!activePole || isIndexMode || roomProjects.length <= 1) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') {
+        setRoomIndex((prev) => (prev + 1) % roomProjects.length);
+      } else if (e.key === 'ArrowLeft') {
+        setRoomIndex((prev) => (prev - 1 + roomProjects.length) % roomProjects.length);
+      } else if (e.key === 'Escape') {
+        setSearchParams({});
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activePole, isIndexMode, roomProjects.length, setSearchParams]);
 
-  return (
-    <div className="bg-paper pb-20">
-      {/* Page Header & Controls */}
-      <section className="border-b border-hairline bg-surface/60">
-        <div className="mx-auto max-w-editorial px-4 py-10 sm:px-6">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div className="space-y-2">
-              <div className="font-mono text-xs uppercase tracking-wider text-pcb">
-                {t(
-                  `Archive Projets · ${allProjects.length} Réalisations Vérifiées`,
-                  `Project Archive · ${allProjects.length} Verified Builds`
+  /* =====================================================================
+   * MODE 1: FULL-VIEWPORT 3D LAB HALL (4 NAVIGABLE BAYS)
+   * =================================================================== */
+  if (!isIndexMode && !activePole) {
+    return (
+      <div className="relative bg-[#0B0F14]">
+        <ShowroomHallScene onSelectPole={openPole} onSwitchToIndex={switchToIndex} />
+      </div>
+    );
+  }
+
+  /* =====================================================================
+   * MODE 2: FULL-VIEWPORT 3D GALLERY ROOM FOR SELECTED POLE
+   * =================================================================== */
+  if (!isIndexMode && activePole && currentRoomProject) {
+    const poleMeta = getPoleMeta(activePole);
+    return (
+      <div className="relative h-[calc(100vh-4rem)] min-h-[560px] w-full overflow-hidden bg-[#0B0F14]">
+        {/* Full-Bleed 3D Turntable Stage */}
+        <ProjectWorkbenchScene
+          key={currentRoomProject.slug}
+          modelKind={currentRoomProject.modelKind}
+          accentHex={currentRoomProject.accentHex}
+          label={currentRoomProject.stageLabel}
+          fullViewport
+        />
+
+        {/* Top Floating Bar: Single crisp row on desktop, clean 2-row on small mobile */}
+        <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 lg:flex-nowrap">
+          <button
+            type="button"
+            onClick={backToHall}
+            className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0B0F14]/85 px-3.5 py-1.5 font-mono text-xs font-medium text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981]"
+          >
+            <ArrowLeft size={13} />
+            {t('Hall (4 Pôles)', 'Hall (4 Bays)')}
+          </button>
+
+          {/* Clean Scrollable Tabs for ONLY the projects in this pole */}
+          <div className="no-scrollbar pointer-events-auto order-3 flex w-full items-center gap-1 overflow-x-auto rounded-full border border-white/12 bg-[#0B0F14]/85 p-1 backdrop-blur-md lg:order-2 lg:w-auto lg:max-w-[68%]">
+            {roomProjects.map((p, idx) => (
+              <button
+                key={p.slug}
+                type="button"
+                onClick={() => setRoomIndex(idx)}
+                className={`shrink-0 rounded-full px-3 py-1 font-mono text-[11px] transition-colors ${
+                  idx === safeRoomIdx
+                    ? 'bg-[#F4F3EE] font-semibold text-[#0B0F14]'
+                    : 'text-[#9CA8B6] hover:text-white'
+                }`}
+              >
+                0{idx + 1} · {pick(p.title).split('—')[0].trim().slice(0, 18)}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={switchToIndex}
+            className="pointer-events-auto order-2 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0B0F14]/85 px-3.5 py-1.5 font-mono text-xs font-medium text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981] lg:order-3"
+          >
+            <LayoutGrid size={13} />
+            {t('Index', 'Index')}
+          </button>
+        </div>
+
+        {/* Side Prev / Next Chevrons */}
+        {roomProjects.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() =>
+                setRoomIndex((prev) => (prev - 1 + roomProjects.length) % roomProjects.length)
+              }
+              className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0B0F14]/80 text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981] sm:left-6"
+              aria-label={t('Projet précédent', 'Previous project')}
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setRoomIndex((prev) => (prev + 1) % roomProjects.length)}
+              className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0B0F14]/80 text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981] sm:right-6"
+              aria-label={t('Projet suivant', 'Next project')}
+            >
+              <ChevronRight size={20} />
+            </button>
+          </>
+        )}
+
+        {/* Bottom Floating Project Plate & Open CTA */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#0B0F14] via-[#0B0F14]/85 to-transparent px-4 pb-6 pt-12 sm:px-8">
+          <div className="mx-auto flex max-w-editorial flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#9CA8B6]">
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: currentRoomProject.accentHex }}
+                />
+                <span>
+                  {poleMeta.index} · {pick(poleMeta.label)}
+                </span>
+                <span>·</span>
+                <span>{currentRoomProject.period}</span>
+                {currentRoomProject.simulator && (
+                  <span className="rounded bg-[#10B981]/20 px-2 py-0.5 text-[10px] font-semibold text-[#34D399]">
+                    {t('Simulateur Live', 'Live Simulator')}
+                  </span>
                 )}
               </div>
-              <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">
-                {t('Banc d’Essai 3D & Études de Cas', '3D Hardware Workbench & Case Studies')}
+              <h1 className="font-display text-2xl font-bold text-[#F4F3EE] sm:text-3xl">
+                {pick(currentRoomProject.title)}
               </h1>
-              <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-                {t(
-                  'Basculer librement entre le plateau 3D interactif et la vue index filtrable pour inspecter chaque système matériel, RF, embarqué ou logiciel.',
-                  'Switch seamlessly between the interactive 3D turntable workbench and the fast scannable index across hardware, RF, embedded, and AI/web systems.'
-                )}
+              <p className="max-w-2xl text-sm text-[#B2B7BF]">
+                {pick(currentRoomProject.subtitle)}
               </p>
             </div>
 
-            {/* Mode Switcher */}
-            <div className="flex self-start rounded-lg border border-hairline bg-paper p-1 font-mono text-xs md:self-auto">
-              <button
-                type="button"
-                onClick={() => setViewMode('3d')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 font-semibold transition-colors ${
-                  viewMode === '3d' ? 'bg-stage text-[#F4F3EE]' : 'text-muted hover:text-ink'
-                }`}
+            <div className="pointer-events-auto flex items-center gap-3">
+              <div className="hidden gap-2 font-mono text-xs lg:flex">
+                {currentRoomProject.kpis.slice(0, 2).map((kpi, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-lg border border-white/12 bg-white/5 px-3 py-2 backdrop-blur-sm"
+                  >
+                    <div className="tabular-nums font-bold text-[#F4F3EE]">{kpi.value}</div>
+                    <div className="text-[10px] text-[#9CA8B6]">{pick(kpi.label)}</div>
+                  </div>
+                ))}
+              </div>
+
+              <Link
+                to={`/projets/${currentRoomProject.slug}`}
+                className="inline-flex items-center gap-2 rounded-full bg-[#F4F3EE] px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#0B0F14] transition-transform hover:scale-[1.02]"
               >
-                <Box size={14} />
-                {t('Banc 3D', '3D Stage')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 font-semibold transition-colors ${
-                  viewMode === 'grid' ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
-                }`}
-              >
-                <LayoutGrid size={14} />
-                {t('Vue Index', 'Index Grid')}
-              </button>
+                {t("Ouvrir l'étude", 'Open Case Study')}
+                <ArrowRight size={15} />
+              </Link>
             </div>
           </div>
+        </div>
+      </div>
+    );
+  }
 
-          {/* Pole Filter Bar */}
+  /* =====================================================================
+   * MODE 3: CLEAN SCANNABLE EDITORIAL INDEX (ALL 19 PROJECTS)
+   * =================================================================== */
+  return (
+    <div className="bg-paper pb-20">
+      <section className="border-b border-hairline bg-surface/60">
+        <div className="mx-auto max-w-editorial px-4 py-10 sm:px-6">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="space-y-2">
+              <div className="font-mono text-xs uppercase tracking-wider text-pcb">
+                {t(
+                  `Index Complet · ${allProjects.length} Projets Réalisés`,
+                  `Complete Index · ${allProjects.length} Completed Builds`
+                )}
+              </div>
+              <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">
+                {t('Tous les Projets & Études de Cas', 'All Projects & Case Studies')}
+              </h1>
+            </div>
+
+            <button
+              type="button"
+              onClick={switchTo3D}
+              className="inline-flex self-start items-center gap-2 rounded-lg bg-stage px-4 py-2.5 font-mono text-xs font-semibold text-[#F4F3EE] transition-opacity hover:opacity-90 md:self-auto"
+            >
+              <Box size={14} className="text-[#34D399]" />
+              {t('Retour au Hall 3D', 'Back to 3D Showroom')}
+            </button>
+          </div>
+
           <div className="mt-6 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => handleFilterChange('ALL')}
+              onClick={() => setGridFilter('ALL')}
               className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
-                filter === 'ALL'
+                gridFilter === 'ALL'
                   ? 'border-ink bg-ink text-paper'
                   : 'border-hairline bg-surface text-muted hover:border-pcb/50 hover:text-ink'
               }`}
@@ -115,9 +280,9 @@ export const ProjectsPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => handleFilterChange('FLAGSHIP')}
+              onClick={() => setGridFilter('FLAGSHIP')}
               className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
-                filter === 'FLAGSHIP'
+                gridFilter === 'FLAGSHIP'
                   ? 'border-pcb bg-pcb text-white'
                   : 'border-hairline bg-surface text-muted hover:border-pcb/50 hover:text-ink'
               }`}
@@ -131,9 +296,9 @@ export const ProjectsPage: React.FC = () => {
                 <button
                   key={pole.id}
                   type="button"
-                  onClick={() => handleFilterChange(pole.id)}
+                  onClick={() => setGridFilter(pole.id)}
                   className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
-                    filter === pole.id
+                    gridFilter === pole.id
                       ? 'border-pcb bg-pcb text-white'
                       : 'border-hairline bg-surface text-muted hover:border-pcb/50 hover:text-ink'
                   }`}
@@ -146,216 +311,81 @@ export const ProjectsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3D WORKBENCH MODE */}
-      {viewMode === '3d' && activeProject && (
-        <section className="mx-auto max-w-editorial px-4 pt-8 sm:px-6">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Left 3D Turntable Stage */}
-            <div className="space-y-3 lg:col-span-7">
-              <Suspense
-                fallback={
-                  <div className="stage-grid-bg flex h-[380px] items-center justify-center rounded-xl border border-stage-border font-mono text-xs text-[#9CA8B6] lg:h-[500px]">
-                    {t('Chargement du modèle 3D…', 'Loading 3D artifact…')}
-                  </div>
-                }
+      <section className="mx-auto max-w-editorial px-4 pt-8 sm:px-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {gridProjects.map((project) => {
+            const pole = getPoleMeta(project.pole);
+            return (
+              <Link
+                key={project.slug}
+                to={`/projets/${project.slug}`}
+                className="lab-card group flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface"
               >
-                <ProjectWorkbenchScene
-                  key={activeProject.slug}
-                  modelKind={activeProject.modelKind}
-                  accentHex={activeProject.accentHex}
-                  label={activeProject.stageLabel}
-                />
-              </Suspense>
-
-              {/* Turntable Prev / Next + Quick Pills */}
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-surface p-2.5">
-                <button
-                  type="button"
-                  onClick={() => stepProject(-1)}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-hairline bg-paper text-ink transition-colors hover:border-pcb"
-                  aria-label={t('Projet précédent', 'Previous project')}
-                >
-                  <ChevronLeft size={16} />
-                </button>
-
-                <div className="no-scrollbar flex flex-1 items-center gap-1.5 overflow-x-auto px-1">
-                  {filtered.map((p, idx) => (
-                    <button
-                      key={p.slug}
-                      type="button"
-                      onClick={() => setActiveIndex(idx)}
-                      className={`shrink-0 rounded-md px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
-                        idx === safeIdx
-                          ? 'bg-ink font-semibold text-paper'
-                          : 'bg-paper text-muted hover:text-ink'
-                      }`}
-                    >
-                      {String(idx + 1).padStart(2, '0')} · {pick(p.title).slice(0, 22)}
-                      {pick(p.title).length > 22 ? '…' : ''}
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => stepProject(1)}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-hairline bg-paper text-ink transition-colors hover:border-pcb"
-                  aria-label={t('Projet suivant', 'Next project')}
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            </div>
-
-            {/* Right Active Project Spec Sheet */}
-            <div className="flex flex-col justify-between rounded-xl border border-hairline bg-surface p-6 lg:col-span-5">
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                  <span className="rounded bg-pcb-soft px-2.5 py-1 font-semibold text-pcb">
-                    {pick(getPoleMeta(activeProject.pole).label)}
-                  </span>
-                  <span className="text-muted">
-                    {String(safeIdx + 1).padStart(2, '0')} / {String(filtered.length).padStart(2, '0')} ·{' '}
-                    {activeProject.period}
-                  </span>
-                </div>
-
-                <div className="overflow-hidden rounded-lg border border-hairline bg-stage">
+                <div className="relative h-44 overflow-hidden border-b border-hairline bg-stage">
                   <img
-                    src={activeProject.cover}
-                    alt={pick(activeProject.title)}
-                    className="h-36 w-full object-cover"
+                    src={project.cover}
+                    alt={pick(project.title)}
+                    loading="lazy"
+                    className="h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
                   />
-                </div>
-
-                <div>
-                  <h2 className="font-display text-2xl font-bold leading-tight text-ink">
-                    {pick(activeProject.title)}
-                  </h2>
-                  <p className="mt-1 font-mono text-xs text-muted">
-                    {pick(activeProject.subtitle)}
-                  </p>
-                </div>
-
-                <p className="text-sm leading-relaxed text-muted">{pick(activeProject.summary)}</p>
-
-                {/* 4 KPI Strip */}
-                <div className="grid grid-cols-2 gap-2.5">
-                  {activeProject.kpis.map((kpi, idx) => (
-                    <div
-                      key={idx}
-                      className="rounded-lg border border-hairline bg-paper p-2.5 font-mono"
-                    >
-                      <div className="tabular-nums text-sm font-bold text-ink">{kpi.value}</div>
-                      <div className="text-[10px] text-muted">{pick(kpi.label)}</div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {activeProject.tags.slice(0, 5).map((tag) => (
+                  <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#0B0F14]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#F4F3EE]">
                     <span
-                      key={tag}
-                      className="rounded bg-paper px-2 py-0.5 font-mono text-[10px] text-muted"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-hairline pt-4">
-                <Link
-                  to={`/projets/${activeProject.slug}`}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-paper transition-opacity hover:opacity-90"
-                >
-                  {t("Ouvrir l'étude de cas complète", 'Open full case study')}
-                  <ArrowRight size={15} />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* EDITORIAL INDEX GRID MODE */}
-      {viewMode === 'grid' && (
-        <section className="mx-auto max-w-editorial px-4 pt-8 sm:px-6">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((project) => {
-              const pole = getPoleMeta(project.pole);
-              return (
-                <Link
-                  key={project.slug}
-                  to={`/projets/${project.slug}`}
-                  className="lab-card group flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface"
-                >
-                  <div className="relative h-44 overflow-hidden border-b border-hairline bg-stage">
-                    <img
-                      src={project.cover}
-                      alt={pick(project.title)}
-                      loading="lazy"
-                      className="h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ backgroundColor: project.accentHex }}
                     />
-                    <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#0B0F14]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#F4F3EE]">
-                      <span
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ backgroundColor: project.accentHex }}
-                      />
-                      {pick(pole.shortLabel)}
-                    </div>
-                    <div className="absolute right-3 top-3 flex gap-1.5">
-                      {project.isFlagship && (
-                        <span className="rounded bg-copper/90 px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
-                          {t('Phare', 'Flagship')}
-                        </span>
-                      )}
-                      {project.simulator && (
-                        <span className="rounded bg-pcb/90 px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
-                          {t('Sim', 'Sim')}
-                        </span>
-                      )}
-                    </div>
+                    {pick(pole.shortLabel)}
+                  </div>
+                  <div className="absolute right-3 top-3 flex gap-1.5">
+                    {project.isFlagship && (
+                      <span className="rounded bg-copper/90 px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+                        {t('Phare', 'Flagship')}
+                      </span>
+                    )}
+                    {project.simulator && (
+                      <span className="rounded bg-pcb/90 px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+                        {t('Sim', 'Sim')}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="mb-1 flex items-center justify-between font-mono text-[11px] text-muted">
+                    <span>{project.period}</span>
+                    <span className="tabular-nums font-semibold text-pcb">
+                      {project.kpis[0]?.value}
+                    </span>
                   </div>
 
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="mb-1 flex items-center justify-between font-mono text-[11px] text-muted">
-                      <span>{project.period}</span>
-                      <span className="tabular-nums font-semibold text-pcb">
-                        {project.kpis[0]?.value}
-                      </span>
+                  <h2 className="font-display text-lg font-bold leading-snug text-ink transition-colors group-hover:text-pcb">
+                    {pick(project.title)}
+                  </h2>
+
+                  <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">
+                    {pick(project.summary)}
+                  </p>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.tags.slice(0, 2).map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded bg-paper px-2 py-0.5 font-mono text-[10px] text-muted"
+                        >
+                          {tag}
+                        </span>
+                      ))}
                     </div>
-
-                    <h2 className="font-display text-lg font-bold leading-snug text-ink group-hover:text-pcb transition-colors">
-                      {pick(project.title)}
-                    </h2>
-
-                    <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">
-                      {pick(project.summary)}
-                    </p>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3">
-                      <div className="flex flex-wrap gap-1.5">
-                        {project.tags.slice(0, 2).map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded bg-paper px-2 py-0.5 font-mono text-[10px] text-muted"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                      <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-ink group-hover:text-pcb">
-                        {t('Étude', 'Case')} <ArrowUpRight size={13} />
-                      </span>
-                    </div>
+                    <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-ink group-hover:text-pcb">
+                      {t('Étude', 'Case')} <ArrowUpRight size={13} />
+                    </span>
                   </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 };

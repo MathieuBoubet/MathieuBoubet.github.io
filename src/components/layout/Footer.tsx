@@ -40,6 +40,9 @@ export const Footer: React.FC = () => {
           <Link to="/competences" className="hover:text-pcb transition-colors">
             {t('Compétences', 'Skills')}
           </Link>
+          <Link to="/atelier" className="hover:text-pcb transition-colors">
+            {t('Atelier', 'Workbench')}
+          </Link>
           <Link to="/contact" className="hover:text-pcb transition-colors">
             Contact
           </Link>

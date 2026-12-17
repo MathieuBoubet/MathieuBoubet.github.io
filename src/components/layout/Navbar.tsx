@@ -7,8 +7,9 @@ import { useTheme } from '../../context/ThemeContext';
 const navItems = [
   { to: '/', fr: 'Accueil', en: 'Home', end: true },
   { to: '/projets', fr: 'Projets', en: 'Projects', end: false },
-  { to: '/parcours', fr: 'Parcours & Labo', en: 'Journey & Bench', end: false },
+  { to: '/parcours', fr: 'Parcours', en: 'Journey', end: false },
   { to: '/competences', fr: 'Compétences', en: 'Skills', end: false },
+  { to: '/atelier', fr: 'Atelier', en: 'Workbench', end: false },
   { to: '/contact', fr: 'Contact', en: 'Contact', end: false },
 ];
 

@@ -156,8 +156,8 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
       { title: 'DDF — Dossier de Fabrication', url: '/docs/radiogoniometre/CDR_LCF_Battit.docx.pdf', kind: 'PDF' },
     ],
     reflection: {
-      fr: "Ce projet a confirmé mon attrait majeur pour la radiofréquence et m'a motivé à passer mon habilitation radioamateur pour approfondir la propagation et l'instrumentation VHF/UHF.",
-      en: 'This project confirmed my strong passion for RF engineering and directly motivated me to pass my amateur radio operator certification.',
+      fr: "Projet d'ingénierie le plus complexe et critique du cursus (haute fréquence). La gestion en binôme a imposé une priorisation stricte des tâches et un haut niveau de responsabilité. Ce projet a validé mon attrait prononcé pour le domaine de la radiofréquence et s'est avéré extrêmement gratifiant à son terme.",
+      en: "The most complex and critical engineering project of the curriculum (high frequency). Working in pairs imposed strict task prioritization and a high level of responsibility. This project validated my strong interest in the radio frequency domain and proved extremely rewarding upon completion.",
     },
   },
   {

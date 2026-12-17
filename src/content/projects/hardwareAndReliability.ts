@@ -204,10 +204,6 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
       { src: '/media/stage-tokyo-2.webp', caption: { fr: 'Instrumentation Agilent 4294A et essais en milieu ionique', en: 'Agilent 4294A instrumentation and saline fluid validation' } },
       { src: '/media/stage-tokyo-3.webp', caption: { fr: 'Environnement de recherche au campus de Komaba', en: 'Research environment at Komaba campus' } },
     ],
-    reflection: {
-      fr: "Ce stage à Tokyo a constitué un véritable accélérateur d'ingénierie : gérer une panne matérielle critique en autonomie dans un laboratoire étranger m'a appris à transformer un incident en amélioration d'architecture durable (V3.1 PhotoMOS).",
-      en: 'This Tokyo internship was a major engineering milestone: diagnosing a critical hardware failure autonomously in a foreign research lab taught me to turn incidents into durable architectural upgrades (V3.1 PhotoMOS).',
-    },
   },
   {
     slug: 'ptut-ims-brasures',
@@ -622,8 +618,8 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
       { src: '/media/flipper-diagram.webp', caption: { fr: 'Plan d’implantation et schéma technique WPC exploité pour le diagnostic', en: 'WPC layout diagram used during fault isolation' } },
     ],
     reflection: {
-      fr: "C'est l'un des projets matériels dont je suis le plus fier : il confirme mon goût prononcé pour le diagnostic concret, la micro-soudure et la maintenance de systèmes critiques non documentés.",
-      en: 'One of the hardware projects I am proudest of: it confirmed my passion for real-world troubleshooting, micro-soldering, and keeping complex systems alive.',
+      fr: "Premier projet de maintenance appliqué en condition réelle, mené en totale autonomie après deux ans de formation GEII. Résolution de dysfonctionnements complexes à l'intersection de l'électronique et de la mécanique (tests de continuité, rétro-ingénierie, lecture de schémas d'époque). C'est le projet indépendant dont je tire la plus grande fierté technique. Il confirme ma volonté d'évoluer vers la réparation de systèmes critiques si je ne me dirige pas vers le secteur de la défense.",
+      en: "First applied maintenance project in real conditions, conducted in total autonomy after two years of GEII training. Resolution of complex malfunctions at the intersection of electronics and mechanics (continuity tests, reverse engineering, reading vintage schematics). This is the independent project I take the most technical pride in. It confirms my desire to evolve towards critical systems repair if I do not head towards the defense sector.",
     },
   },
   {
@@ -687,6 +683,10 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
       { src: '/media/tdb-real.webp', caption: { fr: 'Carte électronique réelle assemblée et testée', en: 'Assembled and tested physical board' } },
       { src: '/media/tdb-schema.webp', caption: { fr: 'Schéma d’amplification et comparaison analogique', en: 'Analog amplification and comparator schematic' } },
     ],
+    reflection: {
+      fr: "Introduction à la méthodologie de projet (SAE). Acquisition des bases fondamentales en rédaction de documentation technique et en dimensionnement de composants électroniques discrets.",
+      en: "Introduction to project methodology (SAE). Acquisition of fundamental basics in technical documentation writing and discrete electronic component sizing.",
+    },
     documents: [
       { title: 'DDC — Dossier de Conception', url: '/docs/thermometre/Dossier De Conception (DDC).pdf', kind: 'PDF' },
       { title: 'DDV — Dossier de Vérification', url: '/docs/thermometre/DDV-Dossier De Vérification.pdf', kind: 'PDF' },

@@ -72,12 +72,18 @@ export const ProjectDetailPage: React.FC = () => {
       <section className="border-b border-hairline bg-stage">
         <div className="mx-auto max-w-editorial px-4 py-6 sm:px-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <Link
-              to="/projets"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-[#9CA8B6] transition-colors hover:text-white"
-            >
-              <ArrowLeft size={14} /> {t('Tous les projets', 'All projects')}
-            </Link>
+            <div className="flex items-center gap-3 font-mono text-xs text-[#9CA8B6]">
+              <Link
+                to={`/projets?pole=${project.pole}`}
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+              >
+                <ArrowLeft size={14} /> {pick(pole.shortLabel)}
+              </Link>
+              <span className="text-white/20">/</span>
+              <Link to="/projets" className="transition-colors hover:text-white">
+                {t('Hall 3D', '3D Hall')}
+              </Link>
+            </div>
             <a
               href="#case-story"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[11px] text-[#F4F3EE] transition-colors hover:border-pcb/60"
@@ -305,13 +311,13 @@ export const ProjectDetailPage: React.FC = () => {
           )}
 
           {project.reflection && (
-            <div className="rounded-xl border-l-4 border-pcb bg-surface p-6">
+            <div className="rounded-xl border border-hairline border-l-4 border-l-pcb bg-surface p-6">
               <div className="mb-2 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-pcb">
                 <MessageSquareQuote size={15} />
-                {t("Retour d'expérience personnel", 'Personal Engineering Reflection')}
+                {t('Note personnelle', 'Personal Note')}
               </div>
-              <p className="text-sm italic leading-relaxed text-ink/90 sm:text-base">
-                « {pick(project.reflection)} »
+              <p className="text-sm leading-relaxed text-ink/90 sm:text-base">
+                {pick(project.reflection)}
               </p>
             </div>
           )}

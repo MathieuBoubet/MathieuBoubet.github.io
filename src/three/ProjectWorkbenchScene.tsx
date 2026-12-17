@@ -10,6 +10,7 @@ interface ProjectWorkbenchSceneProps {
   accentHex?: string;
   label?: string;
   compact?: boolean;
+  fullViewport?: boolean;
 }
 
 function buildProceduralModel(kind: Model3DKind, accentColor: number): {
@@ -421,6 +422,7 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
   accentHex = '#10B981',
   label,
   compact = false,
+  fullViewport = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const resetCountRef = useRef(0);
@@ -575,34 +577,42 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
 
   return (
     <div
-      className={`stage-grid-bg relative w-full overflow-hidden rounded-xl border border-stage-border ${
-        compact ? 'h-[320px] sm:h-[380px]' : 'h-[360px] sm:h-[440px] lg:h-[500px]'
+      className={`stage-grid-bg relative w-full overflow-hidden ${
+        fullViewport
+          ? 'h-full'
+          : `rounded-xl border border-stage-border ${
+              compact ? 'h-[360px] sm:h-[440px]' : 'h-[360px] sm:h-[440px] lg:h-[500px]'
+            }`
       }`}
     >
       <div ref={containerRef} className="h-full w-full" />
 
-      <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0B0F14]/80 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#D1D5DB] backdrop-blur-sm">
-          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accentHex }} />
-          {label || '3D Hardware Stage'}
-        </span>
+      {!fullViewport && (
+        <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0B0F14]/80 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#D1D5DB] backdrop-blur-sm">
+            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accentHex }} />
+            {label || '3D Hardware Stage'}
+          </span>
 
-        <button
-          type="button"
-          onClick={() => {
-            resetCountRef.current += 1;
-          }}
-          className="pointer-events-auto inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#0B0F14]/80 text-[#9CA8B6] backdrop-blur-sm transition-colors hover:border-white/30 hover:text-white"
-          title={t('Réinitialiser l’angle', 'Reset angle')}
-          aria-label={t('Réinitialiser l’angle', 'Reset angle')}
-        >
-          <RotateCcw size={13} />
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={() => {
+              resetCountRef.current += 1;
+            }}
+            className="pointer-events-auto inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#0B0F14]/80 text-[#9CA8B6] backdrop-blur-sm transition-colors hover:border-white/30 hover:text-white"
+            title={t('Réinitialiser l’angle', 'Reset angle')}
+            aria-label={t('Réinitialiser l’angle', 'Reset angle')}
+          >
+            <RotateCcw size={13} />
+          </button>
+        </div>
+      )}
 
-      <div className="pointer-events-none absolute bottom-3 right-4 hidden font-mono text-[10px] uppercase tracking-widest text-[#9CA8B6]/80 sm:block">
-        {t('Glisser pour inspecter en 3D', 'Drag to orbit 3D model')}
-      </div>
+      {!fullViewport && (
+        <div className="pointer-events-none absolute bottom-3 right-4 hidden font-mono text-[10px] uppercase tracking-widest text-[#9CA8B6]/80 sm:block">
+          {t('Glisser pour inspecter en 3D', 'Drag to orbit 3D model')}
+        </div>
+      )}
     </div>
   );
 };

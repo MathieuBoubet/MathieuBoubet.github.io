@@ -414,6 +414,10 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
       { src: '/media/saas-solvia.webp', caption: { fr: 'Interface analytique de suivi des campagnes d’acquisition Solvia', en: 'Solvia acquisition campaign analytics dashboard' } },
       { src: '/media/logo-solvia.webp', caption: { fr: 'Identité visuelle de la plateforme Solvia', en: 'Solvia platform visual identity' } },
     ],
+    reflection: {
+      fr: "Développement pour une véritable entité d'entreprise. Apprentissage intensif de la gestion de crise, de la relation client et de la priorisation critique des bugs. Prise de responsabilité maximale (sécurité logicielle, cadre légal) avec une résolution autonome des problèmes. Implémentation d'un pipeline complet : API, base de données, authentification, gestion des sessions et paiements sécurisés.",
+      en: "Development for a real corporate entity. Intensive learning in crisis management, customer relations, and critical bug prioritization. Maximum assumption of responsibility (software security, legal framework) with autonomous problem resolution. Implementation of a complete pipeline: API, database, authentication, session management, and secure payments.",
+    },
   },
   {
     slug: 'agents-autonomes-ia',
@@ -471,6 +475,10 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
         },
       },
     ],
+    reflection: {
+      fr: "Environnement de test expérimental pour éprouver différents modèles d'entraînement et architectures d'IA. Mise en application concrète et directe des concepts théoriques étudiés lors du Diplôme Universitaire en Intelligence Artificielle.",
+      en: "Experimental test environment to trial different training models and AI architectures. Concrete and direct application of theoretical concepts studied during the University Diploma in Artificial Intelligence.",
+    },
   },
   {
     slug: 'analyseur-marche-hypixel',
@@ -528,5 +536,9 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
         },
       },
     ],
+    reflection: {
+      fr: "Premier développement 100% logiciel exploitant des données externes via API pour générer un avantage concurrentiel (trading en jeu). Bien que parti d'un socle de compétences limité en informatique pure, ce projet m'a forcé à assimiler des concepts avancés (Big Data, tri algorithmique) et à concevoir une interface de visualisation de données hébergée localement.",
+      en: "First 100% software development exploiting external data via API to generate a competitive advantage (in-game trading). Although starting from a limited foundation in pure computing, this project forced me to assimilate advanced concepts (Big Data, algorithmic sorting) and to design a locally hosted data visualization interface.",
+    },
   },
 ];
