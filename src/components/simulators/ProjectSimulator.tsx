@@ -626,14 +626,19 @@ const AquaStatSim: React.FC = () => {
   const [cableBreak, setCableBreak] = useState(false);
 
   const setpointCm = 70;
-  const loopMa = cableBreak ? 0 : 4 + (levelCm / 100) * 16;
-  const adcVolt = cableBreak ? 0.04 : (levelCm / 100) * 3.1;
+  // Calibrated HW-685 equation matching main.cpp:214: courant_ma = (tension_v / 3.3) * 16.11 + 3.89
+  const adcVolt = cableBreak ? 0.04 : (levelCm / 100) * 3.3;
+  const loopMa = cableBreak ? 0 : (adcVolt / 3.3) * 16.11 + 3.89;
+  const adcFault = cableBreak || adcVolt < 0.1 || adcVolt > 3.25;
   const isCalm = waveAmpCm < 1.5;
 
   let fsmState: { label: string; color: string; valve: boolean };
-  if (cableBreak) {
+  if (adcFault) {
     fsmState = {
-      label: t('SECURITE_VERROUILLEE (Rupture sonde < 0.1 V)', 'SAFETY_LOCKED (Probe fault < 0.1 V)'),
+      label: t(
+        'SECURITE_VERROUILLEE (Défaut sonde < 0.10 V ou > 3.25 V)',
+        'SAFETY_LOCKED (Probe fault < 0.10 V or > 3.25 V)'
+      ),
       color: 'text-rose-400',
       valve: false,
     };

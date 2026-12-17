@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">Schéma de Câblage Électrique Complet — AquaStat ESP32</title>
+  <desc id="svg-desc">Schéma électrique vérifié d'après main.cpp et cablage_et_tensions.md : alimentation secteur 230V AC avec disjoncteur différentiel 10A/30mA, alimentations 24V DC (fusible 1A) et 5V DC, boucle industrielle 4-20mA sonde TL-136 vers convertisseur HW-685 calibré 0-3.3V sur GPIO 34, relais 5V optocouplé sur GPIO 25 commandant une électrovanne 230V AC normalement fermée, LED témoin AP sur GPIO 2, et liaison équipotentielle de masse commune.</desc>
+  <defs>
+    <pattern id="grid-minor" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#EFECE4" stroke-width="0.7"/>
+    </pattern>
+    <pattern id="grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#grid-minor)"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#E4E0D5" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch-barrier" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#B45309" stroke-width="2.2" stroke-opacity="0.45"/>
+    </pattern>
+    <linearGradient id="din-rail-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="25%" stop-color="#CBD5E1"/>
+      <stop offset="50%" stop-color="#F8FAFC"/>
+      <stop offset="80%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="water-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0.32"/>
+    </linearGradient>
+    <linearGradient id="probe-steel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="35%" stop-color="#E2E8F0"/>
+      <stop offset="70%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <filter id="card-shadow" x="-5%" y="-5%" width="112%" height="114%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#111315" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-sig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <style>
+    .t-title { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 16px; font-weight: 800; fill: #111315; letter-spacing: 0.3px; }
+    .t-sub { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 10.5px; font-weight: 500; fill: #4B5563; }
+    .t-zone { font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+    .t-comp { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 11.8px; font-weight: 800; fill: #111315; }
+    .t-comp-sm { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 10.2px; font-weight: 700; fill: #111315; }
+    .t-spec { font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace; font-size: 9px; font-weight: 600; fill: #4B5563; }
+    .t-pin { font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace; font-size: 8.8px; font-weight: 700; fill: #111315; }
+    .t-wire { font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace; font-size: 8.8px; font-weight: 700; }
+    .t-note { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 9.4px; font-weight: 500; fill: #111315; }
+    .t-note-b { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 9.4px; font-weight: 700; fill: #111315; }
+    .t-mono { font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace; font-size: 9.3px; font-weight: 600; fill: #111315; }
+    .t-mono-sm { font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace; font-size: 8.4px; font-weight: 600; fill: #4B5563; }
+  </style>
+
+  <!-- Crisp Technical Sheet Frame & Grid -->
+  <rect x="0" y="0" width="1200" height="760" fill="#FAF9F5"/>
+  <rect x="12" y="12" width="1176" height="736" rx="8" fill="url(#grid-major)" stroke="#D6D3CB" stroke-width="1.5"/>
+
+
+  <!-- Header Banner -->
+  <rect x="20" y="18" width="1160" height="46" rx="6" fill="#FFFFFF" stroke="#D6D3CB" stroke-width="1.2"/>
+  <rect x="20" y="18" width="6" height="46" rx="3" fill="#047857"/>
+  <text x="38" y="38" class="t-title">SCHÉMA DE CÂBLAGE ÉLECTRIQUE COMPLET — AQUASTAT ESP32</text>
+  <text x="38" y="54" class="t-sub">Boucle industrielle 4–20 mA (TL-136 / HW-685) · ESP32 DevKit · Relais 5 V Optocouplé · Électrovanne 230 V AC NF</text>
+  <rect x="896" y="26" width="272" height="30" rx="5" fill="#F3F4F6" stroke="#D6D3CB" stroke-width="1"/>
+  <text x="1032" y="39" text-anchor="middle" class="t-mono" style="font-size:9.2px;">DOC: AQ-SCH-01  |  REV 2.0  |  IEC 60617</text>
+  <text x="1032" y="51" text-anchor="middle" class="t-mono-sm" style="font-size:8.4px;">Vérifié sur main.cpp &amp; cablage_et_tensions.md</text>
+
+
+  <!-- ZONE PUISSANCE 230V AC -->
+  <rect x="22" y="72" width="1156" height="202" rx="8" fill="#FEF3C7" fill-opacity="0.24" stroke="#B45309" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <rect x="32" y="78" width="320" height="19" rx="4" fill="#92400E"/>
+  <text x="192" y="91" text-anchor="middle" class="t-zone" style="fill:#FFFFFF;">ZONE PUISSANCE — SECTEUR 230 V AC / 50 Hz (HT)</text>
+
+
+  <!-- GALVANIC ISOLATION BOUNDARY -->
+  <line x1="22" y1="283" x2="1178" y2="283" stroke="#B91C1C" stroke-width="1.6" stroke-dasharray="9,5"/>
+  <rect x="32" y="274" width="252" height="18" rx="4" fill="#FEF2F2" stroke="#DC2626" stroke-width="1"/>
+  <text x="158" y="286" text-anchor="middle" class="t-zone" style="fill:#991B1B;font-size:8.8px;">ISOLATION GALVANIQUE HT 230V / BT</text>
+
+
+  <!-- ZONE BASSE TENSION -->
+  <rect x="22" y="294" width="1156" height="318" rx="8" fill="#ECFDF5" fill-opacity="0.32" stroke="#047857" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <rect x="32" y="300" width="252" height="19" rx="4" fill="#047857"/>
+  <text x="158" y="313" text-anchor="middle" class="t-zone" style="fill:#FFFFFF;font-size:9px;">ZONE BT — 24 V · 5 V · 3,3 V LOGIQUE</text>
+
+  <path d="M 94 116 L 126 116" fill="none" stroke="#92400E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 94 136 L 126 136" fill="none" stroke="#1D4ED8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 94 170 L 1136 170 L 1136 192" fill="none" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 94 170 L 1136 170 L 1136 192" fill="none" stroke="#EAB308" stroke-width="2.6" stroke-dasharray="6,6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#16A34A" stroke-width="1.8" stroke-linecap="round">
+    <line x1="109" y1="170" x2="109" y2="177"/>
+    <line x1="101" y1="177" x2="117" y2="177"/>
+    <line x1="104" y1="181" x2="114" y2="181"/>
+    <line x1="107" y1="185" x2="111" y2="185"/>
+  </g>
+  <path d="M 252 116 L 808 116" fill="none" stroke="#92400E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 252 136 L 1086 136" fill="none" stroke="#1D4ED8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 316 116 L 316 131 A 5 5 0 0 1 316 141 L 316 165 A 5 5 0 0 1 316 175 L 316 192" fill="none" stroke="#92400E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="316" cy="116" r="3.8" fill="#92400E"/>
+  <path d="M 366 136 L 366 165 A 5 5 0 0 1 366 175 L 366 192" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="366" cy="136" r="3.8" fill="#1D4ED8"/>
+  <path d="M 416 170 L 416 192" fill="none" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 416 170 L 416 192" fill="none" stroke="#EAB308" stroke-width="2.5" stroke-dasharray="6,6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="416" cy="170" r="3.8" fill="#16A34A"/>
+  <path d="M 560 116 L 560 131 A 5 5 0 0 1 560 141 L 560 165 A 5 5 0 0 1 560 175 L 560 192" fill="none" stroke="#92400E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="560" cy="116" r="3.8" fill="#92400E"/>
+  <path d="M 638 136 L 638 165 A 5 5 0 0 1 638 175 L 638 192" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="638" cy="136" r="3.8" fill="#1D4ED8"/>
+  <path d="M 808 116 L 808 131 A 5 5 0 0 1 808 141 L 808 165 A 5 5 0 0 1 808 175 L 808 192" fill="none" stroke="#92400E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 904 192 L 904 175 A 5 5 0 0 1 904 165 L 904 154 L 1036 154 L 1036 165 A 5 5 0 0 1 1036 175 L 1036 192" fill="none" stroke="#92400E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="922" y="143" width="98" height="17" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+  <text x="971.0" y="154.4" text-anchor="middle" class="t-mono" style="fill:#92400E;font-size:8.4px;">Phase commutée</text>
+  <path d="M 1086 136 L 1086 165 A 5 5 0 0 1 1086 175 L 1086 192" fill="none" stroke="#1D4ED8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="266" y="111" class="t-wire" style="fill:#92400E;">L (Phase 230 V AC)</text>
+  <text x="454" y="131" class="t-wire" style="fill:#1D4ED8;">N (Neutre)</text>
+  <text x="454" y="165" class="t-wire" style="fill:#16A34A;">PE (Terre)</text>
+  <path d="M 322 266 L 322 320" fill="none" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 322 352 L 322 412" fill="none" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 322 372 L 104 372 L 104 432" fill="none" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="322" cy="372" r="3.8" fill="#DC2626"/>
+  <rect x="138" y="362" width="134" height="17" rx="4" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="205.0" y="373.4" text-anchor="middle" class="t-mono" style="fill:#DC2626;font-size:8.4px;">+24 V DC (Protégé 1 A)</text>
+  <path d="M 148 432 L 148 408 L 222 408 L 222 482 L 258 482" fill="none" stroke="#047857" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-sig)"/>
+  <rect x="156" y="386" width="110" height="17" rx="4" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="211.0" y="397.4" text-anchor="middle" class="t-mono" style="fill:#047857;font-size:8.2px;">Fil Noir (-) 4–20 mA</text>
+  <path d="M 444 482 L 526 482" fill="none" stroke="#047857" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-sig)"/>
+  <rect x="471" y="456" width="56" height="17" rx="4" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="499.0" y="467.4" text-anchor="middle" class="t-mono" style="fill:#047857;font-size:8.3px;">0–3,3 V</text>
+  <path d="M 410 266 L 410 316 L 462 316" fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 554 266 L 554 316 L 462 316" fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="462" cy="316" r="3.8" fill="#111827"/>
+  <path d="M 462 316 L 462 477 A 5 5 0 0 1 462 487 L 462 578" fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 642 266 L 642 412" fill="none" stroke="#EA580C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 642 378 L 822 378 L 822 354" fill="none" stroke="#EA580C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="642" cy="378" r="3.8" fill="#EA580C"/>
+  <rect x="666" y="368" width="56" height="17" rx="4" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1"/>
+  <text x="694.0" y="379.4" text-anchor="middle" class="t-mono" style="fill:#EA580C;font-size:8.4px;">+5 V DC</text>
+  <path d="M 714 440 L 744 440 L 744 383 A 5 5 0 0 1 744 373 L 744 330 L 772 330" fill="none" stroke="#047857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-sig)"/>
+  <rect x="751" y="408" width="74" height="17" rx="4" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="788.0" y="419.4" text-anchor="middle" class="t-mono" style="fill:#047857;font-size:8.2px;">CMD GPIO 25</text>
+  <path d="M 714 506 L 754 506" fill="none" stroke="#047857" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 796 506 L 826 506" fill="none" stroke="#047857" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 848 506 L 894 506" fill="none" stroke="#111827" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="894" cy="506" r="3.8" fill="#111827"/>
+  <path d="M 894 354 L 894 578" fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 316 552 L 316 578" fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 392 552 L 392 578" fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 622 552 L 622 578" fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- COMMON GROUND EQUIPOTENTIAL BUS -->
+  <rect x="308" y="571" width="594" height="14" rx="7" fill="#FEF08A" fill-opacity="0.72" stroke="#D97706" stroke-width="1"/>
+  <line x1="316" y1="578" x2="894" y2="578" stroke="#111827" stroke-width="3.6" stroke-linecap="round"/>
+
+  <circle cx="316" cy="578" r="4.4" fill="#111827"/>
+  <circle cx="392" cy="578" r="4.4" fill="#111827"/>
+  <circle cx="462" cy="578" r="4.4" fill="#111827"/>
+  <circle cx="622" cy="578" r="4.4" fill="#111827"/>
+  <circle cx="894" cy="578" r="4.4" fill="#111827"/>
+  <rect x="284" y="590" width="646" height="17" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+  <text x="607.0" y="601.4" text-anchor="middle" class="t-mono" style="fill:#92400E;font-size:8.4px;">⚠ LIAISON ÉQUIPOTENTIELLE MASSE COMMUNE (0 V DC) : GND 24V ↔ I- HW-685 ↔ GND ESP32 ↔ GND 5V / RELAIS</text>
+
+  <!-- Arrivée Secteur 230V AC -->
+  <g filter="url(#card-shadow)">
+    <rect x="30" y="102" width="64" height="82" rx="6" fill="#FFFFFF" stroke="#B45309" stroke-width="1.6"/>
+    <text x="53" y="123" text-anchor="middle" class="t-comp-sm" style="font-size:10px;fill:#92400E;">230 V</text>
+    <text x="53" y="137" text-anchor="middle" class="t-spec" style="font-size:8.6px;">50 Hz</text>
+    <text x="53" y="152" text-anchor="middle" class="t-spec" style="font-size:8px;">Secteur</text>
+    <text x="86" y="119" text-anchor="end" class="t-pin" style="fill:#92400E;">L</text>
+    <text x="86" y="139" text-anchor="end" class="t-pin" style="fill:#1D4ED8;">N</text>
+    <text x="86" y="173" text-anchor="end" class="t-pin" style="fill:#16A34A;">PE</text>
+  </g>
+
+  <circle cx="94" cy="116" r="3.8" fill="#FFFFFF" stroke="#92400E" stroke-width="1.8"/>
+  <circle cx="94" cy="136" r="3.8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <circle cx="94" cy="170" r="3.8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+
+  <!-- Q1 Disjoncteur Différentiel 10A / 30mA -->
+  <g filter="url(#card-shadow)">
+    <rect x="126" y="100" width="126" height="62" rx="6" fill="#FFFFFF" stroke="#B45309" stroke-width="1.8"/>
+    <rect x="126" y="100" width="126" height="17" rx="5" fill="#FEF3C7"/>
+    <text x="189" y="112" text-anchor="middle" class="t-comp-sm" style="font-size:9.8px;fill:#92400E;">Q1 · DIFFÉRENTIEL</text>
+    <line x1="132" y1="126" x2="160" y2="126" stroke="#92400E" stroke-width="1.6"/>
+    <line x1="160" y1="126" x2="184" y2="120" stroke="#92400E" stroke-width="1.8"/>
+    <line x1="184" y1="126" x2="246" y2="126" stroke="#92400E" stroke-width="1.6"/>
+    <line x1="132" y1="138" x2="160" y2="138" stroke="#1D4ED8" stroke-width="1.6"/>
+    <line x1="160" y1="138" x2="184" y2="132" stroke="#1D4ED8" stroke-width="1.8"/>
+    <line x1="184" y1="138" x2="246" y2="138" stroke="#1D4ED8" stroke-width="1.6"/>
+    <line x1="172" y1="123" x2="172" y2="136" stroke="#111315" stroke-width="1" stroke-dasharray="2,2"/>
+    <ellipse cx="208" cy="132" rx="7" ry="9" fill="none" stroke="#B45309" stroke-width="1.4"/>
+    <text x="189" y="156" text-anchor="middle" class="t-mono" style="font-size:8.8px;fill:#111315;">10 A / 30 mA · Courbe C</text>
+  </g>
+
+  <circle cx="126" cy="116" r="3.8" fill="#FFFFFF" stroke="#92400E" stroke-width="1.8"/>
+  <circle cx="126" cy="136" r="3.8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <circle cx="252" cy="116" r="3.8" fill="#FFFFFF" stroke="#92400E" stroke-width="1.8"/>
+  <circle cx="252" cy="136" r="3.8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+
+  <!-- PSU1 Alimentation 24V DC -->
+  <g filter="url(#card-shadow)">
+    <rect x="282" y="192" width="166" height="74" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
+    <rect x="283" y="212" width="164" height="34" fill="#F8FAFC"/>
+    <text x="316" y="205" text-anchor="middle" class="t-pin" style="fill:#92400E;">L</text>
+    <text x="366" y="205" text-anchor="middle" class="t-pin" style="fill:#1D4ED8;">N</text>
+    <text x="416" y="205" text-anchor="middle" class="t-pin" style="fill:#16A34A;">PE</text>
+    <text x="365" y="227" text-anchor="middle" class="t-comp">PSU1 · ALIM 24 V DC</text>
+    <text x="365" y="241" text-anchor="middle" class="t-spec" style="font-size:8.2px;">Rail DIN · 230V→24V (1–2 A)</text>
+    <text x="322" y="260" text-anchor="middle" class="t-pin" style="fill:#DC2626;">V+ (+24V)</text>
+    <text x="410" y="260" text-anchor="middle" class="t-pin" style="fill:#111827;">V- (0V)</text>
+  </g>
+
+  <circle cx="316" cy="192" r="3.8" fill="#FFFFFF" stroke="#92400E" stroke-width="1.8"/>
+  <circle cx="366" cy="192" r="3.8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <circle cx="416" cy="192" r="3.8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+  <circle cx="322" cy="266" r="3.8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+  <circle cx="410" cy="266" r="3.8" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+
+  <!-- PSU2 Alimentation 5V DC -->
+  <g filter="url(#card-shadow)">
+    <rect x="516" y="192" width="166" height="74" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
+    <rect x="517" y="212" width="164" height="34" fill="#F8FAFC"/>
+    <text x="560" y="205" text-anchor="middle" class="t-pin" style="fill:#92400E;">L</text>
+    <text x="638" y="205" text-anchor="middle" class="t-pin" style="fill:#1D4ED8;">N</text>
+    <text x="599" y="227" text-anchor="middle" class="t-comp">PSU2 · ALIM 5 V DC</text>
+    <text x="599" y="241" text-anchor="middle" class="t-spec" style="font-size:8.2px;">USB/VIN · 230V→5V (1–2 A)</text>
+    <text x="554" y="260" text-anchor="middle" class="t-pin" style="fill:#111827;">GND (0V)</text>
+    <text x="642" y="260" text-anchor="middle" class="t-pin" style="fill:#EA580C;">+5 V DC</text>
+  </g>
+
+  <circle cx="560" cy="192" r="3.8" fill="#FFFFFF" stroke="#92400E" stroke-width="1.8"/>
+  <circle cx="638" cy="192" r="3.8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <circle cx="554" cy="266" r="3.8" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="642" cy="266" r="3.8" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.8"/>
+
+  <!-- K1 Module Relais 5V Optocouplé -->
+  <g filter="url(#card-shadow)">
+    <rect x="778" y="192" width="158" height="162" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1.9"/>
+    <rect x="779" y="193" width="156" height="84" rx="5" fill="#FEF3C7" fill-opacity="0.38"/>
+    <rect x="779" y="290" width="156" height="63" rx="5" fill="#ECFDF5" fill-opacity="0.45"/>
+
+    <!-- HT Contact pins & symbol -->
+    <text x="808" y="206" text-anchor="middle" class="t-pin" style="fill:#92400E;">COM</text>
+    <text x="856" y="206" text-anchor="middle" class="t-pin" style="fill:#9CA3AF;">NC</text>
+    <text x="904" y="206" text-anchor="middle" class="t-pin" style="fill:#92400E;">NO</text>
+    <line x1="852" y1="184" x2="860" y2="192" stroke="#9CA3AF" stroke-width="1.4"/>
+    <line x1="860" y1="184" x2="852" y2="192" stroke="#9CA3AF" stroke-width="1.4"/>
+    <text x="856" y="180" text-anchor="middle" class="t-mono-sm" style="font-size:7.6px;">Vide/Isolée</text>
+    <line x1="808" y1="210" x2="808" y2="234" stroke="#92400E" stroke-width="1.8"/>
+    <circle cx="808" cy="234" r="2.6" fill="#92400E"/>
+    <line x1="808" y1="234" x2="896" y2="222" stroke="#92400E" stroke-width="2"/>
+    <line x1="904" y1="210" x2="904" y2="234" stroke="#92400E" stroke-width="1.8"/>
+    <circle cx="904" cy="234" r="2.6" fill="#92400E"/>
+    <text x="857" y="253" text-anchor="middle" class="t-comp-sm" style="font-size:10.4px;">K1 · RELAIS 5 V</text>
+    <text x="857" y="266" text-anchor="middle" class="t-spec" style="font-size:8.3px;">1 Canal · Contact 230V/10A</text>
+
+    <!-- Crisp Galvanic Isolation Badge centered on y=283 -->
+    <line x1="782" y1="283" x2="932" y2="283" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <rect x="802" y="275" width="110" height="15" rx="3" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="0.9"/>
+    <text x="857" y="285.5" text-anchor="middle" class="t-mono" style="font-size:7.4px;fill:#991B1B;">ISOLATION OPTO</text>
+
+    <!-- LV Optocoupler & Coil -->
+    <rect x="830" y="298" width="54" height="26" rx="3" fill="#FFFFFF" stroke="#047857" stroke-width="1.3"/>
+    <text x="857" y="309" text-anchor="middle" class="t-mono" style="font-size:7.8px;fill:#047857;">OPTO +</text>
+    <text x="857" y="319" text-anchor="middle" class="t-mono" style="font-size:7.8px;fill:#047857;">BOBINE 5V</text>
+    <text x="786" y="333" class="t-pin" style="fill:#047857;">IN</text>
+    <text x="822" y="347" text-anchor="middle" class="t-pin" style="fill:#EA580C;">VCC</text>
+    <text x="894" y="347" text-anchor="middle" class="t-pin" style="fill:#111827;">GND</text>
+  </g>
+
+  <circle cx="808" cy="192" r="3.8" fill="#FFFFFF" stroke="#92400E" stroke-width="1.8"/>
+  <circle cx="856" cy="192" r="3.8" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.8"/>
+  <circle cx="904" cy="192" r="3.8" fill="#FFFFFF" stroke="#92400E" stroke-width="1.8"/>
+  <circle cx="778" cy="330" r="3.8" fill="#FFFFFF" stroke="#047857" stroke-width="1.8"/>
+  <circle cx="822" cy="354" r="3.8" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.8"/>
+  <circle cx="894" cy="354" r="3.8" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+
+  <!-- EV1 Électrovanne 230V AC NF -->
+  <g filter="url(#card-shadow)">
+    <rect x="1002" y="192" width="166" height="76" rx="6" fill="#FFFFFF" stroke="#B45309" stroke-width="1.8"/>
+    <text x="1036" y="205" text-anchor="middle" class="t-pin" style="fill:#92400E;">L'</text>
+    <text x="1086" y="205" text-anchor="middle" class="t-pin" style="fill:#1D4ED8;">N</text>
+    <text x="1136" y="205" text-anchor="middle" class="t-pin" style="fill:#16A34A;">PE</text>
+    <rect x="1014" y="216" width="24" height="18" rx="2" fill="#FEF3C7" stroke="#92400E" stroke-width="1.3"/>
+    <line x1="1014" y1="234" x2="1038" y2="216" stroke="#92400E" stroke-width="1.2"/>
+    <line x1="1026" y1="234" x2="1026" y2="244" stroke="#111315" stroke-width="1.3"/>
+    <polygon points="1014,244 1026,251 1014,258" fill="#E0F2FE" stroke="#0369A1" stroke-width="1.2"/>
+    <polygon points="1038,244 1026,251 1038,258" fill="#E0F2FE" stroke="#0369A1" stroke-width="1.2"/>
+    <text x="1104" y="226" text-anchor="middle" class="t-comp-sm" style="font-size:10.6px;">EV1 · ÉLECTROVANNE</text>
+    <text x="1104" y="240" text-anchor="middle" class="t-spec">230 V AC · NF (NC)</text>
+    <text x="1104" y="254" text-anchor="middle" class="t-mono-sm" style="font-size:8px;fill:#92400E;">Fermée hors tension</text>
+  </g>
+
+  <circle cx="1036" cy="192" r="3.8" fill="#FFFFFF" stroke="#92400E" stroke-width="1.8"/>
+  <circle cx="1086" cy="192" r="3.8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <circle cx="1136" cy="192" r="3.8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+
+  <!-- F1 Porte-Fusible 1A Rapide -->
+  <g filter="url(#card-shadow)">
+    <rect x="300" y="320" width="44" height="32" rx="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.6"/>
+    <rect x="315" y="326" width="14" height="20" rx="2" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.3"/>
+    <line x1="322" y1="320" x2="322" y2="352" stroke="#DC2626" stroke-width="1.6"/>
+    <text x="352" y="333" class="t-comp-sm" style="font-size:9.8px;fill:#DC2626;">F1 · 1 A Rapide</text>
+    <text x="352" y="346" class="t-mono-sm" style="font-size:8.2px;">Porte-fusible DIN 24V</text>
+  </g>
+
+  <circle cx="322" cy="320" r="3.8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+  <circle cx="322" cy="352" r="3.8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+
+  <!-- Sonde Hydrostatique TL-136 dans Bassin -->
+  <g filter="url(#card-shadow)">
+    <rect x="38" y="426" width="176" height="136" rx="6" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.6"/>
+    <path d="M 48 486 Q 70 480 92 486 T 136 486 T 180 486 L 204 486 L 204 554 L 48 554 Z" fill="url(#water-grad)"/>
+    <path d="M 48 486 Q 70 480 92 486 T 136 486 T 180 486 L 204 486" fill="none" stroke="#0284C7" stroke-width="1.5"/>
+    <line x1="56" y1="486" x2="56" y2="548" stroke="#0369A1" stroke-width="1" stroke-dasharray="2,2"/>
+    <text x="61" y="496" class="t-mono-sm" style="font-size:7.8px;fill:#0369A1;">100 cm</text>
+    <text x="61" y="548" class="t-mono-sm" style="font-size:7.8px;fill:#0369A1;">0 cm</text>
+    <rect x="116" y="476" width="20" height="62" rx="5" fill="url(#probe-steel)" stroke="#334155" stroke-width="1.4"/>
+    <rect x="119" y="538" width="14" height="9" rx="2" fill="#334155"/>
+    <path d="M 104 432 L 104 452 L 122 452 L 122 476" fill="none" stroke="#DC2626" stroke-width="2.2"/>
+    <path d="M 148 432 L 148 452 L 130 452 L 130 476" fill="none" stroke="#111827" stroke-width="2.2"/>
+    <text x="94" y="445" text-anchor="end" class="t-pin" style="fill:#DC2626;font-size:8.4px;">Rouge (+)</text>
+    <text x="155" y="445" class="t-pin" style="fill:#111315;font-size:8.4px;">Noir (-)</text>
+    <text x="174" y="508" text-anchor="middle" class="t-comp-sm" style="font-size:10px;">TL-136</text>
+    <text x="174" y="520" text-anchor="middle" class="t-mono-sm" style="font-size:8px;">4–20 mA</text>
+    <text x="174" y="532" text-anchor="middle" class="t-mono-sm" style="font-size:8px;">0–1 m</text>
+    <text x="126" y="576" text-anchor="middle" class="t-comp-sm" style="font-size:10.3px;">Sonde Hydrostatique TL-136</text>
+    <text x="126" y="589" text-anchor="middle" class="t-spec" style="font-size:8.3px;">Inox immergée · Boucle 2 fils</text>
+  </g>
+
+  <circle cx="104" cy="432" r="3.8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+  <circle cx="148" cy="432" r="3.8" fill="#FFFFFF" stroke="#047857" stroke-width="1.8"/>
+
+  <!-- U2 Module Convertisseur HW-685 -->
+  <g filter="url(#card-shadow)">
+    <rect x="264" y="412" width="180" height="140" rx="6" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.9"/>
+    <rect x="264" y="412" width="180" height="24" rx="5" fill="#EFF6FF"/>
+    <text x="354" y="428" text-anchor="middle" class="t-comp" style="fill:#1E3A8A;">U2 · MODULE HW-685</text>
+    <text x="354" y="449" text-anchor="middle" class="t-spec" style="font-size:8.4px;">Convertisseur 4–20 mA → 0–3,3 V</text>
+
+    <rect x="296" y="458" width="116" height="19" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+    <text x="354" y="471" text-anchor="middle" class="t-mono" style="font-size:8.4px;fill:#92400E;">JUMPER : [ 3,3 V ] ✓</text>
+
+    <rect x="302" y="486" width="44" height="32" rx="3" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.2"/>
+    <circle cx="324" cy="498" r="6" fill="#FDE047" stroke="#854D0E" stroke-width="1"/>
+    <line x1="320" y1="498" x2="328" y2="498" stroke="#854D0E" stroke-width="1.2"/>
+    <text x="324" y="514" text-anchor="middle" class="t-mono" style="font-size:7.8px;fill:#1E3A8A;">ZERO</text>
+
+    <rect x="362" y="486" width="44" height="32" rx="3" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.2"/>
+    <circle cx="384" cy="498" r="6" fill="#FDE047" stroke="#854D0E" stroke-width="1"/>
+    <line x1="380" y1="498" x2="388" y2="498" stroke="#854D0E" stroke-width="1.2"/>
+    <text x="384" y="514" text-anchor="middle" class="t-mono" style="font-size:7.8px;fill:#1E3A8A;">SPAN</text>
+
+    <text x="329" y="407" class="t-pin" style="fill:#DC2626;">VCC</text>
+    <text x="271" y="485" class="t-pin" style="fill:#047857;">I+</text>
+    <text x="437" y="485" text-anchor="end" class="t-pin" style="fill:#047857;">VOUT</text>
+    <text x="316" y="544" text-anchor="middle" class="t-pin" style="fill:#111827;">GND</text>
+    <text x="392" y="544" text-anchor="middle" class="t-pin" style="fill:#111827;">I-</text>
+  </g>
+
+  <circle cx="322" cy="412" r="3.8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+  <circle cx="264" cy="482" r="3.8" fill="#FFFFFF" stroke="#047857" stroke-width="1.8"/>
+  <circle cx="444" cy="482" r="3.8" fill="#FFFFFF" stroke="#047857" stroke-width="1.8"/>
+  <circle cx="316" cy="552" r="3.8" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="392" cy="552" r="3.8" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+
+  <!-- U1 ESP32 DevKit -->
+  <g filter="url(#card-shadow)">
+    <rect x="532" y="412" width="182" height="140" rx="6" fill="#FFFFFF" stroke="#047857" stroke-width="2"/>
+    <rect x="532" y="412" width="182" height="24" rx="5" fill="#ECFDF5"/>
+    <text x="623" y="428" text-anchor="middle" class="t-comp" style="fill:#065F46;">U1 · ESP32 DEVKIT</text>
+
+    <rect x="600" y="446" width="46" height="34" rx="3" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
+    <text x="623" y="461" text-anchor="middle" class="t-mono" style="font-size:7.6px;">ESP32</text>
+    <text x="623" y="472" text-anchor="middle" class="t-mono-sm" style="font-size:7px;">WROOM</text>
+    <text x="623" y="497" text-anchor="middle" class="t-mono-sm" style="font-size:7.8px;">Wi-Fi STA/AP · LittleFS</text>
+    <text x="623" y="509" text-anchor="middle" class="t-mono-sm" style="font-size:7.8px;">http://piscine.local</text>
+
+    <text x="649" y="407" class="t-pin" style="fill:#EA580C;">VIN/5V</text>
+    <text x="539" y="478" class="t-pin" style="fill:#047857;">GPIO 34</text>
+    <text x="539" y="489" class="t-mono-sm" style="font-size:7.4px;">ADC1_CH6</text>
+    <text x="707" y="443" text-anchor="end" class="t-pin" style="fill:#047857;">GPIO 25</text>
+    <text x="707" y="454" text-anchor="end" class="t-mono-sm" style="font-size:7.4px;">RELAY (H)</text>
+    <text x="707" y="510" text-anchor="end" class="t-pin" style="fill:#047857;">GPIO 2</text>
+    <text x="707" y="521" text-anchor="end" class="t-mono-sm" style="font-size:7.4px;">LED AP (H)</text>
+    <text x="622" y="544" text-anchor="middle" class="t-pin" style="fill:#111827;">GND</text>
+  </g>
+
+  <circle cx="642" cy="412" r="3.8" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.8"/>
+  <circle cx="532" cy="482" r="3.8" fill="#FFFFFF" stroke="#047857" stroke-width="1.8"/>
+  <circle cx="714" cy="440" r="3.8" fill="#FFFFFF" stroke="#047857" stroke-width="1.8"/>
+  <circle cx="714" cy="506" r="3.8" fill="#FFFFFF" stroke="#047857" stroke-width="1.8"/>
+  <circle cx="622" cy="552" r="3.8" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+
+  <!-- D1 Témoin LED Blanche Mode AP (GPIO 2) -->
+  <g>
+    <rect x="742" y="468" width="136" height="84" rx="6" fill="#FFFFFF" fill-opacity="0.90" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <text x="810" y="483" text-anchor="middle" class="t-comp-sm" style="font-size:8.8px;">TÉMOIN AP (GPIO 2)</text>
+    <!-- R1 IEC resistor box -->
+    <rect x="754" y="500" width="42" height="12" rx="2" fill="#FEF3C7" stroke="#92400E" stroke-width="1.3"/>
+    <text x="775" y="527" text-anchor="middle" class="t-mono-sm" style="font-size:7.8px;">R1 220 Ω</text>
+    <!-- D1 LED diode symbol -->
+    <polygon points="826,498 826,514 842,506" fill="#FFFFFF" stroke="#111315" stroke-width="1.5"/>
+    <line x1="842" y1="497" x2="842" y2="515" stroke="#111315" stroke-width="1.6"/>
+    <line x1="836" y1="494" x2="844" y2="487" stroke="#0284C7" stroke-width="1.2"/>
+    <line x1="844" y1="496" x2="852" y2="489" stroke="#0284C7" stroke-width="1.2"/>
+    <text x="838" y="527" text-anchor="middle" class="t-mono-sm" style="font-size:7.8px;">D1 Blanche</text>
+    <text x="810" y="544" text-anchor="middle" class="t-mono-sm" style="font-size:7.6px;fill:#047857;">ON = AP Secours actif</text>
+  </g>
+
+
+  <!-- Encart Calibrage & Sécurités Firmware -->
+  <g filter="url(#card-shadow)">
+    <rect x="942" y="306" width="226" height="288" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1.5"/>
+    <rect x="942" y="306" width="226" height="24" rx="5" fill="#1E293B"/>
+    <text x="1055" y="322" text-anchor="middle" class="t-zone" style="fill:#FFFFFF;font-size:9px;">CALIBRAGE &amp; SÉCURITÉS (main.cpp)</text>
+
+    <text x="954" y="346" class="t-note-b" style="fill:#0369A1;">Courbe TL-136 → HW-685 (0–1 m)</text>
+    <text x="954" y="362" class="t-mono" style="font-size:8.6px;">0 cm   →  3,89 mA → 0,00 V (ZERO)</text>
+    <text x="954" y="376" class="t-mono" style="font-size:8.6px;">50 cm  → 11,95 mA → 1,65 V (Mid)</text>
+    <text x="954" y="390" class="t-mono" style="font-size:8.6px;">100 cm → 20,00 mA → 3,30 V (SPAN)</text>
+
+    <line x1="952" y1="402" x2="1158" y2="402" stroke="#D6D3CB" stroke-width="1"/>
+    <text x="954" y="418" class="t-note-b" style="fill:#B91C1C;">Détection Défaut Matériel</text>
+    <rect x="954" y="425" width="202" height="20" rx="4" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+    <text x="1055" y="438" text-anchor="middle" class="t-mono" style="font-size:8.6px;fill:#991B1B;">Plage valide : 0,10 V à 3,25 V</text>
+    <text x="954" y="458" class="t-note">• &lt; 0,10 V : Rupture câble / 0 mA</text>
+    <text x="954" y="472" class="t-note">• &gt; 3,25 V : Court-circuit boucle</text>
+    <text x="954" y="486" class="t-note-b" style="fill:#991B1B;">→ Coupure vanne + Verrou REAZ</text>
+
+    <line x1="952" y1="498" x2="1158" y2="498" stroke="#D6D3CB" stroke-width="1"/>
+    <text x="954" y="514" class="t-note-b" style="fill:#047857;">Filtrage &amp; Machine d'États</text>
+    <text x="954" y="529" class="t-note">• Acquisition : 10× ADC @ 1 Hz</text>
+    <text x="954" y="543" class="t-note">• Tampon 60 s : eau calme σ ≤ 1,5 cm</text>
+    <text x="954" y="557" class="t-note">• Attente calme : 180 s (3 min)</text>
+    <text x="954" y="571" class="t-note">• Timeout anti-débordement : 15 min</text>
+    <text x="954" y="585" class="t-note">• Modes : AUTO / MANUEL / SÉCURITÉ</text>
+  </g>
+
+
+  <!-- Box 1: Code Couleurs Conducteurs -->
+  <rect x="22" y="620" width="352" height="120" rx="6" fill="#FFFFFF" stroke="#D6D3CB" stroke-width="1.3"/>
+  <rect x="22" y="620" width="352" height="21" rx="5" fill="#F3F4F6"/>
+  <text x="34" y="634" class="t-zone" style="fill:#111315;font-size:9px;">LÉGENDE — CODE COULEURS CONDUCTEURS</text>
+
+  <line x1="34" y1="655" x2="62" y2="655" stroke="#92400E" stroke-width="3"/>
+  <text x="70" y="658" class="t-note">Phase 230 V AC (L)</text>
+
+  <line x1="34" y1="676" x2="62" y2="676" stroke="#1D4ED8" stroke-width="3"/>
+  <text x="70" y="679" class="t-note">Neutre 230 V AC (N)</text>
+
+  <line x1="34" y1="697" x2="62" y2="697" stroke="#16A34A" stroke-width="3"/>
+  <line x1="34" y1="697" x2="62" y2="697" stroke="#EAB308" stroke-width="3" stroke-dasharray="5,5"/>
+  <text x="70" y="700" class="t-note">Terre Protection (PE)</text>
+
+  <line x1="34" y1="718" x2="62" y2="718" stroke="#DC2626" stroke-width="3"/>
+  <text x="70" y="721" class="t-note">+24 V DC (Boucle)</text>
+
+  <line x1="204" y1="655" x2="232" y2="655" stroke="#EA580C" stroke-width="3"/>
+  <text x="240" y="658" class="t-note">+5 V DC (MCU/Relais)</text>
+
+  <line x1="204" y1="676" x2="232" y2="676" stroke="#111827" stroke-width="3.2"/>
+  <text x="240" y="679" class="t-note">GND Commun (0 V)</text>
+
+  <line x1="204" y1="697" x2="232" y2="697" stroke="#047857" stroke-width="3"/>
+  <text x="240" y="700" class="t-note">Signaux 4–20mA / GPIO</text>
+
+  <line x1="204" y1="718" x2="232" y2="718" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="240" y="721" class="t-note">Isolation Galvanique</text>
+
+  <!-- Box 2: Tableau Pinout ESP32 vérifié main.cpp -->
+  <rect x="386" y="620" width="442" height="120" rx="6" fill="#FFFFFF" stroke="#D6D3CB" stroke-width="1.3"/>
+  <rect x="386" y="620" width="442" height="21" rx="5" fill="#ECFDF5"/>
+  <text x="398" y="634" class="t-zone" style="fill:#065F46;font-size:9px;">BROCHAGE ESP32 DEVKIT — VÉRIFIÉ DANS main.cpp</text>
+
+  <text x="398" y="654" class="t-mono" style="font-size:8.4px;fill:#4B5563;">BROCHE</text>
+  <text x="472" y="654" class="t-mono" style="font-size:8.4px;fill:#4B5563;">MODE / MACRO</text>
+  <text x="606" y="654" class="t-mono" style="font-size:8.4px;fill:#4B5563;">FONCTION &amp; CÂBLAGE</text>
+  <line x1="394" y1="659" x2="820" y2="659" stroke="#D6D3CB" stroke-width="1"/>
+
+  <text x="398" y="674" class="t-mono" style="font-size:8.8px;fill:#047857;">GPIO 34</text>
+  <text x="472" y="674" class="t-mono-sm" style="font-size:8.4px;">SENSOR_PIN (ADC1)</text>
+  <text x="606" y="674" class="t-note" style="font-size:8.9px;">Entrée VOUT HW-685 (0–3,3 V · 12 bits)</text>
+
+  <text x="398" y="693" class="t-mono" style="font-size:8.8px;fill:#047857;">GPIO 25</text>
+  <text x="472" y="693" class="t-mono-sm" style="font-size:8.4px;">RELAY_PIN (HIGH)</text>
+  <text x="606" y="693" class="t-note" style="font-size:8.9px;">Commande IN Relais 5V → Vanne 230V NF</text>
+
+  <text x="398" y="712" class="t-mono" style="font-size:8.8px;fill:#047857;">GPIO 2</text>
+  <text x="472" y="712" class="t-mono-sm" style="font-size:8.4px;">LED_WHITE_PIN (H)</text>
+  <text x="606" y="712" class="t-note" style="font-size:8.9px;">LED Blanche témoin AP secours (192.168.4.1)</text>
+
+  <text x="398" y="731" class="t-mono" style="font-size:8.8px;fill:#EA580C;">VIN / GND</text>
+  <text x="472" y="731" class="t-mono-sm" style="font-size:8.4px;">+5 V DC / 0 V</text>
+  <text x="606" y="731" class="t-note" style="font-size:8.9px;">Alim 5V + Liaison Masse Commune GND 24V</text>
+
+  <!-- Box 3: Cartouche Technique & Sécurité -->
+  <rect x="840" y="620" width="338" height="120" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+  <rect x="840" y="620" width="338" height="21" rx="5" fill="#1E293B"/>
+  <text x="852" y="634" class="t-zone" style="fill:#FFFFFF;font-size:9px;">CARTOUCHE &amp; CONSIGNES SÉCURITÉ</text>
+
+  <text x="852" y="655" class="t-note">• <tspan font-weight="700">Masse commune</tspan> : GND 24 V relié au GND ESP32</text>
+  <text x="852" y="671" class="t-note">• <tspan font-weight="700">Séparation HT/BT</tspan> : gaines distinctes 230 V / ADC</text>
+  <text x="852" y="687" class="t-note">• <tspan font-weight="700">Sécurité positive</tspan> : vanne NF fermée hors tension</text>
+  <line x1="848" y1="698" x2="1170" y2="698" stroke="#D6D3CB" stroke-width="1"/>
+  <text x="852" y="714" class="t-comp-sm" style="font-size:10px;">AQUASTAT ESP32 — Régulateur Piscine</text>
+  <text x="852" y="729" class="t-mono-sm" style="font-size:8.4px;">Mathieu Boubet (BUT GEII) · PlatformIO esp32dev · Rev 2.0</text>
+
+</svg>

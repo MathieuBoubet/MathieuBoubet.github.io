@@ -71,10 +71,10 @@ export function buildAquaStatCabinetModel(m: StudioMaterials): ProceduralArtifac
   gRight.position.x = cx + w / 2 - 0.04;
   group.add(gRight);
 
-  // Hinged Crystal-Clear Polycarbonate Inspection Door swung slightly open (-28°) on left hinge!
+  // Hinged Crystal-Clear Polycarbonate Inspection Door swung open (-44°) on left hinge so DIN internals stay unobstructed!
   const doorPivot = new THREE.Group();
   doorPivot.position.set(cx - w / 2 + 0.04, cy, gZ + 0.02);
-  doorPivot.rotation.y = -0.42;
+  doorPivot.rotation.y = -0.76;
   group.add(doorPivot);
 
   const doorGlass = new THREE.Mesh(
@@ -111,59 +111,94 @@ export function buildAquaStatCabinetModel(m: StudioMaterials): ProceduralArtifac
     group.add(rail);
   });
 
-  // --- TOP DIN RAIL: 10A/30mA Differential Circuit Breaker + 24V DC PSU + 5V Relay ---
-  const breaker = new THREE.Mesh(new RoundedBoxGeometry(0.4, 0.5, 0.3, 2, 0.02), m.ptfeWhite);
-  breaker.position.set(-0.74, 1.28, -0.02);
+  // --- TOP DIN RAIL: Q1 Diff 10A/30mA + PSU1 24V DC + F1 1A Fuse + PSU2 5V DC + 5V Relay ---
+  const breaker = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.5, 0.3, 2, 0.02), m.ptfeWhite);
+  breaker.position.set(-0.78, 1.28, -0.02);
   breaker.castShadow = true;
   group.add(breaker);
   const brkLabel = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.35, 0.44),
+    new THREE.PlaneGeometry(0.3, 0.44),
     new THREE.MeshBasicMaterial({
       map: makeLabelTexture({
         bg: '#F8FAFC',
         fg: '#0F172A',
         accent: '#0284C7',
-        lines: ['C10 30mA', '230V AC', 'DIFF'],
+        lines: ['Q1 C10', '30mA', '230V AC'],
         width: 200,
         height: 240,
       }),
     })
   );
-  brkLabel.position.set(-0.74, 1.28, 0.135);
+  brkLabel.position.set(-0.78, 1.28, 0.135);
   group.add(brkLabel);
-  const brkToggle = new THREE.Mesh(new RoundedBoxGeometry(0.15, 0.07, 0.1, 2, 0.01), m.anodizedDark);
-  brkToggle.position.set(-0.74, 1.22, 0.17);
+  const brkToggle = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.065, 0.1, 2, 0.01), m.anodizedDark);
+  brkToggle.position.set(-0.78, 1.21, 0.17);
   brkToggle.rotation.x = -0.35;
   group.add(brkToggle);
 
-  const psu = new THREE.Mesh(new RoundedBoxGeometry(0.48, 0.5, 0.32, 2, 0.02), m.anodizedDark);
-  psu.position.set(-0.22, 1.28, -0.01);
+  // PSU1: 24V DC / 1-2A Industrial DIN Supply
+  const psu = new THREE.Mesh(new RoundedBoxGeometry(0.36, 0.5, 0.32, 2, 0.02), m.anodizedDark);
+  psu.position.set(-0.38, 1.28, -0.01);
   psu.castShadow = true;
   group.add(psu);
   const psuLabel = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.42, 0.44),
+    new THREE.PlaneGeometry(0.32, 0.44),
     new THREE.MeshBasicMaterial({
       map: makeLabelTexture({
         bg: '#161C24',
         fg: '#F8FAFC',
         accent: '#10B981',
-        lines: ['24V DC', 'PSU 2.5A', 'DC OK'],
-        width: 220,
+        lines: ['PSU1', '24V DC', '1-2A'],
+        width: 200,
         height: 240,
       }),
     })
   );
-  psuLabel.position.set(-0.22, 1.28, 0.155);
+  psuLabel.position.set(-0.38, 1.28, 0.155);
   group.add(psuLabel);
 
-  const relayPcb = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.44, 0.04, 2, 0.01), m.pcbBlue);
-  relayPcb.position.set(0.3, 1.28, -0.11);
+  // F1: Compact DIN 1A Fast Fuse Holder protecting 24V loop
+  const fuseHolder = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.46, 0.28, 2, 0.015), m.charcoalMatte);
+  fuseHolder.position.set(-0.1, 1.28, -0.02);
+  fuseHolder.castShadow = true;
+  group.add(fuseHolder);
+  const fuseTab = new THREE.Mesh(
+    new RoundedBoxGeometry(0.1, 0.18, 0.08, 2, 0.01),
+    new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 })
+  );
+  fuseTab.position.set(-0.1, 1.32, 0.13);
+  group.add(fuseTab);
+
+  // PSU2: Dedicated 5V DC / 1-2A Supply for ESP32 & Relay Coil
+  const psu5v = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.48, 0.3, 2, 0.02), m.anodizedDark);
+  psu5v.position.set(0.14, 1.28, -0.02);
+  psu5v.castShadow = true;
+  group.add(psu5v);
+  const psu5Label = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.24, 0.42),
+    new THREE.MeshBasicMaterial({
+      map: makeLabelTexture({
+        bg: '#161C24',
+        fg: '#F8FAFC',
+        accent: '#38BDF8',
+        lines: ['PSU2', '5V DC', '1-2A'],
+        width: 180,
+        height: 240,
+      }),
+    })
+  );
+  psu5Label.position.set(0.14, 1.28, 0.135);
+  group.add(psu5Label);
+
+  // 5V Optocoupled Relay Module switching 230V AC Solenoid Valve (COM -> NO)
+  const relayPcb = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.44, 0.04, 2, 0.01), m.pcbBlue);
+  relayPcb.position.set(0.46, 1.28, -0.11);
   group.add(relayPcb);
   const relayCube = new THREE.Mesh(
-    new RoundedBoxGeometry(0.26, 0.22, 0.2, 2, 0.015),
+    new RoundedBoxGeometry(0.22, 0.22, 0.2, 2, 0.015),
     new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.28, metalness: 0.1 })
   );
-  relayCube.position.set(0.3, 1.32, 0.01);
+  relayCube.position.set(0.46, 1.32, 0.01);
   relayCube.castShadow = true;
   group.add(relayCube);
 
@@ -180,8 +215,9 @@ export function buildAquaStatCabinetModel(m: StudioMaterials): ProceduralArtifac
     new THREE.PlaneGeometry(0.32, 0.24),
     new THREE.MeshBasicMaterial({
       map: makeLabelTexture({
-        bg: '#CBD5E1',
-        fg: '#0F172A',
+        bg: '#1E293B',
+        fg: '#F8FAFC',
+        accent: '#38BDF8',
         lines: ['ESP32', 'WROOM-32', 'WiFi/SPA'],
         width: 220,
         height: 180,
@@ -191,7 +227,7 @@ export function buildAquaStatCabinetModel(m: StudioMaterials): ProceduralArtifac
   espTag.position.set(-0.62, 0.62, 0.005);
   group.add(espTag);
 
-  const espLedMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  const espLedMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
   const espLed = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), espLedMat);
   espLed.position.set(-0.3, 0.72, -0.05);
   group.add(espLed);
@@ -214,11 +250,11 @@ export function buildAquaStatCabinetModel(m: StudioMaterials): ProceduralArtifac
     group.add(screw);
   });
 
-  // Curved Color-Coded Internal Wiring Harness (clearly visible inside open cavity!)
-  group.add(makeCable([[-0.74, 1.02, 0.04], [-0.48, 0.94, 0.08], [-0.22, 1.02, 0.05]], 0.024, 0x92400e));
-  group.add(makeCable([[-0.14, 1.02, 0.05], [0.06, 0.92, 0.08], [0.2, 0.82, 0.0]], 0.022, 0xef4444));
-  group.add(makeCable([[0.04, 0.62, 0.0], [-0.14, 0.52, 0.05], [-0.28, 0.62, -0.04]], 0.02, 0x10b981));
-  group.add(makeCable([[-0.28, 0.78, -0.03], [0.04, 0.98, 0.06], [0.3, 1.06, 0.02]], 0.02, 0xf59e0b));
+  // Curved Color-Coded Internal Wiring Harness matching real electrical topology!
+  group.add(makeCable([[-0.78, 1.02, 0.04], [-0.58, 0.94, 0.08], [-0.38, 1.02, 0.05]], 0.022, 0x92400e)); // 230V L -> PSU1
+  group.add(makeCable([[-0.22, 1.02, 0.05], [-0.1, 0.96, 0.07], [0.2, 0.82, 0.0]], 0.02, 0xef4444)); // 24V + -> F1 -> HW-685
+  group.add(makeCable([[0.04, 0.62, 0.0], [-0.14, 0.52, 0.05], [-0.28, 0.62, -0.04]], 0.02, 0x10b981)); // HW-685 VOUT -> GPIO 34
+  group.add(makeCable([[-0.28, 0.78, -0.03], [0.1, 0.96, 0.06], [0.46, 1.06, 0.02]], 0.02, 0xf59e0b)); // GPIO 25 -> Relay IN
 
   // Subtle internal cabinet worklight so DIN components gleam crisply
   const cabLight = new THREE.PointLight(0xffffff, 1.4, 3.0);
@@ -273,7 +309,7 @@ export function buildAquaStatCabinetModel(m: StudioMaterials): ProceduralArtifac
   return {
     group,
     update: (elapsed) => {
-      espLedMat.color.setHex(Math.sin(elapsed * 4) > 0 ? 0x38bdf8 : 0x0c4a6e);
+      espLedMat.color.setHex(Math.sin(elapsed * 4) > 0 ? 0xf8fafc : 0x334155);
       const s = 0.9 + ((elapsed * 0.75) % 1) * 0.8;
       waveRing.scale.setScalar(s);
     },
@@ -281,142 +317,287 @@ export function buildAquaStatCabinetModel(m: StudioMaterials): ProceduralArtifac
 }
 
 /* ============================================================================
- * 6. RADIOGONIOMÈTRE 144 MHz — Handheld HB9CV Rig + Surface GNU Radio + RTL-SDR
+ * 6. RADIOGONIOMÈTRE 144 MHz — Photo-Faithful HB9CV (T-Slot Boom, Tape Measure
+ *    Elements, Cross-Phasing Copper Wire, Front Matching PCB & Orange Tablet Mount)
  * ========================================================================== */
+function makeTapeMeasureTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#EAB308';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Subtle metallic highlight stripe down center
+  const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+  grad.addColorStop(0, 'rgba(255,255,255,0.22)');
+  grad.addColorStop(0.5, 'rgba(255,255,255,0.0)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.16)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Ruler graduation ticks & centimeter numbers
+  ctx.fillStyle = '#111827';
+  ctx.font = 'bold 28px monospace';
+  for (let x = 0; x < c.width; x += 8) {
+    const cm = x % 40 === 0;
+    const half = x % 20 === 0;
+    const h = cm ? 36 : half ? 24 : 14;
+    ctx.fillRect(x, 0, cm ? 3 : 1.5, h);
+    ctx.fillRect(x, c.height - h, cm ? 3 : 1.5, h);
+    if (cm && x > 0) {
+      const num = Math.round(x / 40);
+      ctx.fillStyle = num % 10 === 0 ? '#DC2626' : '#111827';
+      ctx.fillText(String(num), x + 5, 74);
+      ctx.fillStyle = '#111827';
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  return tex;
+}
+
 export function buildHb9cvAntennaModel(m: StudioMaterials): ProceduralArtifact {
+  const root = new THREE.Group();
   const group = new THREE.Group();
+  // Default 3/4 hero presentation angle showcasing full boom length, both yellow tape elements, copper phasing wire & tablet!
+  group.rotation.y = 0.54;
+  root.add(group);
 
-  // Balanced Matte Carbon Rifle-Style Handle & Central Mast
-  const stock = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.18, 1.25, 3, 0.03), m.anodizedDark);
-  stock.position.set(0, 0.34, -0.2);
-  stock.castShadow = true;
-  group.add(stock);
+  // Continuous Horizontal 20x20mm Extruded Aluminum T-Slot Boom (exact real geometry!)
+  // Runs from front matching PCB (z = +1.06) through front driven element (z = +0.86),
+  // rear reflector element (z = -0.06), straight back into the Surface tablet tray (z = -0.92).
+  const boomY = 0.86;
+  const boomLen = 2.04;
+  const boomZCenter = 0.04;
 
-  const grip = new THREE.Mesh(new RoundedBoxGeometry(0.13, 0.42, 0.18, 3, 0.03), m.rubberBlack);
-  grip.position.set(0, 0.24, -0.58);
-  grip.rotation.x = 0.22;
-  group.add(grip);
+  const boomCore = new THREE.Mesh(
+    new RoundedBoxGeometry(0.095, 0.095, boomLen, 2, 0.01),
+    m.brushedAlu
+  );
+  boomCore.position.set(0, boomY, boomZCenter);
+  boomCore.castShadow = true;
+  boomCore.receiveShadow = true;
+  group.add(boomCore);
 
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.044, 0.76, 18), m.anodizedDark);
-  mast.position.set(0, 0.74, 0.12);
-  group.add(mast);
+  // Dark longitudinal T-slot grooves along all 4 sides of the extruded aluminum boom
+  const slotMat = m.anodizedDark;
+  const sideSlotGeo = new THREE.BoxGeometry(0.102, 0.024, boomLen - 0.02);
+  const topSlotGeo = new THREE.BoxGeometry(0.024, 0.102, boomLen - 0.02);
+  const sideSlot = new THREE.Mesh(sideSlotGeo, slotMat);
+  sideSlot.position.set(0, boomY, boomZCenter);
+  group.add(sideSlot);
+  const topSlot = new THREE.Mesh(topSlotGeo, slotMat);
+  topSlot.position.set(0, boomY, boomZCenter);
+  group.add(topSlot);
 
-  // Main Tubular Aluminum Boom (26 cm phased spacing)
-  const boom = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.08, 1.15, 2, 0.015), m.brushedAlu);
-  boom.position.set(0, 1.12, 0.12);
-  boom.castShadow = true;
-  group.add(boom);
+  // Vertical Aluminum T-Slot Handle / Stand Post descending cleanly below front of tablet plate
+  const handlePost = new THREE.Mesh(
+    new RoundedBoxGeometry(0.09, 0.72, 0.09, 2, 0.01),
+    m.brushedAlu
+  );
+  handlePost.position.set(0, 0.48, -0.52);
+  handlePost.castShadow = true;
+  group.add(handlePost);
+  const postSlot = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.7, 0.022), slotMat);
+  postSlot.position.set(0, 0.48, -0.52);
+  group.add(postSlot);
 
-  // Twin Phased Aluminum Dipole Elements (Reflector rear 1.042m ratio + Driven front)
-  const elements: [number, number][] = [
-    [-0.36, 2.55],
-    [0.6, 2.32],
+  // Corner L-gusset joining vertical post to horizontal boom
+  const gusset = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.14, 0.18, 2, 0.015), m.charcoalMatte);
+  gusset.position.set(0, 0.78, -0.52);
+  group.add(gusset);
+
+  // --- TWO YELLOW STEEL TAPE-MEASURE RADIATING ELEMENTS (HB9CV Phased Dipole Pair) ---
+  const tapeTex = makeTapeMeasureTexture();
+  const tapeMat = new THREE.MeshStandardMaterial({
+    map: tapeTex,
+    roughness: 0.34,
+    metalness: 0.42,
+  });
+
+  // Front driven element (shorter, z = +0.86) & Rear reflector element (longer, z = -0.06)
+  const elemSpecs: [number, number][] = [
+    [0.86, 2.32],
+    [-0.06, 2.66],
   ];
-  elements.forEach(([ez, len]) => {
-    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, len, 16), m.chromeSteel);
-    tube.rotation.z = Math.PI / 2;
-    tube.position.set(0, 1.12, ez);
-    tube.castShadow = true;
-    group.add(tube);
+  elemSpecs.forEach(([ez, len]) => {
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(len, 0.014, 0.092), tapeMat);
+    blade.position.set(0, boomY + 0.058, ez);
+    blade.castShadow = true;
+    group.add(blade);
 
-    // Clamping block with M4 hex bolts
-    const clamp = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.13, 0.14, 2, 0.015), m.anodizedDark);
-    clamp.position.set(0, 1.12, ez);
-    group.add(clamp);
+    // Bolted aluminum mounting clamp strap + twin M4 hex nuts atop the blade
+    const strap = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.028, 0.12, 2, 0.005), m.chromeSteel);
+    strap.position.set(0, boomY + 0.072, ez);
+    group.add(strap);
+    [-0.05, 0.05].forEach((nx) => {
+      const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.024, 6), m.chromeSteel);
+      nut.position.set(nx, boomY + 0.092, ez);
+      group.add(nut);
+    });
 
-    // Black rubber end caps
+    // Black protective end-caps on tape-measure tips
     [-len / 2, len / 2].forEach((ex) => {
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.06, 12), m.rubberBlack);
-      cap.rotation.z = Math.PI / 2;
-      cap.position.set(ex, 1.12, ez);
+      const cap = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.024, 0.098, 2, 0.006), m.rubberBlack);
+      cap.position.set(ex, boomY + 0.058, ez);
       group.add(cap);
     });
   });
 
-  // Copper Gamma-Match & Phasing Line Bars + PTFE Standoff Insulators
-  const phaseBar = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.98, 12), m.copper);
-  phaseBar.rotation.x = Math.PI / 2;
-  phaseBar.position.set(0.22, 1.2, 0.12);
-  group.add(phaseBar);
-
-  [-0.36, 0.6].forEach((pz) => {
-    const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.1, 12), m.ptfeWhite);
-    ins.position.set(0.22, 1.15, pz);
-    group.add(ins);
+  // --- SIGNATURE HB9CV CROSS-PHASED RIGID COPPER WIRE (Gamma/Phasing Line) ---
+  // Bolts on left side of front element (-0.28, z=+0.86) -> rises & crosses over boom -> bolts on right side of rear element (+0.28, z=-0.06)
+  group.add(
+    makeCable(
+      [
+        [-0.26, boomY + 0.07, 0.86],
+        [-0.26, boomY + 0.17, 0.86],
+        [-0.12, boomY + 0.16, 0.45],
+        [0.14, boomY + 0.16, 0.16],
+        [0.26, boomY + 0.17, -0.06],
+        [0.26, boomY + 0.07, -0.06],
+      ],
+      0.016,
+      0xd97706
+    )
+  );
+  // Second phasing bridge stub at the front matching feed point
+  group.add(
+    makeCable(
+      [
+        [0.02, boomY + 0.08, 1.04],
+        [0.18, boomY + 0.14, 0.94],
+        [0.24, boomY + 0.07, 0.86],
+      ],
+      0.014,
+      0xd97706
+    )
+  );
+  // Solder/bolt terminals where copper wire meets the yellow tape blades
+  [[-0.26, 0.86], [0.24, 0.86], [0.26, -0.06]].forEach(([bx, bz]) => {
+    const lug = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.03, 10), m.chromeSteel);
+    lug.position.set(bx, boomY + 0.075, bz);
+    group.add(lug);
   });
 
-  // Angled 10" Surface Tablet displaying Live GNU Radio FFT Screen
-  const tabletGroup = new THREE.Group();
-  tabletGroup.position.set(0, 0.62, -0.46);
-  tabletGroup.rotation.x = -0.58;
-  group.add(tabletGroup);
+  // --- FRONT VERTICAL GREEN RF MATCHING PCB + MINIATURE GOLD SMA JACKS (Right at nose of boom!) ---
+  const matchPcb = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.22, 0.032, 2, 0.008), m.pcbEmerald);
+  matchPcb.position.set(0, boomY + 0.01, 1.07);
+  matchPcb.castShadow = true;
+  group.add(matchPcb);
 
-  const tabChassis = new THREE.Mesh(new RoundedBoxGeometry(0.92, 0.62, 0.05, 3, 0.02), m.anodizedDark);
-  tabChassis.castShadow = true;
-  tabletGroup.add(tabChassis);
+  // Realistic miniature gold SMA connector + SMD matching trace on front PCB (properly scaled!)
+  const smaSub = new THREE.Group();
+  smaSub.position.set(0.055, boomY - 0.04, 1.085);
+  smaSub.scale.setScalar(0.36);
+  addSmaConnector(smaSub, 0, 0, 0, -Math.PI / 2, m);
+  group.add(smaSub);
 
-  const gnuScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.84, 0.52),
-    new THREE.MeshBasicMaterial({ map: makeInstrumentScreenTexture('gnuradio') })
-  );
-  gnuScreen.position.z = 0.028;
-  tabletGroup.add(gnuScreen);
+  const smaTop = new THREE.Group();
+  smaTop.position.set(-0.06, boomY + 0.035, 1.085);
+  smaTop.scale.setScalar(0.32);
+  addSmaConnector(smaTop, 0, 0, 0, -Math.PI / 2, m);
+  group.add(smaTop);
 
-  // Metallic Blue RTL-SDR Blog V4 Dongle mounted along stock + Curved RG-316 Coax
+  // Tiny copper matching coil + SMD capacitor on front PCB
+  const matchCap = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.026, 0.02), m.enigGold);
+  matchCap.position.set(0.0, boomY + 0.045, 1.09);
+  group.add(matchCap);
+
+  // Coaxial cable + zip-tie collar running neatly along the underside of the aluminum boom to RTL-SDR
+  const zipTie = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.01, 8, 20), m.ptfeWhite);
+  zipTie.position.set(0, boomY, 0.68);
+  group.add(zipTie);
+
+  // Metallic Blue RTL-SDR Dongle clipped beneath the boom + Coax Feedline
   const rtlsdr = new THREE.Mesh(
-    new RoundedBoxGeometry(0.14, 0.08, 0.38, 2, 0.015),
+    new RoundedBoxGeometry(0.12, 0.07, 0.34, 2, 0.015),
     new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.28, metalness: 0.82 })
   );
-  rtlsdr.position.set(0.18, 0.4, 0.05);
+  rtlsdr.position.set(0.09, boomY - 0.08, -0.34);
   group.add(rtlsdr);
-  addSmaConnector(group, 0.18, 0.4, 0.28, -Math.PI / 2, m);
 
   group.add(
     makeCable(
       [
-        [0.18, 0.4, 0.56],
-        [0.24, 0.72, 0.64],
-        [0.14, 1.1, 0.6],
+        [0.06, boomY - 0.06, 1.24],
+        [0.14, boomY - 0.12, 0.82],
+        [0.11, boomY - 0.09, 0.22],
+        [0.09, boomY - 0.08, -0.18],
       ],
-      0.018,
+      0.016,
       0x1e293b
     )
   );
 
-  // Refined Volumetric Multi-Ring Cardioid Radiation Pattern (Forward +Z)
+  // --- REAR SURFACE 10" TABLET ON MDF TRAY WITH 4 BRIGHT ORANGE 3D-PRINTED CORNER CLIPS ---
+  const trayGroup = new THREE.Group();
+  trayGroup.position.set(0, boomY + 0.06, -0.82);
+  trayGroup.rotation.x = 0.22;
+  group.add(trayGroup);
+
+  // MDF laser-cut wooden tray plate
+  const mdfPlate = new THREE.Mesh(
+    new RoundedBoxGeometry(0.92, 0.036, 0.68, 2, 0.01),
+    new THREE.MeshStandardMaterial({ color: 0x9a7144, roughness: 0.72, metalness: 0.04 })
+  );
+  mdfPlate.castShadow = true;
+  trayGroup.add(mdfPlate);
+
+  // Surface 10" Aluminum-bezel Tablet resting flat on tray
+  const tabBody = new THREE.Mesh(new RoundedBoxGeometry(0.86, 0.042, 0.62, 3, 0.015), m.anodizedDark);
+  tabBody.position.y = 0.04;
+  tabBody.castShadow = true;
+  trayGroup.add(tabBody);
+
+  const gnuScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.78, 0.54),
+    new THREE.MeshBasicMaterial({ map: makeInstrumentScreenTexture('gnuradio') })
+  );
+  gnuScreen.rotation.x = -Math.PI / 2;
+  gnuScreen.position.y = 0.064;
+  trayGroup.add(gnuScreen);
+
+  // 4 Iconic Orange 3D-Printed PLA Corner Retention Brackets!
+  const orangePla = new THREE.MeshStandardMaterial({
+    color: 0xea580c,
+    roughness: 0.42,
+    metalness: 0.05,
+  });
+  [
+    [-0.43, -0.31],
+    [0.43, -0.31],
+    [-0.43, 0.31],
+    [0.43, 0.31],
+  ].forEach(([cx, cz]) => {
+    const clip = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.095, 0.11, 2, 0.015), orangePla);
+    clip.position.set(cx, 0.045, cz);
+    trayGroup.add(clip);
+  });
+
+  // Subtle Forward Directional Cardioid Radiation Lobe (+Z ahead of front driven element)
   const lobeGroup = new THREE.Group();
-  lobeGroup.position.set(0, 1.12, 0.92);
+  lobeGroup.position.set(0, boomY + 0.06, 1.38);
   group.add(lobeGroup);
 
-  const lobeShellGeo = new THREE.SphereGeometry(0.68, 32, 24);
-  lobeShellGeo.scale(0.85, 0.56, 1.25);
-  const lobeShell = new THREE.Mesh(
-    lobeShellGeo,
-    new THREE.MeshPhysicalMaterial({
-      color: 0xf59e0b,
-      emissive: 0xd97706,
-      emissiveIntensity: 0.25,
-      transparent: true,
-      opacity: 0.14,
-      roughness: 0.2,
-    })
-  );
-  lobeGroup.add(lobeShell);
-
-  const lobeRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.012, 10, 48), m.copperGlow);
+  const lobeRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.011, 10, 48), m.copperGlow);
   lobeRing1.rotation.x = Math.PI / 2;
-  lobeRing1.scale.set(0.92, 1.32, 1);
+  lobeRing1.scale.set(0.88, 1.28, 1);
   lobeGroup.add(lobeRing1);
 
-  const lobeRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.009, 10, 42), m.accentGlow);
+  const lobeRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.008, 10, 42), m.accentGlow);
   lobeRing2.rotation.y = Math.PI / 2;
-  lobeRing2.scale.set(1.25, 0.82, 1);
+  lobeRing2.scale.set(1.25, 0.78, 1);
   lobeGroup.add(lobeRing2);
 
   return {
-    group,
+    group: root,
     update: (elapsed) => {
-      const breathe = 1 + Math.sin(elapsed * 2.1) * 0.04;
+      const breathe = 1 + Math.sin(elapsed * 2.1) * 0.045;
       lobeGroup.scale.setScalar(breathe);
     },
   };

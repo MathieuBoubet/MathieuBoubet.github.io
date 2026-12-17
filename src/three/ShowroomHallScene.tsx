@@ -25,23 +25,28 @@ const BAY_ACCENTS: Record<ProjectPole, number> = {
   'ai-software': 0xa78bfa,
 };
 
-function buildScaledDetailedBayShowcase(pole: ProjectPole, accentHex: number): THREE.Group {
+function buildScaledDetailedBayShowcase(
+  pole: ProjectPole,
+  accentHex: number
+): { group: THREE.Group; update?: (elapsed: number) => void } {
   const m = createStudioMaterials(accentHex);
-  let artifact: THREE.Group;
   if (pole === 'hardware-pcb') {
-    artifact = buildBioelectronicPcbModel(m).group;
-    artifact.scale.setScalar(0.54);
+    const built = buildBioelectronicPcbModel(m);
+    built.group.scale.setScalar(0.44);
+    return built;
   } else if (pole === 'rf-sdr') {
-    artifact = buildHb9cvAntennaModel(m).group;
-    artifact.scale.setScalar(0.5);
+    const built = buildHb9cvAntennaModel(m);
+    built.group.scale.setScalar(0.42);
+    return built;
   } else if (pole === 'embedded-iot') {
-    artifact = buildAquaStatCabinetModel(m).group;
-    artifact.scale.setScalar(0.56);
+    const built = buildAquaStatCabinetModel(m);
+    built.group.scale.setScalar(0.5);
+    return built;
   } else {
-    artifact = buildCloudStackModel(m).group;
-    artifact.scale.setScalar(0.52);
+    const built = buildCloudStackModel(m);
+    built.group.scale.setScalar(0.47);
+    return built;
   }
-  return artifact;
 }
 
 const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
@@ -123,6 +128,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
     const bayEntries: {
       pole: ProjectPole;
       miniature: THREE.Group;
+      update?: (elapsed: number) => void;
       spotLight: THREE.PointLight;
       glassMat: THREE.MeshPhysicalMaterial;
       coneMat: THREE.MeshBasicMaterial;
@@ -193,7 +199,8 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
       plinthRing.position.set(0, 0.89, -0.32);
       bayGroup.add(plinthRing);
 
-      const miniature = buildScaledDetailedBayShowcase(pole.id, accent);
+      const showcase = buildScaledDetailedBayShowcase(pole.id, accent);
+      const miniature = showcase.group;
       miniature.position.set(0, 0.9, -0.32);
       bayGroup.add(miniature);
 
@@ -218,7 +225,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
       spotLight.position.set(0, 2.95, 0.15);
       bayGroup.add(spotLight);
 
-      bayEntries.push({ pole: pole.id, miniature, spotLight, glassMat, coneMat });
+      bayEntries.push({ pole: pole.id, miniature, update: showcase.update, spotLight, glassMat, coneMat });
     });
 
     const raycaster = new THREE.Raycaster();
@@ -275,10 +282,16 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
       camera.position.y += (camTargetY - camera.position.y) * Math.min(1, dt * 4);
       camera.lookAt(0, 1.55, -0.35);
 
+      const bayBaseYaw = [-0.26, 0.0, 0.12, -0.14];
       bayEntries.forEach((b, i) => {
         const active = hoveredPoleRef.current === b.pole;
         if (!isReducedMotion) {
-          b.miniature.rotation.y = elapsed * (active ? 0.85 : 0.28) + i * 0.9;
+          // Gentle front-facing showcase sweep so cabinet internals & laptop UI always face viewer!
+          const sweep = active ? Math.sin(elapsed * 1.45) * 0.58 : Math.sin(elapsed * 0.52 + i * 1.25) * 0.34;
+          b.miniature.rotation.y = bayBaseYaw[i] + sweep;
+          b.update?.(elapsed);
+        } else {
+          b.miniature.rotation.y = bayBaseYaw[i];
         }
         const targetIntensity = active ? 8.5 : 3.8;
         b.spotLight.intensity += (targetIntensity - b.spotLight.intensity) * Math.min(1, dt * 7);

@@ -8,7 +8,7 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
     pole: 'embedded-iot',
     origin: 'PERSO',
     period: 'Juil — Août 2026',
-    cover: '/media/aquastat-cabinet.webp',
+    cover: '/media/aquastat-cabinet.svg',
     accentHex: '#10B981',
     modelKind: 'iot-aquastat',
     stageLabel: 'ESP32 C++ · 4–20 MA TL-136 · IP67 CABINET',
@@ -26,7 +26,7 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
       { value: '15 min', label: { fr: 'Timeout anti-débordement', en: 'Overflow Cutoff' } },
       { value: 'IP67', label: { fr: 'Armoire rail DIN 230V/24V', en: 'DIN-Rail 230V/24V Box' } },
     ],
-    tags: ['ESP32 PlatformIO', 'Boucle 4–20 mA', 'ESPAsyncWebServer', 'LittleFS SPA', 'NVS / SMTP', 'Armoire IP67'],
+    tags: ['ESP32 PlatformIO', 'Boucle 4–20 mA', 'ESPAsyncWebServer', 'LittleFS SPA', 'NVS / WiFi AP', 'Armoire IP67'],
     tradeoffs: [
       {
         decision: {
@@ -34,8 +34,8 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
           en: 'Industrial 4–20 mA hydrostatic probe (TL-136 + HW-685) instead of ultrasonic or mechanical float switches.',
         },
         outcome: {
-          fr: 'Immunité totale au bruit sur grande longueur de câble et détection matérielle instantanée d’une rupture (< 0,1 V) ou court-circuit (> 3,2 V).',
-          en: 'Immune to long-cable noise and provides hardware fault detection for open circuit (< 0.1 V) or short (> 3.2 V).',
+          fr: 'Immunité totale au bruit sur grande longueur de câble et détection matérielle instantanée d’une rupture (< 0,10 V) ou court-circuit (> 3,25 V).',
+          en: 'Immune to long-cable noise and provides hardware fault detection for open circuit (< 0.10 V) or short (> 3.25 V).',
         },
       },
       {
@@ -54,16 +54,16 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
         key: 'concevoir',
         summary: { fr: 'Architecture électrique BT/HT IP67 et machine d’états sécurisée.', en: 'IP67 LV/HV electrical design and fail-safe state machine.' },
         bullets: {
-          fr: ['Séparation 230V AC / 24V DC, disjoncteur différentiel 10 A / 30 mA, fusible 1 A et liaison équipotentielle de masse.', 'Automate AUTO / MANUEL / SECURITE_VERROUILLEE + API REST JSON (5 endpoints) & alertes SMTP.'],
-          en: ['230V AC / 24V DC separation, 10A/30mA RCD, 1A fuse, and documented common-ground bonding.', 'AUTO / MANUAL / SAFETY_LOCKED FSM + 5 JSON REST endpoints & SMTP email alerts.'],
+          fr: ['Séparation 230V AC / 24V DC / 5V DC, disjoncteur différentiel 10 A / 30 mA (C), fusible rapide 1 A (F1) et masse commune 0 V DC.', 'Automate AUTO / MANUEL / SECURITE_VERROUILLEE + API REST JSON (6 endpoints) et LED mode AP secours (GPIO 2).'],
+          en: ['230V AC / 24V DC / 5V DC separation, 10A/30mA Type-C RCD, 1A fast fuse (F1), and common 0 V DC ground bus.', 'AUTO / MANUAL / SAFETY_LOCKED FSM + 6 JSON REST endpoints and fallback AP LED indicator (GPIO 2).'],
         },
       },
       {
         key: 'implanter',
         summary: { fr: 'Firmware C++ asynchrone + interface SPA embarquée sur LittleFS.', en: 'Async C++ firmware + embedded SPA served from LittleFS.' },
         bullets: {
-          fr: ['Serveur ESPAsyncWebServer + mDNS (piscine.local) + persistance NVS Preferences et historique 50 cycles.'],
-          en: ['ESPAsyncWebServer + mDNS (piscine.local) + NVS persistent settings and 50-cycle history log.'],
+          fr: ['Serveur ESPAsyncWebServer + mDNS (piscine.local) + persistance NVS Preferences, historique 300 cycles et mode AP secours (ESP32-AquaStat-AP).'],
+          en: ['ESPAsyncWebServer + mDNS (piscine.local) + NVS persistent settings, 300-cycle history log, and fallback AP mode (ESP32-AquaStat-AP).'],
         },
       },
     ],
@@ -92,8 +92,8 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
           title: { fr: 'Module HW-685', en: 'HW-685 Converter' },
           spec: '0–3.3 V · GPIO 34',
           inspector: {
-            fr: 'Conversion courant/tension calibrée ZERO/SPAN sur ADC1_CH6 permettant la détection de rupture (< 0,1 V) ou court-circuit (> 3,2 V).',
-            en: 'ZERO/SPAN calibrated I-to-V converter feeding ADC1_CH6 with open/short fault windows.',
+            fr: 'Conversion courant/tension calibrée ZERO (0 V @ 3,89 mA) / SPAN (3,30 V @ 20 mA) sur ADC1_CH6 avec fenêtres de défaut < 0,10 V ou > 3,25 V.',
+            en: 'ZERO (0 V @ 3.89 mA) / SPAN (3.30 V @ 20 mA) calibrated I-to-V converter feeding ADC1_CH6 with < 0.10 V / > 3.25 V fault bounds.',
           },
           layer: 'safety',
           x: 208,
@@ -106,8 +106,8 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
           title: { fr: 'ESP32 DevKit', en: 'ESP32 DevKit' },
           spec: 'Buffer 60s · LittleFS',
           inspector: {
-            fr: 'Filtre les vagues (< 1,5 cm sur 180 s), exécute la machine d’états sécurisée, héberge la SPA web et envoie des alertes SMTP.',
-            en: 'Filters wave variance (< 1.5 cm over 180 s), runs the safety FSM, serves the SPA UI, and sends SMTP alerts.',
+            fr: 'Filtre les vagues (< 1,5 cm sur 180 s), exécute la machine d’états sécurisée, héberge la SPA web (6 endpoints REST, 300 cycles) et pilote la LED AP (GPIO 2).',
+            en: 'Filters wave variance (< 1.5 cm over 180 s), runs the safety FSM, serves the embedded SPA (6 REST endpoints, 300 cycles), and drives the fallback AP LED (GPIO 2).',
           },
           layer: 'firmware',
           x: 396,
@@ -137,8 +137,8 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
     },
     simulator: 'aquastat-filter',
     gallery: [
-      { src: '/media/aquastat-cabinet.webp', caption: { fr: 'Schéma d’implantation de l’armoire électrique IP67 rail DIN', en: 'IP67 DIN-rail electrical cabinet layout diagram' } },
-      { src: '/media/aquastat-wiring.webp', caption: { fr: 'Schéma de câblage complet (boucle 4–20 mA, masse commune, 230V)', en: 'Complete wiring diagram (4–20 mA loop, common ground, 230V)' } },
+      { src: '/media/aquastat-cabinet.svg', caption: { fr: 'Schéma d’implantation de l’armoire IP67 rail DIN (230 V AC / 24 V DC / 5 V DC, F1 1 A)', en: 'IP67 DIN-rail electrical cabinet layout (230 V AC / 24 V DC / 5 V DC, F1 1 A)' } },
+      { src: '/media/aquastat-wiring.svg', caption: { fr: 'Schéma électrique complet vérifié sur firmware (boucle 4–20 mA, masse commune 0 V DC, GPIO 34/25/2)', en: 'Firmware-verified electrical wiring diagram (4–20 mA loop, common 0 V DC ground, GPIO 34/25/2)' } },
     ],
   },
   {

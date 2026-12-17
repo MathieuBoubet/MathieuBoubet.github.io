@@ -288,24 +288,29 @@ export const ProjectDetailPage: React.FC = () => {
                 {t('Preuves Visuelles, Mesures & Schémas', 'Visual Evidence, Measurements & Schematics')}
               </h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {project.gallery.map((img, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setLightboxSrc({ src: img.src, caption: pick(img.caption) })}
-                    className="group overflow-hidden rounded-xl border border-hairline bg-surface text-left transition-colors hover:border-pcb/60"
-                  >
-                    <div className="h-56 overflow-hidden bg-stage">
-                      <img
-                        src={img.src}
-                        alt={pick(img.caption)}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                    <div className="p-3 font-mono text-xs text-muted">{pick(img.caption)}</div>
-                  </button>
-                ))}
+                {project.gallery.map((img, idx) => {
+                  const isSvg = img.src.toLowerCase().endsWith('.svg');
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setLightboxSrc({ src: img.src, caption: pick(img.caption) })}
+                      className="group overflow-hidden rounded-xl border border-hairline bg-surface text-left transition-colors hover:border-pcb/60"
+                    >
+                      <div className={`h-56 overflow-hidden ${isSvg ? 'bg-[#FAF9F5] p-1.5' : 'bg-stage'}`}>
+                        <img
+                          src={img.src}
+                          alt={pick(img.caption)}
+                          loading="lazy"
+                          className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
+                            isSvg ? 'object-contain' : 'object-cover'
+                          }`}
+                        />
+                      </div>
+                      <div className="p-3 font-mono text-xs text-muted">{pick(img.caption)}</div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -394,7 +399,9 @@ export const ProjectDetailPage: React.FC = () => {
             <img
               src={lightboxSrc.src}
               alt={lightboxSrc.caption}
-              className="max-h-[80vh] w-full object-contain"
+              className={`max-h-[80vh] w-full object-contain ${
+                lightboxSrc.src.toLowerCase().endsWith('.svg') ? 'bg-[#FAF9F5] p-2' : ''
+              }`}
             />
             <div className="border-t border-white/10 p-3 font-mono text-xs text-[#D1D5DB]">
               {lightboxSrc.caption}

@@ -321,12 +321,20 @@ export const ProjectsPage: React.FC = () => {
                 to={`/projets/${project.slug}`}
                 className="lab-card group flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface"
               >
-                <div className="relative h-44 overflow-hidden border-b border-hairline bg-stage">
+                <div
+                  className={`relative h-44 overflow-hidden border-b border-hairline ${
+                    project.cover.toLowerCase().endsWith('.svg') ? 'bg-[#FAF9F5] p-1.5' : 'bg-stage'
+                  }`}
+                >
                   <img
                     src={project.cover}
                     alt={pick(project.title)}
                     loading="lazy"
-                    className="h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
+                    className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
+                      project.cover.toLowerCase().endsWith('.svg')
+                        ? 'object-contain'
+                        : 'object-cover opacity-90 group-hover:opacity-100'
+                    }`}
                   />
                   <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#0B0F14]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#F4F3EE]">
                     <span
