@@ -922,248 +922,646 @@ export function buildPropellerKartModel(m: StudioMaterials): ProceduralArtifact 
 }
 
 /* ============================================================================
- * 15. IOT GREEN IT — ENPHASE SOLAR PV ↔ GPU POWER LIMIT CONTROLLER
- *     Monocrystalline Solar Array + Enphase Envoy <-> Dual-Fan RTX GPU Rig
+ * Helpers for IoT Green IT:
+ *  - Sculpted 9-Blade Ringed RTX Founders Edition Axial-Tech Fan
+ *  - True 3D Radiant Sun (with 12 Rays) & Sculpted 3D Crescent Moon
+ *  - Live Dynamic Day/Night Solar Telemetry CanvasTexture
+ * ========================================================================== */
+function makeFoundersFanAssembly(
+  radius: number,
+  m: StudioMaterials,
+  greenRingMat: THREE.MeshStandardMaterial
+): THREE.Group {
+  const fanGroup = new THREE.Group();
+
+  // Machined brushed-titanium central hub + recessed dark cap + thin green inner accent
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.3, radius * 0.3, 0.042, 28), m.anodizedDark);
+  hub.rotation.x = Math.PI / 2;
+  fanGroup.add(hub);
+
+  const hubCap = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.24, radius * 0.24, 0.046, 24), m.brushedAlu);
+  hubCap.rotation.x = Math.PI / 2;
+  fanGroup.add(hubCap);
+
+  const hubGreenRing = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.25, 0.008, 8, 28), greenRingMat);
+  hubGreenRing.position.z = 0.022;
+  fanGroup.add(hubGreenRing);
+
+  // Outer Axial-Tech Stabilizer Blade Shroud Ring (connects all 9 blade tips just like real RTX FE!)
+  const tipRing = new THREE.Mesh(
+    new THREE.TorusGeometry(radius * 0.94, 0.014, 10, 36),
+    new THREE.MeshStandardMaterial({ color: 0x11161f, roughness: 0.32, metalness: 0.45 })
+  );
+  fanGroup.add(tipRing);
+
+  // 9 Sculpted Curved Airfoil Blades (ExtrudeGeometry) swept cleanly from hub to outer stabilizer ring
+  const bladeShape = new THREE.Shape();
+  bladeShape.moveTo(0, radius * 0.25);
+  bladeShape.quadraticCurveTo(radius * 0.22, radius * 0.56, radius * 0.14, radius * 0.93);
+  bladeShape.lineTo(radius * 0.01, radius * 0.94);
+  bladeShape.quadraticCurveTo(radius * 0.06, radius * 0.58, -radius * 0.06, radius * 0.27);
+  bladeShape.closePath();
+
+  const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, {
+    depth: 0.011,
+    bevelEnabled: true,
+    bevelSize: 0.002,
+    bevelThickness: 0.002,
+    bevelSegments: 1,
+  });
+  bladeGeo.translate(0, 0, -0.0055);
+
+  const bladeMat = new THREE.MeshStandardMaterial({
+    color: 0x171d27,
+    roughness: 0.28,
+    metalness: 0.52,
+  });
+
+  const numBlades = 9;
+  for (let b = 0; b < numBlades; b++) {
+    const bladeHolder = new THREE.Group();
+    bladeHolder.rotation.z = (b / numBlades) * Math.PI * 2;
+    const bladeMesh = new THREE.Mesh(bladeGeo, bladeMat);
+    // Aerodynamic pitch twist so blades catch studio rim light realistically!
+    bladeMesh.rotation.y = 0.42;
+    bladeHolder.add(bladeMesh);
+    fanGroup.add(bladeHolder);
+  }
+
+  return fanGroup;
+}
+
+function makeRadiantSun3D(): {
+  group: THREE.Group;
+  coreMat: THREE.MeshStandardMaterial;
+  rayMat: THREE.MeshStandardMaterial;
+  haloMat: THREE.MeshBasicMaterial;
+} {
+  const group = new THREE.Group();
+
+  const coreMat = new THREE.MeshStandardMaterial({
+    color: 0xfde047,
+    emissive: 0xf59e0b,
+    emissiveIntensity: 1.5,
+    roughness: 0.2,
+    metalness: 0.05,
+  });
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.135, 24, 24), coreMat);
+  group.add(core);
+
+  // 12 Crisp Sculpted Golden Sun Rays radiating outward (classic unmistakable Sun!)
+  const rayMat = new THREE.MeshStandardMaterial({
+    color: 0xfbbf24,
+    emissive: 0xf59e0b,
+    emissiveIntensity: 1.15,
+    roughness: 0.25,
+  });
+  const longRayGeo = new THREE.ConeGeometry(0.032, 0.135, 4);
+  const shortRayGeo = new THREE.ConeGeometry(0.024, 0.09, 4);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const isLong = i % 2 === 0;
+    const ray = new THREE.Mesh(isLong ? longRayGeo : shortRayGeo, rayMat);
+    const dist = isLong ? 0.205 : 0.185;
+    ray.position.set(Math.cos(a) * dist, Math.sin(a) * dist, 0);
+    ray.rotation.z = a - Math.PI / 2;
+    group.add(ray);
+  }
+
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0xfde68a,
+    transparent: true,
+    opacity: 0.22,
+  });
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 18), haloMat);
+  group.add(halo);
+
+  return { group, coreMat, rayMat, haloMat };
+}
+
+function makeCrescentMoon3D(): {
+  group: THREE.Group;
+  moonMat: THREE.MeshStandardMaterial;
+  starMat: THREE.MeshBasicMaterial;
+} {
+  const group = new THREE.Group();
+
+  // True 3D Sculpted Crescent Moon via outer arc + offset inner cutout arc
+  const R = 0.15;
+  const crescent = new THREE.Shape();
+  crescent.absarc(0, 0, R, Math.PI * 0.28, Math.PI * 1.72, false);
+  crescent.absarc(0.068, 0, R * 0.84, Math.PI * 1.56, Math.PI * 0.44, true);
+  crescent.closePath();
+
+  const moonGeo = new THREE.ExtrudeGeometry(crescent, {
+    depth: 0.048,
+    bevelEnabled: true,
+    bevelThickness: 0.014,
+    bevelSize: 0.012,
+    bevelSegments: 3,
+    curveSegments: 28,
+  });
+  moonGeo.center();
+
+  const moonMat = new THREE.MeshStandardMaterial({
+    color: 0xe2e8f0,
+    emissive: 0x60a5fa,
+    emissiveIntensity: 0.65,
+    roughness: 0.28,
+    metalness: 0.22,
+  });
+  const moonMesh = new THREE.Mesh(moonGeo, moonMat);
+  moonMesh.rotation.z = 0.32;
+  group.add(moonMesh);
+
+  // Two tiny twinkling silver night stars nestled beside the crescent
+  const starMat = new THREE.MeshBasicMaterial({ color: 0xbfdbfe, transparent: true, opacity: 0.85 });
+  const starA = new THREE.Mesh(new THREE.OctahedronGeometry(0.024, 0), starMat);
+  starA.position.set(0.11, 0.08, 0.02);
+  group.add(starA);
+
+  const starB = new THREE.Mesh(new THREE.OctahedronGeometry(0.016, 0), starMat);
+  starB.position.set(0.16, -0.02, 0.02);
+  group.add(starB);
+
+  return { group, moonMat, starMat };
+}
+
+function createDynamicSolarHud(): {
+  texture: THREE.CanvasTexture;
+  draw: (mode: 'day' | 'night', watts: number, gpuPct: number) => void;
+} {
+  const c = document.createElement('canvas');
+  c.width = 448;
+  c.height = 160;
+  const ctx = c.getContext('2d')!;
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+
+  let lastKey = '';
+
+  const draw = (mode: 'day' | 'night', watts: number, gpuPct: number) => {
+    const key = `${mode}-${Math.round(watts / 40)}-${Math.round(gpuPct / 5)}`;
+    if (key === lastKey) return;
+    lastKey = key;
+
+    const isDay = mode === 'day';
+    ctx.fillStyle = isDay ? '#081410' : '#0B101A';
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // Top accent bar (bright NVIDIA/solar green by day, muted night slate/blue by night)
+    ctx.fillStyle = isDay ? '#76B900' : '#475569';
+    ctx.fillRect(0, 0, c.width, 10);
+
+    // Crisp subtle border
+    ctx.strokeStyle = isDay ? 'rgba(118,185,0,0.55)' : 'rgba(148,163,184,0.28)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(4, 14, c.width - 8, c.height - 18);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    if (isDay) {
+      ctx.fillStyle = '#FDE047';
+      ctx.font = 'bold 34px "JetBrains Mono", monospace';
+      ctx.fillText(`SOLEIL · +${Math.round(watts)} W`, c.width / 2, 58);
+
+      ctx.fillStyle = '#76B900';
+      ctx.font = 'bold 26px "JetBrains Mono", monospace';
+      ctx.fillText(`RTX ON · PL ${Math.round(gpuPct)}% · COURANT OK`, c.width / 2, 114);
+    } else {
+      ctx.fillStyle = '#93C5FD';
+      ctx.font = 'bold 34px "JetBrains Mono", monospace';
+      ctx.fillText('LUNE · 0 W SOLAIRE', c.width / 2, 58);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = 'bold 26px "JetBrains Mono", monospace';
+      ctx.fillText('RTX STOP · 0 RPM · 0 COURANT', c.width / 2, 114);
+    }
+
+    texture.needsUpdate = true;
+  };
+
+  draw('day', 1800, 100);
+  return { texture, draw };
+}
+
+/* ============================================================================
+ * 15. IOT GREEN IT — ENPHASE SOLAR PV (SUN/MOON CYCLE) ↔ RTX FOUNDERS EDITION
+ *     Opposing Sun & Crescent Moon Orbit -> Live Current Cut -> RTX Green Glow &
+ *     Unidirectional Axial-Tech Fans Spinning Down to Complete Stop at Night!
  * ========================================================================== */
 export function buildSolarGpuControlModel(m: StudioMaterials): ProceduralArtifact {
   const group = new THREE.Group();
 
-  // --- LEFT-REAR: Tilted Monocrystalline Photovoltaic Solar Array + Enphase Envoy ---
+  // --- 1. LEFT-REAR: Monocrystalline Solar PV Panel + Enphase Envoy Gateway ---
+  const solarX = -0.82;
+  const solarZ = -0.22;
+
   const solarGroup = new THREE.Group();
-  solarGroup.position.set(-0.78, 0.86, -0.32);
-  solarGroup.rotation.y = 0.42;
+  solarGroup.position.set(solarX, 0.56, solarZ);
+  solarGroup.rotation.y = 0.36;
   group.add(solarGroup);
 
-  // Aluminum roof mounting legs
-  [-0.42, 0.42].forEach((lx) => {
-    const legFront = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.56, 0.05), m.brushedAlu);
-    legFront.position.set(lx, -0.44, 0.26);
+  // Brushed aluminum roof mounting legs resting cleanly on turntable
+  [-0.38, 0.38].forEach((lx) => {
+    const legFront = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.3, 0.045), m.brushedAlu);
+    legFront.position.set(lx, -0.28, 0.24);
     solarGroup.add(legFront);
-    const legRear = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.92, 0.05), m.brushedAlu);
-    legRear.position.set(lx, -0.26, -0.26);
+    const legRear = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.62, 0.045), m.brushedAlu);
+    legRear.position.set(lx, -0.12, -0.24);
     solarGroup.add(legRear);
   });
 
   // Tilted PV Panel Aluminum Frame + Silicon Cell Grid Face
   const panelPivot = new THREE.Group();
-  panelPivot.rotation.x = 0.52;
+  panelPivot.rotation.x = 0.48;
   solarGroup.add(panelPivot);
 
-  const pvFrame = new THREE.Mesh(new RoundedBoxGeometry(1.32, 0.055, 0.96, 2, 0.015), m.brushedAlu);
+  const pvFrame = new THREE.Mesh(new RoundedBoxGeometry(1.22, 0.05, 0.86, 2, 0.015), m.brushedAlu);
   pvFrame.castShadow = true;
   panelPivot.add(pvFrame);
 
-  const pvSurface = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.22, 0.86),
-    new THREE.MeshStandardMaterial({
-      map: makeSolarPanelTexture(),
-      roughness: 0.14,
-      metalness: 0.45,
-    })
-  );
+  const pvSurfaceMat = new THREE.MeshStandardMaterial({
+    map: makeSolarPanelTexture(),
+    emissive: 0x0c2d5c,
+    emissiveIntensity: 0.2,
+    roughness: 0.14,
+    metalness: 0.48,
+  });
+  const pvSurface = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.76), pvSurfaceMat);
   pvSurface.rotation.x = -Math.PI / 2;
-  pvSurface.position.y = 0.03;
+  pvSurface.position.y = 0.028;
   panelPivot.add(pvSurface);
 
-  // Subtle floating Golden Sun Energy Halo above the PV panel
-  const sunOrb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.14, 20, 20),
-    new THREE.MeshStandardMaterial({
-      color: 0xfbbf24,
-      emissive: 0xf59e0b,
-      emissiveIntensity: 1.25,
-      roughness: 0.2,
-    })
-  );
-  sunOrb.position.set(-0.88, 1.66, -0.46);
-  group.add(sunOrb);
-
-  const sunRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.24, 0.012, 10, 36),
-    new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.65 })
-  );
-  sunRing.position.copy(sunOrb.position);
-  sunRing.rotation.x = Math.PI / 3;
-  group.add(sunRing);
-
-  // Compact Matte-Black Enphase Envoy Gateway Module under the PV legs
-  const envoy = new THREE.Mesh(new RoundedBoxGeometry(0.68, 0.18, 0.44, 2, 0.02), m.anodizedDark);
-  envoy.position.set(-0.74, 0.24, 0.24);
-  envoy.rotation.y = 0.42;
+  // Matte-Black Enphase Envoy Micro-Inverter Gateway in front of the Solar Array
+  const envoy = new THREE.Mesh(new RoundedBoxGeometry(0.64, 0.16, 0.4, 2, 0.02), m.anodizedDark);
+  envoy.position.set(solarX + 0.08, 0.22, solarZ + 0.52);
+  envoy.rotation.y = 0.36;
   envoy.castShadow = true;
   group.add(envoy);
 
+  const envoyLedMat = new THREE.MeshBasicMaterial({ color: 0x76b900 });
+  const envoyLed = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), envoyLedMat);
+  envoyLed.position.set(solarX + 0.34, 0.25, solarZ + 0.62);
+  group.add(envoyLed);
+
   const envoyTag = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.56, 0.13),
+    new THREE.PlaneGeometry(0.5, 0.11),
     new THREE.MeshBasicMaterial({
       map: makeLabelTexture({
         bg: '#0E1520',
         fg: '#F8FAFC',
-        accent: '#F59E0B',
-        lines: ['ENPHASE ENVOY API'],
-        width: 280,
-        height: 72,
+        accent: '#76B900',
+        lines: ['ENPHASE ENVOY'],
+        width: 256,
+        height: 64,
       }),
     })
   );
-  envoyTag.position.set(-0.66, 0.25, 0.445);
-  envoyTag.rotation.y = 0.42;
+  envoyTag.position.set(solarX + 0.14, 0.22, solarZ + 0.72);
+  envoyTag.rotation.y = 0.36;
   group.add(envoyTag);
 
-  // --- RIGHT-FRONT: Studio Dual-Fan RTX-Style GPU Rig on PCIe Riser ---
+  // --- 2. OPPOSING SUN & CRESCENT MOON SLOW CELESTIAL ORBIT ABOVE SOLAR PANEL ---
+  const orbitCenter = new THREE.Vector3(solarX, 1.38, solarZ - 0.04);
+  const orbitRadius = 0.42;
+
+  const skyWheel = new THREE.Group();
+  skyWheel.position.copy(orbitCenter);
+  skyWheel.rotation.y = 0.32;
+  group.add(skyWheel);
+
+  // Subtle translucent orbital track ring showing the Sun <-> Moon opposing path
+  const orbitTrack = new THREE.Mesh(
+    new THREE.TorusGeometry(orbitRadius, 0.006, 8, 56),
+    new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.18 })
+  );
+  skyWheel.add(orbitTrack);
+
+  // Real Radiant Sun (with 12 golden sunbeams — NO planet ring!)
+  const sunObj = makeRadiantSun3D();
+  skyWheel.add(sunObj.group);
+
+  // Real Sculpted Crescent Moon + twinkling stars strictly 180° opposite!
+  const moonObj = makeCrescentMoon3D();
+  skyWheel.add(moonObj.group);
+
+  // Dedicated dynamic sky lights casting real warm sunlight or cool moonlight onto the PV panel!
+  const sunLight = new THREE.PointLight(0xfbbf24, 3.2, 4.5);
+  sunLight.position.set(solarX, 1.75, solarZ + 0.15);
+  group.add(sunLight);
+
+  const moonLight = new THREE.PointLight(0x60a5fa, 0.0, 4.2);
+  moonLight.position.set(solarX, 1.75, solarZ + 0.15);
+  group.add(moonLight);
+
+  // --- 3. RIGHT-FRONT: AUTHENTIC NVIDIA RTX FOUNDERS EDITION 3D GPU ---
   const gpu = new THREE.Group();
-  gpu.position.set(0.68, 0.64, 0.22);
-  gpu.rotation.y = -0.48;
+  gpu.position.set(0.68, 0.64, 0.24);
+  gpu.rotation.y = -0.44;
   group.add(gpu);
 
-  // PCIe Riser Base Dock + Gold PCIe Edge Fingers
-  const riserDock = new THREE.Mesh(new RoundedBoxGeometry(1.18, 0.12, 0.36, 2, 0.02), m.charcoalMatte);
+  // PCIe x16 Slot Riser Dock + ENIG Gold Fingers
+  const riserDock = new THREE.Mesh(new RoundedBoxGeometry(1.36, 0.11, 0.36, 2, 0.02), m.charcoalMatte);
   riserDock.position.set(0, -0.44, 0);
   riserDock.castShadow = true;
   gpu.add(riserDock);
 
-  const pcieFingers = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.07, 0.03), m.enigGold);
-  pcieFingers.position.set(-0.08, -0.35, 0);
+  const pcieFingers = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.075, 0.028), m.enigGold);
+  pcieFingers.position.set(-0.1, -0.36, 0);
   gpu.add(pcieFingers);
 
-  // Machined Anodized GPU Shroud + Aluminum Heatsink Core
-  const gpuShroud = new THREE.Mesh(new RoundedBoxGeometry(1.48, 0.68, 0.24, 3, 0.025), m.anodizedDark);
-  gpuShroud.castShadow = true;
-  gpuShroud.receiveShadow = true;
-  gpu.add(gpuShroud);
+  // Founders Edition Titanium-Grey Brushed Aluminum Exoskeleton Material & Matte Black Core
+  const titaniumMat = new THREE.MeshStandardMaterial({
+    color: 0x8f9aa8,
+    roughness: 0.26,
+    metalness: 0.86,
+  });
+  const gunmetalMat = new THREE.MeshStandardMaterial({
+    color: 0x161b23,
+    roughness: 0.38,
+    metalness: 0.62,
+  });
 
-  // Brushed Aluminum Heatsink Fin Array visible along top edge!
-  for (let f = 0; f < 16; f++) {
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.08, 0.2), m.brushedAlu);
-    fin.position.set(-0.62 + f * 0.082, 0.34, 0);
+  // Dynamic Founders Edition NVIDIA Green Glow Material (blazing neon green by day, OFF at night!)
+  const rtxGreenMat = new THREE.MeshStandardMaterial({
+    color: 0x76b900,
+    emissive: 0x4ade80,
+    emissiveIntensity: 1.9,
+    roughness: 0.18,
+    metalness: 0.1,
+  });
+
+  // Inner Matte-Black Chassis Block (recessed behind the titanium exoskeleton)
+  const innerCore = new THREE.Mesh(new RoundedBoxGeometry(1.54, 0.62, 0.24, 3, 0.02), gunmetalMat);
+  innerCore.castShadow = true;
+  innerCore.receiveShadow = true;
+  gpu.add(innerCore);
+
+  // Dense Vertical Matte-Black Founders Edition Heatsink Fin Stack (visible across open V-cavities & top!)
+  const finMat = new THREE.MeshStandardMaterial({ color: 0x202733, roughness: 0.42, metalness: 0.72 });
+  for (let f = 0; f < 24; f++) {
+    const fx = -0.68 + f * 0.059;
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.65, 0.255), finMat);
+    fin.position.set(fx, 0, 0);
     gpu.add(fin);
   }
 
-  // Twin Gleaming Exposed Copper Heatpipes running along GPU top
-  [-0.045, 0.045].forEach((hz) => {
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.34, 12), m.copper);
-    pipe.rotation.z = Math.PI / 2;
-    pipe.position.set(0, 0.36, hz);
-    gpu.add(pipe);
+  // ICONIC CNC-Machined Titanium Perimeter Frame (Top, Bottom, Left, Right chamfered bevel rails)
+  const topRail = new THREE.Mesh(new RoundedBoxGeometry(1.62, 0.058, 0.285, 3, 0.018), titaniumMat);
+  topRail.position.set(0, 0.325, 0);
+  topRail.castShadow = true;
+  gpu.add(topRail);
+
+  const botRail = new THREE.Mesh(new RoundedBoxGeometry(1.62, 0.058, 0.285, 3, 0.018), titaniumMat);
+  botRail.position.set(0, -0.325, 0);
+  gpu.add(botRail);
+
+  [-0.785, 0.785].forEach((rx) => {
+    const endRail = new THREE.Mesh(new RoundedBoxGeometry(0.058, 0.68, 0.285, 3, 0.018), titaniumMat);
+    endRail.position.set(rx, 0, 0);
+    endRail.castShadow = true;
+    gpu.add(endRail);
   });
 
-  // Dynamic Power-Limit Illuminated Side LED Strip (shifts Emerald <-> Amber with solar surplus!)
-  const plBarMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
-  const plBar = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.038, 0.025), plBarMat);
-  plBar.position.set(-0.06, 0.28, 0.122);
-  gpu.add(plBar);
+  // ICONIC FOUNDERS EDITION HOURGLASS "X" TITANIUM EXOSKELETON RIBS + GLOWING GREEN V-LIGHTPIPES!
+  [0.64, -0.64].forEach((angle) => {
+    // Front brushed titanium diagonal rib
+    const xRib = new THREE.Mesh(new RoundedBoxGeometry(0.84, 0.054, 0.04, 2, 0.012), titaniumMat);
+    xRib.position.set(0, 0, 0.132);
+    xRib.rotation.z = angle;
+    gpu.add(xRib);
 
-  // 8-pin PCIe Power Connector + Rear I/O Bracket
-  const ioBracket = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.78, 0.26), m.chromeSteel);
-  ioBracket.position.set(-0.75, -0.02, 0);
+    // Rear matching backplate X-rib
+    const backRib = new THREE.Mesh(new RoundedBoxGeometry(0.84, 0.054, 0.032, 2, 0.012), titaniumMat);
+    backRib.position.set(0, 0, -0.132);
+    backRib.rotation.z = angle;
+    gpu.add(backRib);
+
+    // Signature Illuminated NVIDIA Green V-Lightpipe tucked right along each X-frame rib!
+    const ledPipe = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.018, 0.016), rtxGreenMat);
+    ledPipe.position.set(0, 0, 0.15);
+    ledPipe.rotation.z = angle;
+    gpu.add(ledPipe);
+  });
+
+  // Center brushed titanium X-junction emblem plate
+  const xCenter = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.12, 0.048, 2, 0.015), titaniumMat);
+  xCenter.position.set(0, 0, 0.134);
+  gpu.add(xCenter);
+
+  // Illuminated Top-Edge "GEFORCE RTX" Badge (glows vivid green in the dark by day, switches OFF at night!)
+  const rtxBadgeTex = makeLabelTexture({
+    bg: '#0C1117',
+    fg: '#76B900',
+    lines: ['GEFORCE RTX'],
+    width: 320,
+    height: 64,
+  });
+  const rtxBadgeMat = new THREE.MeshStandardMaterial({
+    map: rtxBadgeTex,
+    emissiveMap: rtxBadgeTex,
+    emissive: 0x4ade80,
+    emissiveIntensity: 1.8,
+    roughness: 0.25,
+  });
+  const rtxBadgeFront = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.092), rtxBadgeMat);
+  rtxBadgeFront.position.set(-0.08, 0.326, 0.145);
+  gpu.add(rtxBadgeFront);
+
+  const rtxBadgeTop = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.092), rtxBadgeMat);
+  rtxBadgeTop.rotation.x = -Math.PI / 2;
+  rtxBadgeTop.position.set(-0.08, 0.356, 0);
+  gpu.add(rtxBadgeTop);
+
+  // Dual-Slot Chrome I/O Bracket (Left) + DisplayPort/HDMI Cutouts + Angled 12VHPWR Power Header (Top-Right)
+  const ioBracket = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.78, 0.295), m.chromeSteel);
+  ioBracket.position.set(-0.825, -0.02, 0);
   gpu.add(ioBracket);
-  const pwrPlug = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.08, 0.11, 2, 0.012), m.icEpoxy);
-  pwrPlug.position.set(0.54, 0.36, 0.02);
-  gpu.add(pwrPlug);
 
-  // Twin Spinning Axial Cooling Fans Recessed on GPU Front Face!
+  for (let p = 0; p < 4; p++) {
+    const port = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.045, 0.11), m.icEpoxy);
+    port.position.set(-0.825, -0.22 + p * 0.13, 0.02);
+    gpu.add(port);
+  }
+
+  const pwr12v = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.085, 0.1, 2, 0.012), m.icEpoxy);
+  pwr12v.position.set(0.46, 0.37, 0);
+  pwr12v.rotation.z = -0.22;
+  gpu.add(pwr12v);
+
+  // Twin Recessed Deep Circular Shrouds + Properly Engineered 9-Blade Ringed Axial-Tech Fans!
   const gpuFans: THREE.Group[] = [];
-  [-0.36, 0.36].forEach((fx) => {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.024, 10, 32), m.brushedAlu);
-    ring.position.set(fx, -0.02, 0.122);
-    gpu.add(ring);
+  [-0.43, 0.43].forEach((fx) => {
+    // Deep recessed dark circular fan well
+    const fanWell = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.265, 0.03, 36), m.icEpoxy);
+    fanWell.rotation.x = Math.PI / 2;
+    fanWell.position.set(fx, 0, 0.122);
+    gpu.add(fanWell);
 
-    const cavity = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.02, 24), m.icEpoxy);
-    cavity.rotation.x = Math.PI / 2;
-    cavity.position.set(fx, -0.02, 0.114);
-    gpu.add(cavity);
+    // Chamfered CNC titanium circular intake bezel framing the fan
+    const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.272, 0.024, 12, 42), titaniumMat);
+    bezel.position.set(fx, 0, 0.138);
+    gpu.add(bezel);
 
-    const fan = new THREE.Group();
-    fan.position.set(fx, -0.02, 0.126);
+    // Subtle green inner halo ring right inside the bezel (glows in dark when powered!)
+    const fanGlowRing = new THREE.Mesh(new THREE.TorusGeometry(0.252, 0.008, 8, 36), rtxGreenMat);
+    fanGlowRing.position.set(fx, 0, 0.142);
+    gpu.add(fanGlowRing);
+
+    const fan = makeFoundersFanAssembly(0.25, m, rtxGreenMat);
+    fan.position.set(fx, 0, 0.138);
     gpu.add(fan);
     gpuFans.push(fan);
-
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.03, 16), m.copper);
-    hub.rotation.x = Math.PI / 2;
-    fan.add(hub);
-
-    for (let b = 0; b < 7; b++) {
-      const a = (b / 7) * Math.PI * 2;
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.19, 0.012), m.charcoalMatte);
-      blade.position.set(Math.cos(a) * 0.11, Math.sin(a) * 0.11, 0);
-      blade.rotation.z = a - Math.PI / 2 + 0.35;
-      blade.rotation.y = 0.28;
-      fan.add(blade);
-    }
   });
 
-  // --- LIVE TELEMETRY CONDUIT & FLOATING SOLAR-TO-GPU STATUS DISPLAY ---
+  // Real Green Glow PointLight illuminating the RTX Founders Edition shroud in the dark!
+  const gpuGreenLight = new THREE.PointLight(0x4ade80, 2.6, 2.8);
+  gpuGreenLight.position.set(0, 0.18, 0.48);
+  gpu.add(gpuGreenLight);
+
+  // --- 4. LIVE POWER CONDUIT (ENPHASE ENVOY -> RTX PCIe RISER DOCK, UNOBSTRUCTED!) & DYNAMIC HUD ---
   const flowCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.46, 0.34, 0.22),
-    new THREE.Vector3(-0.04, 0.94, 0.42),
-    new THREE.Vector3(0.46, 0.92, 0.24),
+    new THREE.Vector3(solarX + 0.34, 0.23, solarZ + 0.56),
+    new THREE.Vector3(-0.14, 0.42, 0.62),
+    new THREE.Vector3(0.16, 0.24, 0.46),
   ]);
-  const flowTube = new THREE.Mesh(
-    new THREE.TubeGeometry(flowCurve, 28, 0.016, 8, false),
-    new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45 })
-  );
+  const flowTubeMat = new THREE.MeshBasicMaterial({
+    color: 0x76b900,
+    transparent: true,
+    opacity: 0.65,
+  });
+  const flowTube = new THREE.Mesh(new THREE.TubeGeometry(flowCurve, 32, 0.017, 8, false), flowTubeMat);
   group.add(flowTube);
 
   const flowPackets: THREE.Mesh[] = [];
   const pktGeo = new THREE.SphereGeometry(0.044, 12, 12);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     const pkt = new THREE.Mesh(
       pktGeo,
-      new THREE.MeshBasicMaterial({ color: i === 1 ? 0x34d399 : 0xfbbf24 })
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfde047 : 0x4ade80 })
     );
     group.add(pkt);
     flowPackets.push(pkt);
   }
 
-  // Crisp Telemetry Monitor Card Floating Between Solar Array & GPU
+  // Dynamic Floating Telemetry Display updating live between Day (Sun + Current) & Night (Moon + 0W)!
+  const hud = createDynamicSolarHud();
   const hudCard = new THREE.Group();
-  hudCard.position.set(0.28, 1.48, -0.34);
+  hudCard.position.set(0.32, 1.54, -0.34);
   hudCard.rotation.y = -0.18;
   group.add(hudCard);
 
-  const hudShell = new THREE.Mesh(new RoundedBoxGeometry(1.1, 0.44, 0.06, 3, 0.025), m.anodizedDark);
+  const hudShell = new THREE.Mesh(new RoundedBoxGeometry(1.16, 0.44, 0.06, 3, 0.025), m.anodizedDark);
   hudShell.castShadow = true;
   hudCard.add(hudShell);
 
   const hudFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.02, 0.36),
-    new THREE.MeshBasicMaterial({
-      map: makeLabelTexture({
-        bg: '#0B1220',
-        fg: '#F8FAFC',
-        accent: '#F59E0B',
-        lines: ['SOLAR +1450W', 'GPU PL 78% · GRID 0W'],
-        width: 384,
-        height: 144,
-      }),
-    })
+    new THREE.PlaneGeometry(1.08, 0.36),
+    new THREE.MeshBasicMaterial({ map: hud.texture })
   );
   hudFace.position.z = 0.032;
   hudCard.add(hudFace);
 
+  // --- 5. STATEFUL UNIDIRECTIONAL FAN PHYSICS + SLOW DAY/NIGHT SOLAR COUPLING ---
+  let lastElapsed = -1;
   let fanAngle = 0;
+  let currentFanSpeed = 3.8; // rad/s (starts spinning smoothly at solar noon!)
+  let packetPhase = 0;
 
   return {
     group,
     update: (elapsed) => {
-      // Simulate real-time passing cloud / sunny peak modulating GPU fan speed & power-limit bar!
-      const solarWave = 0.5 + 0.5 * Math.sin(elapsed * 0.9); // 0..1 solar surplus
-      fanAngle += 0.06 + solarWave * 0.24;
-      gpuFans.forEach((f) => {
-        f.rotation.z = -fanAngle;
-      });
+      const dt = lastElapsed < 0 ? 0.016 : Math.min(0.05, Math.max(0, elapsed - lastElapsed));
+      lastElapsed = elapsed;
 
-      // Dynamic LED power-limit color: rich emerald at high free solar, warm amber when throttled
-      plBarMat.color.setHex(solarWave > 0.38 ? 0x10b981 : 0xf59e0b);
-      sunRing.rotation.z = elapsed * 0.8;
-      sunOrb.scale.setScalar(0.95 + solarWave * 0.16);
-      hudCard.position.y = 1.48 + Math.sin(elapsed * 1.7) * 0.035;
+      // Slow celestial orbit (~18s full Day/Night cycle), starting near sunny peak so user sees Day -> Night -> Day!
+      const orbitAngle = Math.PI / 2 - 0.32 + elapsed * 0.36;
 
-      // Solar wattage data packets streaming from Enphase Envoy -> GPU
+      // Position Sun at orbitAngle and Crescent Moon strictly 180° opposite (orbitAngle + PI)
+      const sunX = Math.cos(orbitAngle) * orbitRadius;
+      const sunY = Math.sin(orbitAngle) * orbitRadius;
+      sunObj.group.position.set(sunX, sunY, 0);
+      sunObj.group.rotation.z = -orbitAngle * 0.35; // gentle solar ray shimmer
+
+      const moonAngle = orbitAngle + Math.PI;
+      const moonX = Math.cos(moonAngle) * orbitRadius;
+      const moonY = Math.sin(moonAngle) * orbitRadius;
+      moonObj.group.position.set(moonX, moonY, 0);
+      moonObj.group.rotation.z = 0; // keep crescent moon cleanly upright
+
+      // Normalized elevation (+1 = overhead above solar panel, -1 = nadir below)
+      const sunElev = Math.sin(orbitAngle);
+      const moonElev = -sunElev;
+
+      // Real solar generation curve: strictly 0 when Moon is overhead (sunElev <= 0.05), smooth ramp during Sun pass!
+      const solarPower = Math.max(0, Math.min(1, (sunElev - 0.05) / 0.85));
+      const isDayPower = solarPower > 0.06;
+
+      // Emphasize whichever celestial body is currently passing overhead
+      const sunVis = 0.35 + Math.max(0, sunElev) * 0.65;
+      sunObj.group.scale.setScalar(0.76 + Math.max(0, sunElev) * 0.32);
+      sunObj.coreMat.emissiveIntensity = 0.3 + solarPower * 1.5;
+      sunObj.rayMat.emissiveIntensity = 0.2 + solarPower * 1.1;
+      sunObj.haloMat.opacity = 0.04 + solarPower * 0.24;
+      sunLight.intensity = solarPower * 3.8;
+
+      const moonVis = Math.max(0, moonElev);
+      moonObj.group.scale.setScalar(0.76 + moonVis * 0.34);
+      moonObj.moonMat.emissiveIntensity = 0.15 + moonVis * 0.95;
+      moonObj.starMat.opacity = 0.15 + moonVis * 0.85;
+      moonLight.intensity = moonVis * 2.2;
+
+      // PV panel catches warm sheen when illuminated by Sun
+      pvSurfaceMat.emissiveIntensity = 0.06 + solarPower * 0.32;
+
+      // Enphase Envoy status LED: bright green when exporting solar, dark off when Moon passes
+      envoyLedMat.color.setHex(isDayPower ? 0x76b900 : 0x1e293b);
+
+      // Power Conduit & Current Packets: ACTIVE under Sun, COMPLETELY OFF (0 current) under Moon!
+      flowTubeMat.color.setHex(isDayPower ? 0x76b900 : 0x334155);
+      flowTubeMat.opacity = isDayPower ? 0.32 + solarPower * 0.55 : 0.14;
+
+      if (isDayPower) {
+        packetPhase = (packetPhase + dt * (0.42 + solarPower * 0.55)) % 1;
+      }
       flowPackets.forEach((pkt, i) => {
-        const t = (elapsed * (0.45 + solarWave * 0.35) + i * 0.33) % 1;
-        flowCurve.getPointAt(t, pkt.position);
+        pkt.visible = isDayPower;
+        if (isDayPower) {
+          const t = (packetPhase + i / flowPackets.length) % 1;
+          flowCurve.getPointAt(t, pkt.position);
+        }
       });
+
+      // RTX FOUNDERS EDITION GREEN GLOW: glows brightly in the dark under Sun, shuts completely OFF under Moon!
+      rtxGreenMat.emissiveIntensity = isDayPower ? 0.5 + solarPower * 1.85 : 0.0;
+      rtxGreenMat.color.setHex(isDayPower ? 0x76b900 : 0x1f2937);
+      rtxBadgeMat.color.setHex(isDayPower ? 0xffffff : 0x262e3a);
+      rtxBadgeMat.emissiveIntensity = isDayPower ? 0.4 + solarPower * 1.7 : 0.0;
+      gpuGreenLight.intensity = isDayPower ? 0.6 + solarPower * 2.4 : 0.0;
+
+      // STRICTLY UNIDIRECTIONAL FAN ROTATION (NEVER reverses, sub-Nyquist speed, coasts smoothly to 0 RPM at night!)
+      const targetFanSpeed = isDayPower ? 1.6 + solarPower * 3.0 : 0.0; // max 4.6 rad/s (~0.076 rad/frame -> zero wagon-wheel!)
+      const accelRate = isDayPower ? 2.6 : 2.2;
+      currentFanSpeed += (targetFanSpeed - currentFanSpeed) * Math.min(1, dt * accelRate);
+      if (!isDayPower && currentFanSpeed < 0.04) currentFanSpeed = 0;
+
+      // Advance strictly in ONE direction (-Z clockwise)
+      fanAngle -= currentFanSpeed * dt;
+      gpuFans.forEach((f) => {
+        f.rotation.z = fanAngle;
+      });
+
+      // Update live telemetry screen cleanly between Sun (+W / RTX ON) and Moon (0W / RTX STOP)
+      hud.draw(
+        isDayPower ? 'day' : 'night',
+        solarPower * 1840,
+        isDayPower ? 35 + solarPower * 65 : 0
+      );
+      hudCard.position.y = 1.54 + Math.sin(elapsed * 1.6) * 0.025;
+      void sunVis;
     },
   };
 }
