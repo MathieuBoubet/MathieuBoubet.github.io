@@ -7,10 +7,12 @@ export type ProjectOrigin = 'SAE' | 'RECHERCHE' | 'DU_IA' | 'ENTREPRISE' | 'PERS
 export type Model3DKind =
   | 'pcb-bio'
   | 'thermal-chamber'
+  | 'pcb-jrc'
   | 'antenna-rf'
   | 'sdr-radar'
+  | 'iot-aquastat'
+  | 'iot-lora'
   | 'robotics'
-  | 'iot-industrial'
   | 'electromech'
   | 'ai-vision'
   | 'cloud-fullstack';

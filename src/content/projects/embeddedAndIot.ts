@@ -10,7 +10,7 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
     period: 'Juil — Août 2026',
     cover: '/media/aquastat-cabinet.webp',
     accentHex: '#10B981',
-    modelKind: 'iot-industrial',
+    modelKind: 'iot-aquastat',
     stageLabel: 'ESP32 C++ · 4–20 MA TL-136 · IP67 CABINET',
     summary: {
       fr: "Système complet de régulation de niveau d'eau conçu selon les standards industriels : sonde hydrostatique 4–20 mA (TL-136), armoire IP67 rail DIN, filtrage glissant anti-vagues (< 1,5 cm sur 3 min), sécurité rupture câble et interface web SPA asynchrone hébergée sur ESP32.",
@@ -150,7 +150,7 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
     period: 'Nov 2026',
     cover: '/media/kicad-schema.webp',
     accentHex: '#10B981',
-    modelKind: 'iot-industrial',
+    modelKind: 'iot-lora',
     stageLabel: 'STM32 CORTEX-M0 · LORA 434 MHZ · MQTT / NODE-RED',
     summary: {
       fr: "Chaîne IoT complète basse consommation : microcontrôleur STM32 Cortex-M0 lisant un BME280 et un capteur CO₂ NDIR SCD30 (vérifiés par 6× CRC-8) sur I2C1 partagé, transmission LoRa RFM95 434 MHz (37 octets) vers broker MQTT Mosquitto et dashboard temps réel Node-RED.",
@@ -428,7 +428,7 @@ export const embeddedAndIotProjects: ProjectEntry[] = [
     period: 'Projet Personnel',
     cover: '/media/iot-enphase.webp',
     accentHex: '#D97706',
-    modelKind: 'iot-industrial',
+    modelKind: 'iot-aquastat',
     stageLabel: 'ENPHASE API · PYTHON ASYNC · GPU POWER LIMIT',
     summary: {
       fr: "Système d'asservissement énergétique en Python interrogeant en temps réel les micro-onduleurs solaires Enphase pour ajuster dynamiquement le Power Limit d'un GPU et viser un soutirage réseau de 0 kWh.",

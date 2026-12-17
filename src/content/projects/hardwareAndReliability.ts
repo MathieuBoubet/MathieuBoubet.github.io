@@ -398,7 +398,7 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
     period: 'Sept — Déc 2026',
     cover: '/media/jrc-sim-uart.webp',
     accentHex: '#10B981',
-    modelKind: 'pcb-bio',
+    modelKind: 'pcb-jrc',
     stageLabel: 'KICAD V3 100% CMS · SIMAVR 62.5 NS · <100 MA USB',
     summary: {
       fr: "Conception industrielle d'une carte 100 % CMS USB (~9,30 € HT/unité, 78,9 mA pire cas), firmware AVR non-bloquant, superviseur Python multi-joueurs et dérisquage par simulation cycle-accurate simavr (21/21 tests).",

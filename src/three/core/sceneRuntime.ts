@@ -8,6 +8,7 @@ export interface SceneRuntimeOptions {
   cameraPosition?: [number, number, number];
   lookAt?: [number, number, number];
   enableEnv?: boolean;
+  enableShadows?: boolean;
 }
 
 export interface ManagedRuntime {
@@ -24,10 +25,11 @@ export function createManagedRuntime(opts: SceneRuntimeOptions): ManagedRuntime 
   const {
     container,
     alpha = true,
-    fov = 38,
-    cameraPosition = [0, 2.2, 5.4],
+    fov = 36,
+    cameraPosition = [0, 2.2, 5.2],
     lookAt = [0, 0, 0],
     enableEnv = true,
+    enableShadows = true,
   } = opts;
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
@@ -40,7 +42,7 @@ export function createManagedRuntime(opts: SceneRuntimeOptions): ManagedRuntime 
   const width = Math.max(container.clientWidth, 1);
   const height = Math.max(container.clientHeight, 1);
 
-  const camera = new THREE.PerspectiveCamera(fov, width / height, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(fov, width / height, 0.08, 120);
   camera.position.set(...cameraPosition);
   camera.lookAt(...lookAt);
 
@@ -54,8 +56,12 @@ export function createManagedRuntime(opts: SceneRuntimeOptions): ManagedRuntime 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
   renderer.setSize(width, height, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.12;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  if (enableShadows && !isMobile) {
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  }
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
   renderer.domElement.style.display = 'block';
