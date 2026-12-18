@@ -2,11 +2,9 @@ import * as THREE from 'three';
 import {
   RoundedBoxGeometry,
   addQfpChip,
-  addSmaConnector,
   addSmdPart,
   makeCable,
   makeHelixSpring,
-  makeInstrumentScreenTexture,
   makeLabelTexture,
   type StudioMaterials,
 } from '../core/proceduralKit';
@@ -484,36 +482,37 @@ export function buildHb9cvAntennaModel(m: StudioMaterials): ProceduralArtifact {
     group.add(lug);
   });
 
-  // --- FRONT VERTICAL GREEN RF MATCHING PCB + MINIATURE GOLD SMA JACKS (Right at nose of boom!) ---
-  const matchPcb = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.22, 0.032, 2, 0.008), m.pcbEmerald);
+  // --- FRONT VERTICAL GREEN RF MATCHING PCB + SIDE-MOUNTED GOLD SMA FEED (Faithful to radiogonio-hw1.webp!) ---
+  const matchPcb = new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.22, 0.03, 2, 0.008), m.pcbEmerald);
   matchPcb.position.set(0, boomY + 0.01, 1.07);
   matchPcb.castShadow = true;
   group.add(matchPcb);
 
-  // Realistic miniature gold SMA connector + SMD matching trace on front PCB (properly scaled!)
-  const smaSub = new THREE.Group();
-  smaSub.position.set(0.055, boomY - 0.04, 1.085);
-  smaSub.scale.setScalar(0.36);
-  addSmaConnector(smaSub, 0, 0, 0, -Math.PI / 2, m);
-  group.add(smaSub);
-
-  const smaTop = new THREE.Group();
-  smaTop.position.set(-0.06, boomY + 0.035, 1.085);
-  smaTop.scale.setScalar(0.32);
-  addSmaConnector(smaTop, 0, 0, 0, -Math.PI / 2, m);
-  group.add(smaTop);
-
-  // Tiny copper matching coil + SMD capacitor on front PCB
-  const matchCap = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.026, 0.02), m.enigGold);
-  matchCap.position.set(0.0, boomY + 0.045, 1.09);
+  // Clean front matching SMD L/C pads (zero dangling front connectors!)
+  const matchCap = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.026, 0.018), m.enigGold);
+  matchCap.position.set(-0.04, boomY + 0.03, 1.088);
   group.add(matchCap);
+  const matchInd = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.026, 0.018), m.copper);
+  matchInd.position.set(0.045, boomY + 0.03, 1.088);
+  group.add(matchInd);
 
-  // Coaxial cable + zip-tie collar running neatly along the underside of the aluminum boom to RTL-SDR
+  // Single Realistic Side/Bottom-Edge Gold SMA Connector mounted on the RIGHT flank of the PCB,
+  // with the black coax feedline plugged STRAIGHT into it and tied under the boom!
+  const smaBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.085, 12), m.enigGold);
+  smaBarrel.rotation.z = Math.PI / 2;
+  smaBarrel.position.set(0.155, boomY - 0.055, 1.06);
+  group.add(smaBarrel);
+  const smaNut = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.03, 6), m.enigGold);
+  smaNut.rotation.z = Math.PI / 2;
+  smaNut.position.set(0.185, boomY - 0.055, 1.06);
+  group.add(smaNut);
+
+  // Coaxial cable + white zip-tie collar running directly from side SMA connector along underside of boom to RTL-SDR
   const zipTie = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.01, 8, 20), m.ptfeWhite);
   zipTie.position.set(0, boomY, 0.68);
   group.add(zipTie);
 
-  // Metallic Blue RTL-SDR Dongle clipped beneath the boom + Coax Feedline
+  // Metallic Blue RTL-SDR Dongle clipped beneath the boom + Coax Feedline plugged into side SMA!
   const rtlsdr = new THREE.Mesh(
     new RoundedBoxGeometry(0.12, 0.07, 0.34, 2, 0.015),
     new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.28, metalness: 0.82 })
@@ -524,9 +523,10 @@ export function buildHb9cvAntennaModel(m: StudioMaterials): ProceduralArtifact {
   group.add(
     makeCable(
       [
-        [0.06, boomY - 0.06, 1.24],
-        [0.14, boomY - 0.12, 0.82],
-        [0.11, boomY - 0.09, 0.22],
+        [0.195, boomY - 0.055, 1.06],
+        [0.24, boomY - 0.085, 0.94],
+        [0.14, boomY - 0.095, 0.68],
+        [0.11, boomY - 0.085, 0.2],
         [0.09, boomY - 0.08, -0.18],
       ],
       0.016,
@@ -554,9 +554,19 @@ export function buildHb9cvAntennaModel(m: StudioMaterials): ProceduralArtifact {
   tabBody.castShadow = true;
   trayGroup.add(tabBody);
 
+  // Live Animated GNU Radio 144 MHz FFT & Waterfall Touchscreen on the Surface Tablet!
+  const gnuCanvas = document.createElement('canvas');
+  gnuCanvas.width = 320;
+  gnuCanvas.height = 200;
+  const gCtx = gnuCanvas.getContext('2d')!;
+  gCtx.fillStyle = '#070E17';
+  gCtx.fillRect(0, 0, 320, 200);
+  const gnuTex = new THREE.CanvasTexture(gnuCanvas);
+  gnuTex.colorSpace = THREE.SRGBColorSpace;
+
   const gnuScreen = new THREE.Mesh(
     new THREE.PlaneGeometry(0.78, 0.54),
-    new THREE.MeshBasicMaterial({ map: makeInstrumentScreenTexture('gnuradio') })
+    new THREE.MeshBasicMaterial({ map: gnuTex })
   );
   gnuScreen.rotation.x = -Math.PI / 2;
   gnuScreen.position.y = 0.064;
@@ -579,32 +589,123 @@ export function buildHb9cvAntennaModel(m: StudioMaterials): ProceduralArtifact {
     trayGroup.add(clip);
   });
 
-  // Subtle Forward Directional Cardioid Radiation Lobe (+Z ahead of front driven element)
-  const lobeGroup = new THREE.Group();
-  lobeGroup.position.set(0, boomY + 0.06, 1.38);
-  group.add(lobeGroup);
+  // --- REAL ANIMATED DIRECTIONAL 144 MHz RF WAVEFRONT SWEEP (+Z MAIN LOBE) ---
+  // 4 Expanding Curved E-Field Wavefront Arcs propagating smoothly forward from the front driven element!
+  const waveArcs: { hArc: THREE.Mesh; vArc: THREE.Mesh; mat: THREE.MeshBasicMaterial }[] = [];
+  for (let i = 0; i < 4; i++) {
+    const mat = new THREE.MeshBasicMaterial({
+      color: i % 2 === 0 ? 0xf59e0b : 0x34d399,
+      transparent: true,
+      opacity: 0.65,
+      depthWrite: false,
+    });
+    // Horizontal azimuth wavefront arc curving forward in +Z
+    const hArc = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.011, 8, 36, Math.PI * 0.68), mat);
+    hArc.rotation.x = Math.PI / 2;
+    hArc.rotation.z = Math.PI * 0.16;
+    hArc.position.set(0, boomY + 0.05, 0.96);
+    group.add(hArc);
 
-  const lobeRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.011, 10, 48), m.copperGlow);
-  lobeRing1.rotation.x = Math.PI / 2;
-  lobeRing1.scale.set(0.88, 1.28, 1);
-  lobeGroup.add(lobeRing1);
+    // Subtle orthogonal E-plane elevation wavefront arc
+    const vArc = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.008, 8, 28, Math.PI * 0.56), mat);
+    vArc.rotation.y = Math.PI / 2;
+    vArc.rotation.z = -Math.PI * 0.28;
+    vArc.position.set(0, boomY + 0.05, 0.96);
+    group.add(vArc);
 
-  const lobeRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.008, 10, 42), m.accentGlow);
-  lobeRing2.rotation.y = Math.PI / 2;
-  lobeRing2.scale.set(1.25, 0.78, 1);
-  lobeGroup.add(lobeRing2);
+    waveArcs.push({ hArc, vArc, mat });
+  }
+
+  // Subtle translucent cardioid main-lobe outline showing HB9CV front-to-back directivity
+  const lobePts: THREE.Vector3[] = [];
+  for (let a = 0; a <= 48; a++) {
+    const theta = (a / 48) * Math.PI * 2;
+    const r = 0.22 + 0.66 * Math.pow((1 + Math.cos(theta)) / 2, 1.3);
+    lobePts.push(new THREE.Vector3(Math.sin(theta) * r * 0.72, boomY + 0.05, 0.86 + Math.cos(theta) * r));
+  }
+  const lobeOutline = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints(lobePts),
+    new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.35 })
+  );
+  group.add(lobeOutline);
+
+  let lastGnuDraw = -1;
 
   return {
     group: root,
     update: (elapsed) => {
-      const breathe = 1 + Math.sin(elapsed * 2.1) * 0.045;
-      lobeGroup.scale.setScalar(breathe);
+      // Smooth continuous forward-propagating 144 MHz electromagnetic wavefronts!
+      waveArcs.forEach((w, idx) => {
+        const phase = (elapsed * 0.58 + idx / waveArcs.length) % 1;
+        const scale = 0.42 + phase * 1.45;
+        const zOff = 0.96 + phase * 0.62;
+        w.hArc.position.z = zOff;
+        w.vArc.position.z = zOff;
+        w.hArc.scale.setScalar(scale);
+        w.vArc.scale.setScalar(scale * 0.85);
+        // Fade cleanly in near driven element and smoothly out at far field
+        w.mat.opacity = Math.sin(phase * Math.PI) * 0.72;
+      });
+
+      // Live ~15 Hz GNU Radio FFT Frequency Sweep update on Surface tablet
+      if (elapsed - lastGnuDraw > 0.07) {
+        lastGnuDraw = elapsed;
+        gCtx.fillStyle = '#070E17';
+        gCtx.fillRect(0, 0, 320, 118);
+
+        // Grid
+        gCtx.strokeStyle = 'rgba(56,189,248,0.16)';
+        gCtx.lineWidth = 1;
+        for (let gx = 0; gx <= 320; gx += 40) {
+          gCtx.beginPath();
+          gCtx.moveTo(gx, 22);
+          gCtx.lineTo(gx, 118);
+          gCtx.stroke();
+        }
+        // Header
+        gCtx.fillStyle = '#F59E0B';
+        gCtx.font = 'bold 12px monospace';
+        gCtx.fillText('143.800 MHz · HB9CV FFT', 10, 15);
+
+        // Live FFT trace + moving sweep cursor + 144 MHz beacon peak
+        const sweepX = ((elapsed * 95) % 300) + 10;
+        gCtx.strokeStyle = '#34D399';
+        gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        for (let x = 0; x <= 320; x += 4) {
+          const dist = Math.abs(x - 168);
+          const peak = Math.exp(-(dist * dist) / 90) * (62 + Math.sin(elapsed * 5) * 6);
+          const noise = Math.sin(x * 0.7 + elapsed * 14) * 4 + Math.cos(x * 0.35 - elapsed * 9) * 3;
+          const y = 104 - peak - noise;
+          if (x === 0) gCtx.moveTo(x, y);
+          else gCtx.lineTo(x, y);
+        }
+        gCtx.stroke();
+
+        // Subtle sweeping frequency marker bar
+        gCtx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+        gCtx.lineWidth = 1.5;
+        gCtx.beginPath();
+        gCtx.moveTo(sweepX, 22);
+        gCtx.lineTo(sweepX, 118);
+        gCtx.stroke();
+
+        // Scroll lower waterfall down by 3px and paint fresh RF row
+        gCtx.drawImage(gnuCanvas, 0, 120, 320, 77, 0, 123, 320, 77);
+        for (let x = 0; x < 320; x += 4) {
+          const dist = Math.abs(x - 168);
+          const p = Math.exp(-(dist * dist) / 85);
+          gCtx.fillStyle = p > 0.55 ? '#F59E0B' : p > 0.2 ? '#10B981' : '#0D2138';
+          gCtx.fillRect(x, 120, 4, 3);
+        }
+        gnuTex.needsUpdate = true;
+      }
     },
   };
 }
 
 /* ============================================================================
- * 7. SDR ICOM IC-705 & GRAVES 143.050 MHz — Faithful Transceiver + Meteor Arc
+ * 7. SDR ICOM IC-705 & GRAVES 143.050 MHz — Live Frequency Sweep Waterfall + Echoes
  * ========================================================================== */
 export function buildSdrGravesModel(m: StudioMaterials): ProceduralArtifact {
   const group = new THREE.Group();
@@ -623,14 +724,23 @@ export function buildSdrGravesModel(m: StudioMaterials): ProceduralArtifact {
     group.add(bumper);
   });
 
-  // Recessed High-Res Live GRAVES 143.050 MHz Waterfall Touchscreen
+  // Recessed High-Res LIVE Animated GRAVES 143.050 MHz Spectrum Sweep & Waterfall Touchscreen!
   const bezel = new THREE.Mesh(new RoundedBoxGeometry(1.16, 0.72, 0.06, 3, 0.02), m.rubberBlack);
   bezel.position.set(-0.34, 0.64, 0.5);
   group.add(bezel);
 
+  const sdrCanvas = document.createElement('canvas');
+  sdrCanvas.width = 360;
+  sdrCanvas.height = 220;
+  const sCtx = sdrCanvas.getContext('2d')!;
+  sCtx.fillStyle = '#060C16';
+  sCtx.fillRect(0, 0, 360, 220);
+  const sdrTex = new THREE.CanvasTexture(sdrCanvas);
+  sdrTex.colorSpace = THREE.SRGBColorSpace;
+
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(1.06, 0.64),
-    new THREE.MeshBasicMaterial({ map: makeInstrumentScreenTexture('ic705') })
+    new THREE.MeshBasicMaterial({ map: sdrTex })
   );
   screen.position.set(-0.34, 0.64, 0.534);
   group.add(screen);
@@ -668,38 +778,207 @@ export function buildSdrGravesModel(m: StudioMaterials): ProceduralArtifact {
     group.add(btn);
   }
 
-  // Side BNC Connector + Telescopic Chrome VHF Antenna Whip
-  addSmaConnector(group, 1.06, 0.8, -0.08, 0, m);
-  const whip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.024, 1.25, 14), m.chromeSteel);
-  whip.position.set(1.26, 1.4, -0.08);
-  group.add(whip);
-  const whipTip = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), m.enigGold);
-  whipTip.position.set(1.26, 2.02, -0.08);
+  // --- AUTHENTIC IC-705 SIDE BNC JACK + 90° CHROME BNC ELBOW + TELESCOPIC VHF WHIP ---
+  // 1. Chassis bulkhead BNC female socket seated flush on right flank of IC-705
+  const bncBase = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.06, 0.055, 18), m.chromeSteel);
+  bncBase.rotation.z = Math.PI / 2;
+  bncBase.position.set(1.075, 0.8, -0.08);
+  group.add(bncBase);
+
+  // 2. Knurled BNC male locking collar + 90° Right-Angle Elbow turning smoothly upward!
+  const bncCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.09, 18), m.brushedAlu);
+  bncCollar.rotation.z = Math.PI / 2;
+  bncCollar.position.set(1.145, 0.8, -0.08);
+  group.add(bncCollar);
+
+  const bncElbowCorner = new THREE.Mesh(new THREE.SphereGeometry(0.054, 16, 16), m.chromeSteel);
+  bncElbowCorner.position.set(1.22, 0.8, -0.08);
+  group.add(bncElbowCorner);
+
+  const bncUpNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.05, 0.12, 16), m.chromeSteel);
+  bncUpNeck.position.set(1.22, 0.86, -0.08);
+  group.add(bncUpNeck);
+
+  // 3. Black VHF Impedance-Matching Loading Base Coil + Stepped Telescopic Chrome Whip straight on axis!
+  const whipBase = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.052, 0.18, 18), m.rubberBlack);
+  whipBase.position.set(1.22, 1.0, -0.08);
+  group.add(whipBase);
+
+  const whipLower = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.44, 14), m.chromeSteel);
+  whipLower.position.set(1.22, 1.3, -0.08);
+  group.add(whipLower);
+
+  const whipUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.019, 0.54, 12), m.chromeSteel);
+  whipUpper.position.set(1.22, 1.76, -0.08);
+  group.add(whipUpper);
+
+  const whipTip = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 12), m.enigGold);
+  whipTip.position.set(1.22, 2.04, -0.08);
   group.add(whipTip);
 
-  // Ionospheric GRAVES Meteor Echo Orbital Trajectory Arc + Glowing Meteoroid
+  // --- IMPROVED 3D RF FREQUENCY SWEEP RINGS AROUND ANTENNA WHIP + GRAVES METEOR ECHOES ---
+  const rxRings: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial }[] = [];
+  for (let i = 0; i < 3; i++) {
+    const rMat = new THREE.MeshBasicMaterial({
+      color: i === 1 ? 0xf59e0b : 0x38bdf8,
+      transparent: true,
+      opacity: 0.5,
+      depthWrite: false,
+    });
+    const rMesh = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.01, 8, 36), rMat);
+    rMesh.rotation.x = Math.PI / 2;
+    rMesh.position.set(1.22, 1.85, -0.08);
+    group.add(rMesh);
+    rxRings.push({ mesh: rMesh, mat: rMat });
+  }
+
+  // Ionospheric GRAVES Meteor Trajectory Arc + Multi-Stage Glowing Meteor Tail (generous top headroom!)
+  const arcRadius = 1.14;
+  const arcY = 0.88;
   const arc = new THREE.Mesh(
-    new THREE.TorusGeometry(1.38, 0.012, 10, 64, Math.PI * 0.78),
-    m.copperGlow
+    new THREE.TorusGeometry(arcRadius, 0.01, 10, 64, Math.PI * 0.78),
+    new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45 })
   );
-  arc.position.set(-0.08, 0.96, -0.28);
+  arc.position.set(-0.08, arcY, -0.28);
   arc.rotation.z = 0.34;
   group.add(arc);
 
-  const meteor = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 16), m.accentGlow);
+  const meteor = new THREE.Mesh(new THREE.SphereGeometry(0.058, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
   group.add(meteor);
 
-  const meteorTrail = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), m.clearGlass);
-  group.add(meteorTrail);
+  const tailBeads: THREE.Mesh[] = [];
+  for (let b = 0; b < 4; b++) {
+    const bead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.042 - b * 0.008, 10, 10),
+      new THREE.MeshBasicMaterial({
+        color: b < 2 ? 0xf59e0b : 0x38bdf8,
+        transparent: true,
+        opacity: 0.7 - b * 0.16,
+      })
+    );
+    group.add(bead);
+    tailBeads.push(bead);
+  }
+
+  // Live RF Doppler Echo Beam flashing from meteor overhead down to IC-705 whip tip!
+  const echoBeamGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0, 2, -0.28),
+    new THREE.Vector3(1.22, 2.04, -0.08),
+  ]);
+  const echoBeamMat = new THREE.LineBasicMaterial({
+    color: 0x34d399,
+    transparent: true,
+    opacity: 0.0,
+  });
+  const echoBeam = new THREE.Line(echoBeamGeo, echoBeamMat);
+  group.add(echoBeam);
+
+  let lastSdrDraw = -1;
 
   return {
     group,
     update: (elapsed) => {
-      const a = 0.34 + ((elapsed * 0.72) % (Math.PI * 0.78));
-      const mx = -0.08 + Math.cos(a) * 1.38;
-      const my = 0.96 + Math.sin(a) * 1.38;
+      const cycle = (elapsed * 0.22) % 1;
+      const a = 0.34 + cycle * (Math.PI * 0.78);
+      const mx = -0.08 + Math.cos(a) * arcRadius;
+      const my = arcY + Math.sin(a) * arcRadius;
       meteor.position.set(mx, my, -0.28);
-      meteorTrail.position.set(mx, my, -0.28);
+
+      // Trailing luminous meteor ionization beads behind the meteoroid
+      tailBeads.forEach((bead, bi) => {
+        const ta = Math.max(0.34, a - (bi + 1) * 0.085);
+        bead.position.set(-0.08 + Math.cos(ta) * arcRadius, arcY + Math.sin(ta) * arcRadius, -0.28);
+      });
+
+      // Meteor Doppler ping peaks when meteor crosses middle of radar zone (cycle 0.32..0.68)
+      const pingStrength = Math.exp(-Math.pow((cycle - 0.5) / 0.16, 2));
+
+      // Update RF echo beam straight from meteor to whip antenna tip
+      const posArr = echoBeam.geometry.attributes.position as THREE.BufferAttribute;
+      posArr.setXYZ(0, mx, my, -0.28);
+      posArr.needsUpdate = true;
+      echoBeamMat.opacity = pingStrength * 0.85;
+
+      // Concentric VHF frequency sweep rings expanding cleanly off the whip antenna!
+      rxRings.forEach((r, idx) => {
+        const rp = (elapsed * 0.75 + idx / rxRings.length) % 1;
+        r.mesh.scale.setScalar(0.35 + rp * 1.75);
+        r.mesh.position.y = 1.98 - rp * 0.35;
+        r.mat.opacity = Math.sin(rp * Math.PI) * (0.35 + pingStrength * 0.55);
+      });
+
+      // Live ~18 FPS IC-705 Spectrum Scope & Cascading Waterfall Update!
+      if (elapsed - lastSdrDraw > 0.055) {
+        lastSdrDraw = elapsed;
+
+        // Top frequency bar + spectrum area
+        sCtx.fillStyle = '#060C16';
+        sCtx.fillRect(0, 0, 360, 120);
+
+        sCtx.fillStyle = '#0F1B2E';
+        sCtx.fillRect(0, 0, 360, 32);
+        sCtx.fillStyle = '#F8FAFC';
+        sCtx.font = 'bold 18px "JetBrains Mono", monospace';
+        sCtx.fillText('143.050.00', 12, 22);
+        sCtx.fillStyle = '#38BDF8';
+        sCtx.font = 'bold 12px "JetBrains Mono", monospace';
+        sCtx.fillText('USB-D  CI-V', 160, 21);
+        sCtx.fillStyle = pingStrength > 0.45 ? '#F59E0B' : '#34D399';
+        sCtx.fillText(pingStrength > 0.45 ? 'ECHO!' : 'RX 25FPS', 278, 21);
+
+        // Spectrum Grid
+        sCtx.strokeStyle = 'rgba(56,189,248,0.16)';
+        sCtx.lineWidth = 1;
+        for (let gx = 0; gx <= 360; gx += 45) {
+          sCtx.beginPath();
+          sCtx.moveTo(gx, 34);
+          sCtx.lineTo(gx, 118);
+          sCtx.stroke();
+        }
+
+        // Animated Frequency Sweep Trace with Live Doppler Meteor Spike!
+        const dopplerShiftX = 180 + (cycle - 0.5) * 90;
+        const sweepCursor = ((elapsed * 130) % 344) + 8;
+
+        sCtx.beginPath();
+        sCtx.moveTo(0, 118);
+        for (let x = 0; x <= 360; x += 4) {
+          const d = Math.abs(x - dopplerShiftX);
+          const spike = Math.exp(-(d * d) / 48) * pingStrength * 66;
+          const carrier = Math.exp(-Math.pow((x - 180) / 8, 2)) * 24;
+          const noise = Math.sin(x * 0.8 + elapsed * 18) * 3.5 + Math.cos(x * 0.4 - elapsed * 11) * 2.5;
+          const y = 108 - spike - carrier - Math.abs(noise);
+          sCtx.lineTo(x, y);
+        }
+        sCtx.lineTo(360, 118);
+        sCtx.closePath();
+        sCtx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+        sCtx.fill();
+        sCtx.strokeStyle = '#38BDF8';
+        sCtx.lineWidth = 2;
+        sCtx.stroke();
+
+        // Moving golden VFO frequency sweep line
+        sCtx.strokeStyle = 'rgba(245, 158, 11, 0.72)';
+        sCtx.lineWidth = 1.5;
+        sCtx.beginPath();
+        sCtx.moveTo(sweepCursor, 34);
+        sCtx.lineTo(sweepCursor, 118);
+        sCtx.stroke();
+
+        // Cascading Waterfall (scroll down 3px + paint live row!)
+        sCtx.drawImage(sdrCanvas, 0, 122, 360, 95, 0, 125, 360, 95);
+        for (let x = 0; x < 360; x += 4) {
+          const d = Math.abs(x - dopplerShiftX);
+          const p = Math.exp(-(d * d) / 45) * pingStrength;
+          const cPeak = Math.exp(-Math.pow((x - 180) / 7, 2)) * 0.5;
+          const val = Math.max(p, cPeak);
+          sCtx.fillStyle =
+            val > 0.65 ? '#FDE047' : val > 0.35 ? '#F59E0B' : val > 0.16 ? '#0EA5E9' : '#091A30';
+          sCtx.fillRect(x, 122, 4, 3);
+        }
+        sdrTex.needsUpdate = true;
+      }
     },
   };
 }

@@ -64,7 +64,9 @@ export const ProjectsPage: React.FC = () => {
   };
 
   const switchToIndex = () => {
-    setSearchParams(activePole ? { pole: activePole, view: 'index' } : { view: 'index' });
+    const next: Record<string, string> = { view: 'index' };
+    if (activePole) next.pole = activePole;
+    setSearchParams(next);
   };
 
   const switchTo3D = () => {

@@ -1,15 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { ArrowRight, LayoutGrid } from 'lucide-react';
-import { createManagedRuntime } from './core/sceneRuntime';
+import { Link } from 'react-router-dom';
 import {
-  RoundedBoxGeometry,
-  createStudioMaterials,
-  makeLabelTexture,
-} from './core/proceduralKit';
-import { buildBioelectronicPcbModel } from './models/hardwareModels';
-import { buildAquaStatCabinetModel, buildHb9cvAntennaModel } from './models/rfAndIotModels';
-import { buildCloudStackModel } from './models/aiAndCloudModels';
+  ArrowRight,
+  ArrowUpRight,
+  Award,
+  BookOpen,
+  Disc3,
+  Footprints,
+  LayoutGrid,
+  MapPin,
+  Radio,
+  X,
+} from 'lucide-react';
+import { createManagedRuntime } from './core/sceneRuntime';
+import { buildAtelierHall } from './hall/buildAtelierHall';
+import { POLE_ACCENT_HEX, type BuiltHallScene } from './hall/hallArchKit';
 import { allProjects, projectPoles, type ProjectPole } from '../content/projects';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -18,35 +24,57 @@ interface ShowroomHallSceneProps {
   onSwitchToIndex: () => void;
 }
 
-const BAY_ACCENTS: Record<ProjectPole, number> = {
-  'hardware-pcb': 0x10b981,
-  'rf-sdr': 0xf59e0b,
-  'embedded-iot': 0x38bdf8,
-  'ai-software': 0xa78bfa,
+type SecretModalKind = 'bookshelf' | 'radiohead' | 'tokyo' | 'radio-license' | 'running';
+
+const POLE_TEASER: Record<ProjectPole, { fr: string; en: string }> = {
+  'hardware-pcb': { fr: 'Stage Tokyo · PTUT IMS · Rafale SLR · Flipper', en: 'Tokyo Bioelectronics · PTUT IMS · Rafale SLR' },
+  'rf-sdr': { fr: 'Antenne HB9CV 144 MHz · Radar GRAVES IC-705', en: '144 MHz HB9CV Antenna · GRAVES SDR IC-705' },
+  'embedded-iot': { fr: 'AquaStat 4-20 mA · RTX Solaire · Sumo · Kart', en: 'AquaStat 4-20 mA · Solar RTX · Sumo · Kart' },
+  'ai-software': { fr: 'DigitalExpress .NET 10 · MAIF Vision · Deep RL', en: 'DigitalExpress .NET 10 · MAIF Vision · Deep RL' },
 };
 
-function buildScaledDetailedBayShowcase(
-  pole: ProjectPole,
-  accentHex: number
-): { group: THREE.Group; update?: (elapsed: number) => void } {
-  const m = createStudioMaterials(accentHex);
-  if (pole === 'hardware-pcb') {
-    const built = buildBioelectronicPcbModel(m);
-    built.group.scale.setScalar(0.44);
-    return built;
-  } else if (pole === 'rf-sdr') {
-    const built = buildHb9cvAntennaModel(m);
-    built.group.scale.setScalar(0.42);
-    return built;
-  } else if (pole === 'embedded-iot') {
-    const built = buildAquaStatCabinetModel(m);
-    built.group.scale.setScalar(0.5);
-    return built;
-  } else {
-    const built = buildCloudStackModel(m);
-    built.group.scale.setScalar(0.47);
-    return built;
-  }
+const RADIOHEAD_TOP5 = [
+  { rank: '01', title: 'Jigsaw Falling Into Place', album: 'In Rainbows · 2007' },
+  { rank: '02', title: 'Go Slowly', album: 'In Rainbows Disk 2 · 2007' },
+  { rank: '03', title: 'Nude', album: 'In Rainbows · 2007' },
+  { rank: '04', title: '(Nice Dream)', album: 'The Bends · 1995' },
+  { rank: '05', title: 'Man of War', album: 'OK Computer OKNOTOK · 2017' },
+];
+
+const TOKYO_PHOTOS = [
+  {
+    src: '/media/stage-tokyo-1.webp',
+    captionFr: 'Banc d’instrumentation bioélectronique · Campus Komaba (UTokyo)',
+    captionEn: 'Bioelectronic instrumentation bench · Komaba Campus (UTokyo)',
+  },
+  {
+    src: '/media/stage-tokyo-2.webp',
+    captionFr: 'Mesures d’impédance sur matrice TFT · Agilent 4294A',
+    captionEn: 'TFT array impedance sweeps · Agilent 4294A',
+  },
+  {
+    src: '/media/stage-tokyo-3.webp',
+    captionFr: 'Prototype PCB 4 couches KiCad V3.1 & carte d’interface PhotoMOS',
+    captionEn: '4-layer KiCad PCB V3.1 prototype & PhotoMOS protection stage',
+  },
+];
+
+const SECRET_HINT: Record<SecretModalKind, { fr: string; en: string }> = {
+  bookshelf: { fr: 'Bibliothèque · Cliquer pour voir mes livres', en: 'Bookshelf · Click for favorite reads' },
+  radiohead: { fr: 'Radiohead · Cliquer pour voir mon Top 5', en: 'Radiohead · Click for my Top 5 tracks' },
+  tokyo: { fr: 'Mont Fuji · Cliquer pour voir mon stage au Japon', en: 'Mt. Fuji · Click for my Japan internship' },
+  'radio-license': { fr: 'VHF 144 MHz · Cliquer pour mon diplôme radioamateur', en: 'VHF 144 MHz · Click for amateur radio license' },
+  running: { fr: 'Course à pied · Cliquer pour Marathon & Courses', en: 'Running · Click for Marathon & Races' },
+};
+
+function isSecretKind(val: string | null | undefined): val is SecretModalKind {
+  return (
+    val === 'bookshelf' ||
+    val === 'radiohead' ||
+    val === 'tokyo' ||
+    val === 'radio-license' ||
+    val === 'running'
+  );
 }
 
 const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
@@ -54,14 +82,31 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
   onSwitchToIndex,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const labelElsRef = useRef<Record<string, HTMLButtonElement | null>>({});
   const hoveredPoleRef = useRef<ProjectPole | null>(null);
+  const hoveredSecretRef = useRef<SecretModalKind | null>(null);
   const [hoveredPole, setHoveredPole] = useState<ProjectPole | null>(null);
+  const [hoveredSecret, setHoveredSecret] = useState<SecretModalKind | null>(null);
+  const [activeModal, setActiveModal] = useState<SecretModalKind | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
   const { t, pick } = useLanguage();
 
   useEffect(() => {
     hoveredPoleRef.current = hoveredPole;
   }, [hoveredPole]);
+
+  useEffect(() => {
+    hoveredSecretRef.current = hoveredSecret;
+  }, [hoveredSecret]);
+
+  useEffect(() => {
+    if (!activeModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveModal(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeModal]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -73,10 +118,10 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
         container,
         alpha: false,
         fov: 39,
-        cameraPosition: [0, 2.08, 8.9],
-        lookAt: [0, 1.48, 0],
+        cameraPosition: [0.06, 2.38, 11.45],
+        lookAt: [0.06, 1.56, -1.05],
         enableEnv: true,
-        enableShadows: false,
+        enableShadows: true,
       });
     } catch {
       setWebglFailed(true);
@@ -84,247 +129,171 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
     }
 
     const { scene, camera, renderer, isReducedMotion } = runtime;
-    scene.background = new THREE.Color(0x090d12);
-    scene.fog = new THREE.Fog(0x090d12, 11.5, 25);
+    const built: BuiltHallScene = buildAtelierHall(scene);
 
-    scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x090d12, 0.85));
-    const overhead = new THREE.DirectionalLight(0xffffff, 1.5);
-    overhead.position.set(1, 9, 6);
-    scene.add(overhead);
-
-    // Architectural Epoxy Lab Floor + Grid
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(36, 26),
-      new THREE.MeshStandardMaterial({ color: 0x0d131b, roughness: 0.44, metalness: 0.42 })
-    );
-    floor.rotation.x = -Math.PI / 2;
-    scene.add(floor);
-
-    const grid = new THREE.GridHelper(30, 30, 0x223244, 0x15202d);
-    grid.position.y = 0.005;
-    scene.add(grid);
-
-    // Architectural Rear Lab Wall with Steel Ribbing
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x101720, roughness: 0.72, metalness: 0.25 });
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(26, 6.5, 0.4), wallMat);
-    backWall.position.set(0, 3.25, -1.8);
-    scene.add(backWall);
-
-    // Overhead Industrial Steel Truss Assembly
-    const beamMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.8 });
-    [4.45, 4.78].forEach((ty) => {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(16, 0.1, 0.12), beamMat);
-      rail.position.set(0, ty, 0.35);
-      scene.add(rail);
-    });
-    for (let x = -7.5; x <= 7.5; x += 1.25) {
-      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.34, 0.08), beamMat);
-      strut.position.set(x, 4.62, 0.35);
-      scene.add(strut);
-    }
-
-    const bayPositions = [-4.25, -1.42, 1.42, 4.25];
-    const hitMeshes: THREE.Mesh[] = [];
-    const bayEntries: {
-      pole: ProjectPole;
-      miniature: THREE.Group;
-      update?: (elapsed: number) => void;
-      spotLight: THREE.PointLight;
-      glassMat: THREE.MeshPhysicalMaterial;
-      coneMat: THREE.MeshBasicMaterial;
-    }[] = [];
-
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0x1b2430, roughness: 0.32, metalness: 0.76 });
-    const plinthMat = new THREE.MeshStandardMaterial({ color: 0x141d28, roughness: 0.38, metalness: 0.6 });
-
-    projectPoles.forEach((pole, idx) => {
-      const bx = bayPositions[idx];
-      const accent = BAY_ACCENTS[pole.id];
-      const hexStr = `#${accent.toString(16).padStart(6, '0')}`;
-      const bayGroup = new THREE.Group();
-      bayGroup.position.set(bx, 0, -0.35);
-      scene.add(bayGroup);
-
-      // Chamfered Steel Bay Portal Frame
-      const pillarGeo = new RoundedBoxGeometry(0.16, 3.6, 0.28, 2, 0.02);
-      [-1.1, 1.1].forEach((px) => {
-        const p = new THREE.Mesh(pillarGeo, frameMat);
-        p.position.set(px, 1.8, 0.45);
-        bayGroup.add(p);
-      });
-      const header = new THREE.Mesh(new RoundedBoxGeometry(2.36, 0.36, 0.3, 2, 0.02), frameMat);
-      header.position.set(0, 3.68, 0.45);
-      bayGroup.add(header);
-
-      // Illuminated Crisp Header Plaque (`01`, `02`, `03`, `04`)
-      const plaqueTex = makeLabelTexture({
-        bg: '#0E1520',
-        fg: '#F4F3EE',
-        accent: hexStr,
-        lines: [`BAY ${pole.index}`, pole.shortLabel.fr.toUpperCase()],
-        width: 384,
-        height: 112,
-      });
-      const plaque = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.88, 0.28),
-        new THREE.MeshBasicMaterial({ map: plaqueTex })
-      );
-      plaque.position.set(0, 3.68, 0.61);
-      bayGroup.add(plaque);
-
-      // Smoked Glass Bay Door + Vertical Handle Bars
-      const glassMat = new THREE.MeshPhysicalMaterial({
-        color: 0x1e293b,
-        transparent: true,
-        opacity: 0.18,
-        roughness: 0.12,
-        metalness: 0.08,
-      });
-      const glassDoor = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 3.38), glassMat);
-      glassDoor.position.set(0, 1.72, 0.48);
-      glassDoor.userData = { pole: pole.id };
-      bayGroup.add(glassDoor);
-      hitMeshes.push(glassDoor);
-
-      // Interior Dual-Tier Turntable Pedestal + REAL Scaled Detailed 3D Hardware Artifact!
-      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.82, 0.88, 36), plinthMat);
-      plinth.position.set(0, 0.44, -0.32);
-      bayGroup.add(plinth);
-
-      const plinthRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.73, 0.016, 10, 48),
-        new THREE.MeshBasicMaterial({ color: accent })
-      );
-      plinthRing.rotation.x = Math.PI / 2;
-      plinthRing.position.set(0, 0.89, -0.32);
-      bayGroup.add(plinthRing);
-
-      const showcase = buildScaledDetailedBayShowcase(pole.id, accent);
-      const miniature = showcase.group;
-      miniature.position.set(0, 0.9, -0.32);
-      bayGroup.add(miniature);
-
-      // Overhead Track Spotlight + Volumetric Light Cone
-      const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.24, 16), frameMat);
-      lamp.position.set(0, 4.24, 0.35);
-      lamp.rotation.x = 0.22;
-      bayGroup.add(lamp);
-
-      const coneMat = new THREE.MeshBasicMaterial({
-        color: accent,
-        transparent: true,
-        opacity: 0.055,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-      });
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.05, 3.2, 24, 1, true), coneMat);
-      cone.position.set(0, 2.55, -0.15);
-      bayGroup.add(cone);
-
-      const spotLight = new THREE.PointLight(accent, 4.0, 7.2);
-      spotLight.position.set(0, 2.95, 0.15);
-      bayGroup.add(spotLight);
-
-      bayEntries.push({ pole: pole.id, miniature, update: showcase.update, spotLight, glassMat, coneMat });
-    });
+    const allHitMeshes = built.zones.flatMap((z) => z.hitMeshes);
+    const secretHitMeshes = built.secretHitMeshes ?? [];
+    const hoverBlends: Record<ProjectPole, number> = {
+      'hardware-pcb': 0,
+      'rf-sdr': 0,
+      'embedded-iot': 0,
+      'ai-software': 0,
+    };
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2(99, 99);
-    let camTargetX = 0;
-    let camTargetY = 2.08;
+    const projVec = new THREE.Vector3();
+
+    let camBaseZ = built.defaultCameraPos.z;
+    let pointerOffsetX = 0;
+    let pointerOffsetY = 0;
+    const currentLook = built.defaultLookAt.clone();
+    const targetLook = built.defaultLookAt.clone();
+
+    camera.position.copy(built.defaultCameraPos);
+    camera.lookAt(currentLook);
 
     const el = renderer.domElement;
     el.style.touchAction = 'pan-y';
 
-    const updatePointer = (e: PointerEvent) => {
-      const rect = el.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-      pointer.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
-      camTargetX = pointer.x * 0.52;
-      camTargetY = 2.08 + pointer.y * 0.16;
+    const updateDistForWidth = () => {
+      const w = container.clientWidth;
+      const base = built.defaultCameraPos.z;
+      camBaseZ = w < 640 ? base + 5.2 : w < 1024 ? base + 2.4 : base;
+    };
+    updateDistForWidth();
+    window.addEventListener('resize', updateDistForWidth);
+
+    // Two-pass raycast: personal posters/bookshelf/shoes take clean priority over background zone boxes!
+    const pickInteractiveTarget = (): { secret: SecretModalKind | null; pole: ProjectPole | null } => {
+      raycaster.setFromCamera(pointer, camera);
+      const secretHits = raycaster.intersectObjects(secretHitMeshes, false);
+      const secretAction = (secretHits[0]?.object?.userData as { action?: string } | undefined)?.action;
+      if (isSecretKind(secretAction)) {
+        return { secret: secretAction, pole: null };
+      }
+      const zoneHits = raycaster.intersectObjects(allHitMeshes, false);
+      const zonePole = (zoneHits[0]?.object?.userData as { pole?: ProjectPole } | undefined)?.pole ?? null;
+      return { secret: null, pole: zonePole };
     };
 
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
-      updatePointer(e);
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(hitMeshes, false);
-      const hitPole = (hits[0]?.object?.userData?.pole as ProjectPole | undefined) ?? null;
-      if (hitPole !== hoveredPoleRef.current) {
-        hoveredPoleRef.current = hitPole;
-        setHoveredPole(hitPole);
+      const rect = el.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+      pointerOffsetX = pointer.x * 0.52;
+      pointerOffsetY = pointer.y * 0.16;
+
+      const { secret, pole } = pickInteractiveTarget();
+
+      if (secret !== hoveredSecretRef.current) {
+        hoveredSecretRef.current = secret;
+        setHoveredSecret(secret);
       }
-      el.style.cursor = hitPole ? 'pointer' : 'default';
+      if (pole !== hoveredPoleRef.current) {
+        hoveredPoleRef.current = pole;
+        setHoveredPole(pole);
+      }
+      el.style.cursor = pole || secret ? 'pointer' : 'default';
+    };
+
+    const onPointerLeave = () => {
+      pointerOffsetX = 0;
+      pointerOffsetY = 0;
     };
 
     const onClick = (e: MouseEvent) => {
       const rect = el.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(hitMeshes, false);
-      const hitPole = hits[0]?.object?.userData?.pole as ProjectPole | undefined;
-      if (hitPole) onSelectPole(hitPole);
+      const { secret, pole } = pickInteractiveTarget();
+      if (secret) {
+        setActiveModal(secret);
+        return;
+      }
+      if (pole) onSelectPole(pole);
     };
 
     el.addEventListener('pointermove', onPointerMove);
+    el.addEventListener('pointerleave', onPointerLeave);
     el.addEventListener('click', onClick);
 
-    const updateDistForWidth = () => {
-      const w = container.clientWidth;
-      camera.position.z = w < 640 ? 14.5 : w < 1024 ? 11.4 : 8.9;
-    };
-    updateDistForWidth();
-    window.addEventListener('resize', updateDistForWidth);
-
     runtime.start((dt, elapsed) => {
-      camera.position.x += (camTargetX - camera.position.x) * Math.min(1, dt * 4);
-      camera.position.y += (camTargetY - camera.position.y) * Math.min(1, dt * 4);
-      camera.lookAt(0, 1.55, -0.35);
+      const activeZone = built.zones.find((z) => z.pole === hoveredPoleRef.current);
 
-      const bayBaseYaw = [-0.26, 0.0, 0.12, -0.14];
-      bayEntries.forEach((b, i) => {
-        const active = hoveredPoleRef.current === b.pole;
-        if (!isReducedMotion) {
-          // Gentle front-facing showcase sweep so cabinet internals & laptop UI always face viewer!
-          const sweep = active ? Math.sin(elapsed * 1.45) * 0.58 : Math.sin(elapsed * 0.52 + i * 1.25) * 0.34;
-          b.miniature.rotation.y = bayBaseYaw[i] + sweep;
-          b.update?.(elapsed);
-        } else {
-          b.miniature.rotation.y = bayBaseYaw[i];
+      const targetCamX = built.defaultCameraPos.x + pointerOffsetX + (activeZone ? activeZone.focusTarget.x * 0.14 : 0);
+      const targetCamY = built.defaultCameraPos.y + pointerOffsetY;
+      camera.position.x += (targetCamX - camera.position.x) * Math.min(1, dt * 3.8);
+      camera.position.y += (targetCamY - camera.position.y) * Math.min(1, dt * 3.8);
+      camera.position.z += (camBaseZ - camera.position.z) * Math.min(1, dt * 4.5);
+
+      if (activeZone) {
+        targetLook.copy(built.defaultLookAt).lerp(activeZone.focusTarget, 0.2);
+      } else {
+        targetLook.copy(built.defaultLookAt);
+      }
+      currentLook.lerp(targetLook, Math.min(1, dt * 4));
+      camera.lookAt(currentLook);
+
+      built.updateAmbient?.(dt, elapsed, isReducedMotion);
+      built.onSecretHover?.(hoveredSecretRef.current, dt);
+
+      const cw = container.clientWidth;
+      const ch = container.clientHeight;
+
+      built.zones.forEach((zone) => {
+        const isHovered = hoveredPoleRef.current === zone.pole;
+        const goal = isHovered ? 1 : 0;
+        hoverBlends[zone.pole] += (goal - hoverBlends[zone.pole]) * Math.min(1, dt * 6.5);
+        zone.onUpdate(dt, elapsed, hoverBlends[zone.pole], isReducedMotion);
+
+        const labelEl = labelElsRef.current[zone.pole];
+        if (labelEl && cw >= 1024) {
+          projVec.copy(zone.labelAnchor).project(camera);
+          const sx = (projVec.x * 0.5 + 0.5) * cw;
+          const sy = (-projVec.y * 0.5 + 0.5) * ch;
+          labelEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
         }
-        const targetIntensity = active ? 8.5 : 3.8;
-        b.spotLight.intensity += (targetIntensity - b.spotLight.intensity) * Math.min(1, dt * 7);
-        const targetOpacity = active ? 0.05 : 0.18;
-        b.glassMat.opacity += (targetOpacity - b.glassMat.opacity) * Math.min(1, dt * 7);
-        const targetCone = active ? 0.11 : 0.045;
-        b.coneMat.opacity += (targetCone - b.coneMat.opacity) * Math.min(1, dt * 7);
       });
     });
 
     return () => {
       el.removeEventListener('pointermove', onPointerMove);
+      el.removeEventListener('pointerleave', onPointerLeave);
       el.removeEventListener('click', onClick);
       window.removeEventListener('resize', updateDistForWidth);
       runtime.dispose();
     };
   }, [onSelectPole]);
 
+  const renderSecretIcon = (kind: SecretModalKind) => {
+    switch (kind) {
+      case 'bookshelf':
+        return <BookOpen size={13} className="text-amber-600" />;
+      case 'radiohead':
+        return <Disc3 size={13} className="text-rose-600" />;
+      case 'tokyo':
+        return <MapPin size={13} className="text-red-600" />;
+      case 'radio-license':
+        return <Radio size={13} className="text-amber-600" />;
+      case 'running':
+        return <Footprints size={13} className="text-orange-600" />;
+    }
+  };
+
   return (
-    <div className="relative h-[calc(100vh-4rem)] min-h-[540px] w-full overflow-hidden bg-[#090D12]">
+    <div className="relative h-[calc(100vh-4rem)] min-h-[560px] w-full overflow-hidden bg-[#201C19]">
       {!webglFailed && <div ref={containerRef} className="h-full w-full" />}
 
-      {/* Top Bar */}
+      {/* Clean Minimalist Top Bar: Official Atelier 3D Badge + Index Toggle */}
       <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex items-center justify-between gap-2 px-4 sm:px-6">
-        <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-white/15 bg-[#0B0F14]/85 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#F4F3EE] backdrop-blur-md">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981]" />
+        <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-white/15 bg-[#151210]/85 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#F4F3EE] shadow-md backdrop-blur-md">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
           <span className="truncate">
-            <span className="sm:hidden">{t('Hall 3D · 4 Pôles', '3D Hall · 4 Bays')}</span>
+            <span className="sm:hidden">{t('Atelier 3D · 4 Pôles', '3D Workshop · 4 Bays')}</span>
             <span className="hidden sm:inline">
-              {t(
-                `Hall Labo 3D · 4 Pôles · ${allProjects.length} Projets`,
-                `3D Lab Showroom · 4 Galleries · ${allProjects.length} Projects`
-              )}
+              {t(`Atelier 3D · ${allProjects.length} Projets`, `3D Workshop · ${allProjects.length} Projects`)}
             </span>
           </span>
         </div>
@@ -332,50 +301,451 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
         <button
           type="button"
           onClick={onSwitchToIndex}
-          className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0B0F14]/85 px-3.5 py-1.5 font-mono text-xs font-medium text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981]"
+          className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#151210]/80 px-3.5 py-1.5 font-mono text-xs font-medium text-[#F4F3EE] shadow-md backdrop-blur-md transition-colors hover:border-amber-400/70 hover:bg-[#151210]"
         >
           <LayoutGrid size={13} />
           {t(`Index (${allProjects.length})`, `Index (${allProjects.length})`)}
         </button>
       </div>
 
-      {/* Bottom Interactive 4-Bay Strip */}
-      <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#090D12] via-[#090D12]/90 to-transparent px-4 pb-6 pt-12 sm:px-8">
-        <div className="mx-auto grid max-w-editorial grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* DESKTOP: Ultra-Minimalist Spatial Floor Labels Projected Directly into 3D Space */}
+      <div className="pointer-events-none absolute inset-0 z-10 hidden lg:block">
+        {projectPoles.map((pole) => {
+          const count = allProjects.filter((p) => p.pole === pole.id).length;
+          const isHovered = hoveredPole === pole.id;
+          const anyHovered = hoveredPole !== null;
+          const hex = `#${POLE_ACCENT_HEX[pole.id].toString(16).padStart(6, '0')}`;
+          return (
+            <button
+              key={pole.id}
+              ref={(el) => {
+                labelElsRef.current[pole.id] = el;
+              }}
+              type="button"
+              onClick={() => onSelectPole(pole.id)}
+              onMouseEnter={() => setHoveredPole(pole.id)}
+              onMouseLeave={() => setHoveredPole(null)}
+              style={{
+                left: 0,
+                top: 0,
+                transform: 'translate3d(-9999px, -9999px, 0)',
+              }}
+              className={`pointer-events-auto absolute flex flex-col items-center text-center transition-opacity duration-300 ${
+                anyHovered && !isHovered ? 'opacity-45' : 'opacity-100'
+              }`}
+            >
+              <span
+                className={`rounded-xl border px-3.5 py-2 transition-all duration-300 ${
+                  isHovered
+                    ? 'border-slate-900/15 bg-white/95 text-slate-900 shadow-xl backdrop-blur-md'
+                    : 'border-white/15 bg-[#151210]/80 text-[#F4F3EE] shadow-md backdrop-blur-md hover:border-white/30 hover:bg-[#151210]/90'
+                }`}
+              >
+                <span
+                  className={`flex items-center justify-center gap-1.5 font-display text-sm font-bold tracking-tight ${
+                    isHovered ? 'text-slate-900' : 'text-[#F4F3EE]'
+                  }`}
+                >
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: hex }} />
+                  {pick(pole.shortLabel)}
+                </span>
+                <span
+                  className={`mt-0.5 block font-mono text-[10px] font-medium uppercase tracking-widest ${
+                    isHovered ? 'text-slate-600' : 'text-slate-300'
+                  }`}
+                >
+                  {count} {t('PROJETS', 'PROJECTS')}
+                </span>
+
+                {isHovered && (
+                  <span className="mt-2 flex flex-col items-center gap-2">
+                    <span className="max-w-[210px] font-sans text-[11px] leading-snug text-slate-600">
+                      {pick(POLE_TEASER[pole.id])}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-white">
+                      {t('Entrer', 'Enter')}
+                      <ArrowRight size={11} />
+                    </span>
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Quiet Bottom-Right Hover Hint for Interactive Personal Items (Zero Halo in 3D!) */}
+      {hoveredSecret && !activeModal && (
+        <div className="pointer-events-none absolute bottom-6 right-6 z-20 inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#151210]/90 px-4 py-2 font-mono text-[11px] font-medium text-[#F4F3EE] shadow-xl backdrop-blur-md">
+          {renderSecretIcon(hoveredSecret)}
+          {t(SECRET_HINT[hoveredSecret].fr, SECRET_HINT[hoveredSecret].en)}
+        </div>
+      )}
+
+      {/* =====================================================================
+       * PERSONAL INTERACTIVE MODALS (Bookshelf, Radiohead, Tokyo, Radio, Running)
+       * =================================================================== */}
+      {activeModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm"
+          onClick={() => setActiveModal(null)}
+        >
+          {/* 1. PERSONAL BOOKSHELF MODAL (NO VINYLS!) */}
+          {activeModal === 'bookshelf' && (
+            <div
+              className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-900/15 bg-[#FAF9F5] p-6 text-slate-900 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="absolute right-4 top-4 rounded-full p-1.5 text-slate-500 transition-colors hover:bg-slate-900/8 hover:text-slate-900"
+                aria-label={t('Fermer', 'Close')}
+              >
+                <X size={18} />
+              </button>
+
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-amber-700">
+                <BookOpen size={14} />
+                {t('Bibliothèque Personnelle', 'Personal Bookshelf')}
+              </div>
+              <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-slate-900">
+                {t('Mes lectures marquantes', 'My Favorite Reads')}
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                {t(
+                  'Les livres posés sur mon étagère qui nourrissent mon imaginaire technique et littéraire.',
+                  'The books on my shelf that shape how I think about machines, systems, and stories.'
+                )}
+              </p>
+
+              <div className="mt-5 space-y-3.5">
+                <div className="rounded-xl border border-slate-900/10 bg-white p-4 shadow-sm">
+                  <span className="inline-block rounded bg-blue-950 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+                    {t('Science-Fiction · Intégrale', 'Sci-Fi · Full Cycle')}
+                  </span>
+                  <h3 className="mt-1.5 font-display text-base font-bold text-slate-900">
+                    {t('Le Cycle des Robots (tous les tomes)', 'The Robot Series (Complete Cycle)')}
+                  </h3>
+                  <div className="font-mono text-xs text-slate-500">Isaac Asimov</div>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                    {t(
+                      'Les Robots, Les Cavernes d’acier, Face aux feux du soleil, Les Robots de l’aube, Les Robots et l’Empire — l’exploration logique des Trois Lois, de la robotique et des systèmes intelligents.',
+                      'I, Robot, The Caves of Steel, The Naked Sun, The Robots of Dawn, Robots and Empire — rigorous logical exploration of robotics, ethics, and intelligent machines.'
+                    )}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-slate-900/10 bg-white p-4 shadow-sm">
+                  <span className="inline-block rounded bg-slate-900 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-blue-400">
+                    {t('Fiction Expérimentale · Labyrinthe', 'Experimental Fiction · Labyrinth')}
+                  </span>
+                  <h3 className="mt-1.5 font-display text-base font-bold text-slate-900">
+                    {t('La ', '')}
+                    <span className="text-blue-600">{t('Maison', 'House')}</span>
+                    {t(' des Feuilles', ' of Leaves')}
+                  </h3>
+                  <div className="font-mono text-xs text-slate-500">Mark Z. Danielewski</div>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                    {t(
+                      'Un roman-labyrinthe vertigineux où la mise en page elle-même devient une architecture impossible et une enquête obsessionnelle.',
+                      'A mind-bending typographic labyrinth where the physical architecture of the book mirrors an impossible space.'
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-center justify-end border-t border-slate-900/10 pt-3 font-mono text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setActiveModal(null)}
+                  className="rounded-full bg-slate-900 px-3.5 py-1.5 text-white transition-colors hover:bg-slate-700"
+                >
+                  {t('Retour à l’atelier', 'Back to workshop')}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 2. RADIOHEAD TOP 5 TRACKS MODAL */}
+          {activeModal === 'radiohead' && (
+            <div
+              className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/15 bg-[#101521] p-6 text-[#F4F3EE] shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
+                aria-label={t('Fermer', 'Close')}
+              >
+                <X size={18} />
+              </button>
+
+              {/* In Rainbows spectral bar accent */}
+              <div className="mb-4 flex gap-1.5">
+                {['#EF4444', '#F97316', '#FACC15', '#10B981', '#38BDF8', '#A855F7'].map((c) => (
+                  <span key={c} className="h-1 flex-1 rounded-full" style={{ backgroundColor: c }} />
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-rose-400">
+                <Disc3 size={14} />
+                {t('Bande-son de l’atelier', 'Workshop Soundtrack')}
+              </div>
+              <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white">
+                Radiohead · Top 5
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                {t(
+                  'Mes 5 titres incontournables — en boucle pendant les sessions de routage PCB et de code.',
+                  'My 5 all-time favorite tracks — on repeat during late-night PCB routing and coding sessions.'
+                )}
+              </p>
+
+              <ol className="mt-5 space-y-2">
+                {RADIOHEAD_TOP5.map((track) => (
+                  <li
+                    key={track.rank}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5"
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <span className="font-mono text-xs font-bold text-amber-400">{track.rank}</span>
+                      <div>
+                        <div className="font-display text-sm font-semibold text-white">{track.title}</div>
+                        <div className="font-mono text-[11px] text-slate-400">{track.album}</div>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="mt-5 flex justify-end border-t border-white/10 pt-3 font-mono text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setActiveModal(null)}
+                  className="rounded-full bg-[#F4F3EE] px-3.5 py-1.5 font-semibold text-slate-950 transition-colors hover:bg-white"
+                >
+                  {t('Retour à l’atelier', 'Back to workshop')}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 3. STAGE AU JAPON / MONT FUJI MODAL */}
+          {activeModal === 'tokyo' && (
+            <div
+              className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-900/15 bg-[#FAF9F5] p-6 text-slate-900 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="absolute right-4 top-4 rounded-full p-1.5 text-slate-500 transition-colors hover:bg-slate-900/8 hover:text-slate-900"
+                aria-label={t('Fermer', 'Close')}
+              >
+                <X size={18} />
+              </button>
+
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-red-700">
+                <MapPin size={14} />
+                {t('Université de Tokyo · IIS / LIMMS · Avr — Juin 2026', 'The University of Tokyo · IIS / LIMMS · Apr — Jun 2026')}
+              </div>
+              <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-slate-900">
+                {t('Stage de Recherche au Japon — Tokyo', 'Research Internship in Japan — Tokyo')}
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                {t(
+                  'Immersion de 3 mois en laboratoire sur le campus de Komaba (supervision Dr. Agnès Tixier-Mita, note 16,08/20) : refonte d’un PCB 4 couches KiCad V3.1 pour matrice bioélectronique TFT, protection galvanique PhotoMOS AQY212EH, IHM Python bilingue EN/JP et campagne d’impédance Agilent 4294A.',
+                  '3-month lab immersion at Komaba Campus (supervised by Dr. Agnès Tixier-Mita, 16.08/20): full 4-layer KiCad PCB V3.1 redesign for a bioelectronic TFT array, AQY212EH PhotoMOS galvanic protection, bilingual EN/JP Python GUI, and Agilent 4294A impedance sweeps.'
+                )}
+              </p>
+
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {TOKYO_PHOTOS.map((photo) => (
+                  <figure
+                    key={photo.src}
+                    className="overflow-hidden rounded-xl border border-slate-900/10 bg-white shadow-sm"
+                  >
+                    <img
+                      src={photo.src}
+                      alt={t(photo.captionFr, photo.captionEn)}
+                      className="h-36 w-full object-cover"
+                    />
+                    <figcaption className="p-2.5 text-[11px] leading-snug text-slate-600">
+                      {t(photo.captionFr, photo.captionEn)}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-900/10 pt-4">
+                <Link
+                  to="/projets/stage-tokyo-tft"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2 font-mono text-xs font-semibold text-white transition-colors hover:bg-red-700"
+                >
+                  {t('Ouvrir l’étude de cas Tokyo', 'Open Tokyo Case Study')}
+                  <ArrowUpRight size={14} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setActiveModal(null)}
+                  className="rounded-full bg-slate-900 px-3.5 py-2 font-mono text-xs text-white transition-colors hover:bg-slate-700"
+                >
+                  {t('Retour à l’atelier', 'Back to workshop')}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 4. AMATEUR RADIO LICENSE MODAL */}
+          {activeModal === 'radio-license' && (
+            <div
+              className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-900/15 bg-[#FAF9F5] p-6 text-slate-900 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="absolute right-4 top-4 rounded-full p-1.5 text-slate-500 transition-colors hover:bg-slate-900/8 hover:text-slate-900"
+                aria-label={t('Fermer', 'Close')}
+              >
+                <X size={18} />
+              </button>
+
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-amber-700">
+                <Radio size={14} />
+                {t('ANFR · Certification Officielle', 'ANFR · Official Certification')}
+              </div>
+              <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-slate-900">
+                {t('Diplôme & Habilitation Radioamateur', 'Amateur Radio Operator License')}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                {t(
+                  'J’ai passé et obtenu mon certificat d’opérateur radioamateur (épreuves réglementation & technique RF) : physique de la propagation électromagnétique, bilans de liaison, adaptation d’impédance 50 Ω, antennes directives et sécurité RF.',
+                  'I earned my official Amateur Radio Operator certificate (RF regulations & technical exam): electromagnetic wave propagation, link budgets, 50 Ω impedance matching, directional antennas, and RF safety.'
+                )}
+              </p>
+
+              <div className="mt-4 grid grid-cols-2 gap-2.5 font-mono text-xs">
+                <div className="rounded-xl border border-slate-900/10 bg-white p-3">
+                  <div className="font-bold text-slate-900">HB9CV · 144 MHz</div>
+                  <div className="mt-0.5 text-[11px] text-slate-500">
+                    {t('Radiogoniométrie & VNA S11', 'RF Direction Finding & VNA S11')}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-900/10 bg-white p-3">
+                  <div className="font-bold text-slate-900">IC-705 · 143,050 MHz</div>
+                  <div className="mt-0.5 text-[11px] text-slate-500">
+                    {t('Échos météores radar GRAVES', 'GRAVES radar meteor echoes')}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-900/10 pt-4 font-mono text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveModal(null);
+                    onSelectPole('rf-sdr');
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-amber-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-amber-700"
+                >
+                  {t('Explorer les projets RF & SDR', 'Explore RF & SDR Projects')}
+                  <ArrowRight size={13} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveModal(null)}
+                  className="rounded-full bg-slate-900 px-3.5 py-2 text-white transition-colors hover:bg-slate-700"
+                >
+                  {t('Fermer', 'Close')}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 5. RUNNING & MARATHON MODAL */}
+          {activeModal === 'running' && (
+            <div
+              className="relative max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-900/15 bg-[#FAF9F5] p-6 text-slate-900 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="absolute right-4 top-4 rounded-full p-1.5 text-slate-500 transition-colors hover:bg-slate-900/8 hover:text-slate-900"
+                aria-label={t('Fermer', 'Close')}
+              >
+                <X size={18} />
+              </button>
+
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-orange-700">
+                <Footprints size={14} />
+                {t('Endurance · 42,195 km & Compétition', 'Endurance · 42.195 km & Racing')}
+              </div>
+              <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-slate-900">
+                {t('Course à pied & Marathon', 'Distance Running & Marathon')}
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                {t(
+                  'En dehors de la paillasse et du code, la course de fond et le marathon rythment mon quotidien : discipline d’entraînement, gestion de l’effort sur la durée et plaisir des courses officielles.',
+                  'Away from the workbench and keyboard, distance running and marathons keep me grounded: daily training discipline, long-distance pacing, and official race days.'
+                )}
+              </p>
+
+              <figure className="mt-4 overflow-hidden rounded-xl border border-slate-900/10 bg-white shadow-sm">
+                <img
+                  src="/media/running.webp"
+                  alt={t('Podium aux Foulées des Vignerons', 'Podium at Les Foulées des Vignerons')}
+                  className="h-64 w-full bg-slate-100 object-cover"
+                />
+                <figcaption className="flex items-center justify-between gap-2 px-3.5 py-2.5 font-mono text-[11px] text-slate-600">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+                    <Award size={13} className="text-orange-600" />
+                    {t('Les Foulées des Vignerons · Podium catégorie', 'Les Foulées des Vignerons · Category Podium')}
+                  </span>
+                  <span>{t('Course officielle', 'Official Race')}</span>
+                </figcaption>
+              </figure>
+
+              <div className="mt-5 flex items-center justify-end border-t border-slate-900/10 pt-3 font-mono text-xs">
+                <button
+                  type="button"
+                  onClick={() => setActiveModal(null)}
+                  className="rounded-full bg-slate-900 px-3.5 py-1.5 text-white transition-colors hover:bg-slate-700"
+                >
+                  {t('Retour à l’atelier', 'Back to workshop')}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* MOBILE / TABLET: Clean Compact 2x2 Floating Strip so Touch Navigation Stays Effortless */}
+      <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#151210]/85 via-[#151210]/35 to-transparent px-3 pb-4 pt-10 lg:hidden">
+        <div className="mx-auto grid max-w-2xl grid-cols-2 gap-2">
           {projectPoles.map((pole) => {
             const count = allProjects.filter((p) => p.pole === pole.id).length;
-            const isHovered = hoveredPole === pole.id;
-            const hex = `#${BAY_ACCENTS[pole.id].toString(16).padStart(6, '0')}`;
+            const hex = `#${POLE_ACCENT_HEX[pole.id].toString(16).padStart(6, '0')}`;
             return (
               <button
                 key={pole.id}
                 type="button"
                 onClick={() => onSelectPole(pole.id)}
-                onMouseEnter={() => setHoveredPole(pole.id)}
-                onMouseLeave={() => setHoveredPole(null)}
-                className={`group flex items-center justify-between rounded-xl border px-4 py-3.5 text-left backdrop-blur-md transition-all ${
-                  isHovered
-                    ? 'border-white/40 bg-white/10 -translate-y-0.5'
-                    : 'border-white/12 bg-[#111822]/85 hover:border-white/30'
-                }`}
+                className="flex items-center justify-between rounded-xl border border-white/25 bg-white/90 px-3 py-2.5 text-left shadow-sm backdrop-blur-md active:scale-[0.98]"
               >
-                <div className="min-w-0 pr-2">
-                  <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[#9CA8B6]">
+                <div className="min-w-0 pr-1.5">
+                  <div className="flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-wider text-slate-600">
                     <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: hex }} />
-                    <span>{pole.index}</span>
-                    <span>·</span>
-                    <span>
-                      {count} {t('projets', 'projects')}
-                    </span>
+                    {pole.index} · {count}
                   </div>
-                  <div className="mt-0.5 truncate font-display text-sm font-bold text-[#F4F3EE] sm:text-base">
-                    {pick(pole.label)}
+                  <div className="truncate font-display text-xs font-bold text-slate-900">
+                    {pick(pole.shortLabel)}
                   </div>
                 </div>
-                <ArrowRight
-                  size={15}
-                  className="shrink-0 text-[#9CA8B6] transition-transform group-hover:translate-x-1 group-hover:text-white"
-                />
+                <ArrowRight size={14} className="shrink-0 text-slate-600" />
               </button>
             );
           })}
