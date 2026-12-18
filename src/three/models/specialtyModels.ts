@@ -1387,10 +1387,19 @@ export function buildSolarGpuControlModel(m: StudioMaterials): ProceduralArtifac
     gpu.add(port);
   }
 
-  const pwr12v = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.085, 0.1, 2, 0.012), m.icEpoxy);
-  pwr12v.position.set(0.46, 0.37, 0);
-  pwr12v.rotation.z = -0.22;
+  // Straight, Flush Top-Mounted 12VHPWR Power Connector + Plugged Cable Collar (Zero Tilt!)
+  const pwr12v = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.072, 0.11, 2, 0.012), m.icEpoxy);
+  pwr12v.position.set(0.48, 0.382, 0);
   gpu.add(pwr12v);
+
+  const pwrPlugHead = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.06, 0.09, 2, 0.01), m.anodizedDark);
+  pwrPlugHead.position.set(0.48, 0.435, 0);
+  gpu.add(pwrPlugHead);
+
+  // Subtle green power-sense accent strip on the straight 12VHPWR plug
+  const pwrLedStrip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.014, 0.096), rtxGreenMat);
+  pwrLedStrip.position.set(0.48, 0.435, 0);
+  gpu.add(pwrLedStrip);
 
   // Twin Recessed Deep Circular Shrouds + Properly Engineered 9-Blade Ringed Axial-Tech Fans!
   const gpuFans: THREE.Group[] = [];
@@ -1422,11 +1431,17 @@ export function buildSolarGpuControlModel(m: StudioMaterials): ProceduralArtifac
   gpuGreenLight.position.set(0, 0.18, 0.48);
   gpu.add(gpuGreenLight);
 
-  // --- 4. LIVE POWER CONDUIT (ENPHASE ENVOY -> RTX PCIe RISER DOCK, UNOBSTRUCTED!) & DYNAMIC HUD ---
+  // --- 4. LIVE SOLAR POWER CONDUIT (SOLAR PANEL -> ENPHASE ENVOY -> STRAIGHT TOP 12VHPWR CONNECTOR!) ---
+  gpu.updateMatrixWorld(true);
+  const pwrTopWorld = new THREE.Vector3(0.48, 0.46, 0).applyMatrix4(gpu.matrixWorld);
+
   const flowCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(solarX + 0.34, 0.23, solarZ + 0.56),
-    new THREE.Vector3(-0.14, 0.42, 0.62),
-    new THREE.Vector3(0.16, 0.24, 0.46),
+    new THREE.Vector3(solarX + 0.06, 0.48, solarZ - 0.08),
+    new THREE.Vector3(solarX + 0.28, 0.24, solarZ + 0.32),
+    new THREE.Vector3(-0.08, 0.62, -0.16),
+    new THREE.Vector3(0.68, 1.22, -0.02),
+    new THREE.Vector3(pwrTopWorld.x, pwrTopWorld.y + 0.18, pwrTopWorld.z - 0.02),
+    pwrTopWorld,
   ]);
   const flowTubeMat = new THREE.MeshBasicMaterial({
     color: 0x76b900,
