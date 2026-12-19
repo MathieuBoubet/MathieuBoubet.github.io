@@ -173,8 +173,8 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
   },
   {
     slug: 'maif-pipeline-ia-video',
-    title: { fr: 'DU IA × MAIF — Pipeline Vidéo Multi-Modèles de Sinistres', en: 'AI Diploma × MAIF — Multi-Model Insurance Video Pipeline' },
-    subtitle: { fr: 'Projet Final DU IA · Partenaire MAIF · OpenCV, CLIP (-98,48 %), YOLOv8m & Gemma 4', en: 'AI Diploma Final Project · MAIF Partner · OpenCV, CLIP (-98.48%), YOLOv8m & Gemma 4' },
+    title: { fr: 'DU IA — Pipeline Vidéo Multi-Modèles de Sinistres (Cas MAIF)', en: 'AI Diploma — Multi-Model Insurance Video Pipeline (MAIF Case Study)' },
+    subtitle: { fr: "Exercice Projet Final DU IA (cas d'étude assurance) · OpenCV, CLIP (-98,48 %), YOLOv8m & Gemma 4", en: 'AI Diploma Final Exercise (Insurance Case Study) · OpenCV, CLIP (-98.48%), YOLOv8m & Gemma 4' },
     pole: 'ai-software',
     origin: 'DU_IA',
     period: 'Mars — Avr. 2026',
@@ -184,12 +184,12 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
     modelKind: 'ai-vision',
     stageLabel: 'OPENCV + CLIP -98.48% · YOLOV8M · GEMMA 4 VLM',
     summary: {
-      fr: "Conception d'un module d'extraction intelligente de keyframes (OpenCV + CLIP Zero-Shot) réduisant de 98,48 % le volume vidéo sur CPU (11 640 → 174 images, 11,8 ms/frame) en amont d'un pipeline complet CNN + YOLOv8m + VLM local Gemma 4 pour l'assureur MAIF.",
-      en: 'Engineered an intelligent keyframe extractor (OpenCV + Zero-Shot CLIP) slashing video volume by 98.48% on CPU (11,640 → 174 frames, 11.8 ms/frame) feeding a CNN + YOLOv8m + local Gemma 4 VLM claims pipeline for MAIF.',
+      fr: "Exercice de projet final du DU IA basé sur un cas type sinistres assurance (sujet MAIF) : module d'extraction de keyframes (OpenCV + CLIP Zero-Shot) réduisant de 98,48 % le nombre d'images sur CPU (11 640 → 174 images, 11,8 ms/frame) avant un pipeline CNN + YOLOv8m + VLM local Gemma 4.",
+      en: 'AI Diploma final capstone exercise modeled on a real-world insurance claims case (MAIF brief): CPU keyframe extractor (OpenCV + Zero-Shot CLIP) cutting video frames by 98.48% (11,640 → 174 frames, 11.8 ms/frame) ahead of CNN + YOLOv8m + local Gemma 4 VLM.',
     },
     context: {
-      fr: "Projet final industriel du DU Intelligence Artificielle (Université de Bordeaux, partenaire MAIF — Équipe ALPHA). Sur 13 vidéos réelles de sinistres (388 s à 30 FPS = 11 640 frames), j'ai conçu l'étage critique d'entrée : échantillonnage 1 FPS, filtrage d'exposition, netteté par variance du Laplacien sur fenêtre glissante de 2 s, déduplication perceptuelle 64×64 et pré-classification CLIP Zero-Shot alimentant les modèles spécialisés aval.",
-      en: 'Final industrial use case of the University AI Diploma (University of Bordeaux × MAIF — Team ALPHA). On 13 real claims videos (388 s @ 30 FPS = 11,640 frames), I built the ingestion stage: 1 FPS sampling, exposure filtering, 2 s sliding-window Laplacian sharpness selection, 64×64 perceptual deduplication, and Zero-Shot CLIP pre-classification feeding downstream CNN, YOLO, and local VLM stages.',
+      fr: "Exercice de projet final du DU Intelligence Artificielle (IUT de Bordeaux, équipe de projet sur un cas d'étude inspiré des sinistres MAIF). Sur un jeu de 13 vidéos de sinistres (388 s à 30 FPS = 11 640 frames), j'ai développé l'étage d'entrée : échantillonnage 1 FPS, filtrage d'exposition, netteté par variance du Laplacien sur fenêtre de 2 s, déduplication perceptuelle 64×64 et pré-classification CLIP Zero-Shot.",
+      en: 'Final capstone exercise of the University AI Diploma (IUT of Bordeaux, team build on an insurance claims case study inspired by MAIF). Across 13 claim videos (388 s @ 30 FPS = 11,640 frames), I built the ingestion stage: 1 FPS sampling, exposure gating, 2 s sliding-window Laplacian sharpness, 64×64 perceptual deduplication, and Zero-Shot CLIP pre-classification.',
     },
     kpis: [
       { value: '-98,48 %', label: { fr: 'Réduction volume vidéo', en: 'Video Volume Reduction' } },

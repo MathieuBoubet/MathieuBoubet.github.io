@@ -65,7 +65,7 @@ function getOrCreateAtelierHall(): CachedAtelierHall {
 
 const POLE_TEASER: Record<ProjectPole, { fr: string; en: string }> = {
   'hardware-pcb': {
-    fr: 'Stage Tokyo · PTUT IMS · JRC CMS · Packaging · Flipper',
+    fr: 'Stage Tokyo · PTUT IMS · JRC CMS · Flipper',
     en: 'Tokyo Bioelectronics · PTUT IMS · JRC SMD · Pinball',
   },
   'rf-sdr': {
@@ -77,8 +77,8 @@ const POLE_TEASER: Record<ProjectPole, { fr: string; en: string }> = {
     en: 'AquaStat 4-20 mA · STM32 LoRa · Solar RTX · Sumo · Kart',
   },
   'ai-software': {
-    fr: 'ROF × DigitalExpress .NET 10 · MAIF Vision · Deep RL',
-    en: 'ROF × DigitalExpress .NET 10 · MAIF Vision · Deep RL',
+    fr: "ROF / DigitalExpress · Prospect'iA · Vision & Deep RL",
+    en: "ROF / DigitalExpress · Prospect'iA · Vision & Deep RL",
   },
 };
 

@@ -107,16 +107,6 @@ const INSTITUTION_LOGOS: LogoBadgeEntry[] = [
       className: 'font-display text-sm font-semibold tracking-tight text-[#38BDF8]',
     },
   },
-  {
-    id: 'maif',
-    name: 'MAIF',
-    titleFr: 'Projet industriel DU IA · MAIF (Mars–Avr 2026)',
-    titleEn: 'AI Diploma Industrial Project · MAIF (Mar–Apr 2026)',
-    to: '/projets/maif-pipeline-ia-video',
-    src: '/media/logos/logo-maif.svg',
-    imgClass: 'h-8 w-auto object-contain',
-    needsLightPillInDark: false,
-  },
 ];
 
 export const InstitutionLogoMarquee: React.FC = () => {

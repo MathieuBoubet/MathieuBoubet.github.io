@@ -185,11 +185,11 @@ export const journeyItems: JourneyItem[] = [
     details: {
       fr: [
         'Résultats clés : Stage Tokyo 16,08/20 · SAE4 Radiogoniomètre 17,00/20 · Portfolio 17,00/20 · S1 classé 12/93.',
-        'Projets majeurs : PTUT Labo IMS, carte CMS JRC_MJ + simavr, Station Météo STM32/LoRa, SDR IC-705/GRAVES, VNA .s1p, Packaging, HB9CV 144 MHz, Robot Sumo, Kart à Hélice.',
+        'Projets majeurs : PTUT Labo IMS, carte CMS JRC_MJ + simavr, Station Météo STM32/LoRa, SDR IC-705/GRAVES, VNA .s1p, HB9CV 144 MHz, Robot Sumo, Kart à Hélice.',
       ],
       en: [
         'Key grades: UTokyo Internship 16.08/20 · S4 RF Direction Finder 17.00/20 · Portfolio 17.00/20 · S1 rank 12/93.',
-        'Main builds: IMS Lab PTUT, JRC_MJ SMD PCB + simavr, STM32 LoRa Weather Station, IC-705/GRAVES SDR, VNA .s1p, Packaging, 144 MHz HB9CV, Sumo Robot, Propeller Kart.',
+        'Main builds: IMS Lab PTUT, JRC_MJ SMD PCB + simavr, STM32 LoRa Weather Station, IC-705/GRAVES SDR, VNA .s1p, 144 MHz HB9CV, Sumo Robot, Propeller Kart.',
       ],
     },
   },
@@ -210,11 +210,11 @@ export const journeyItems: JourneyItem[] = [
     },
     details: {
       fr: [
-        'Projet final MAIF (mars–avr. 2026) : extraction OpenCV + CLIP Zero-Shot réduisant de 98,48 % les images avant YOLOv8m et Gemma 4 en local.',
+        'Exercice final DU IA — cas type sinistres MAIF (mars–avr. 2026) : extraction OpenCV + CLIP Zero-Shot réduisant de 98,48 % les images avant YOLOv8m et Gemma 4 en local.',
         'Projet Mille Sabords (oct.–déc. 2025) : 1 000 scènes synthétiques via SAM, CNN PyTorch, Imitation Learning et agents DQN/MPPO.',
       ],
       en: [
-        'MAIF final project (Mar–Apr 2026): OpenCV + Zero-Shot CLIP frame extractor cutting video frames by 98.48% ahead of YOLOv8m and local Gemma 4.',
+        'AI Diploma final exercise — MAIF-style claims case (Mar–Apr 2026): OpenCV + Zero-Shot CLIP frame extractor cutting video frames by 98.48% ahead of YOLOv8m and local Gemma 4.',
         'Mille Sabords project (Oct–Dec 2025): 1,000 synthetic scenes via SAM, PyTorch CNNs, Imitation Learning, and DQN/MPPO agents.',
       ],
     },

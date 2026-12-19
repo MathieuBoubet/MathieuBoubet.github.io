@@ -41,7 +41,6 @@ export const skillPillars: SkillPillar[] = [
       { slug: 'stage-tokyo-tft', label: { fr: 'PCB 4L UTokyo V3.1', en: 'UTokyo 4L PCB V3.1' } },
       { slug: 'ptut-ims-brasures', label: { fr: 'PTUT Labo IMS (100k MC)', en: 'IMS Lab PTUT (100k MC)' } },
       { slug: 'digitalexpress-plateforme-ia', label: { fr: 'ROF / DigitalExpress (.NET 10)', en: 'ROF / DigitalExpress (.NET 10)' } },
-      { slug: 'packaging-encres-microelectronique', label: { fr: 'Packaging DuPont / Loctite', en: 'DuPont / Loctite Packaging' } },
     ],
   },
   {
