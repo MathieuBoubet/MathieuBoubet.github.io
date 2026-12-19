@@ -19,8 +19,6 @@ const STATIC_ROUTES = [
   'projets/maif-pipeline-ia-video',
   'projets/aquastat-esp32',
   'projets/jrc-mj-pcb-simavr',
-  'projets/programmateur-spi-esp32-paillasse',
-  'projets/maintenance-amdec-fta',
   'projets/packaging-encres-microelectronique',
   'projets/station-meteo-stm32-lora',
   'projets/mille-sabords-vision-rl',

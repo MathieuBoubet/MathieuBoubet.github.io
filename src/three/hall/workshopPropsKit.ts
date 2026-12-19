@@ -282,6 +282,7 @@ export function buildBenchInstruments(m: StudioMaterials): {
   reworkStation: THREE.Group;
   oscilloscope: THREE.Group;
   multimeter: THREE.Group;
+  ironGlowMat: THREE.MeshStandardMaterial;
 } {
   // --- A. 2-in-1 Hot-Air + Soldering Iron Rework Station (350°C Display!) ---
   const reworkStation = new THREE.Group();
@@ -328,7 +329,7 @@ export function buildBenchInstruments(m: StudioMaterials): {
   nozzle.rotation.x = 0.35;
   reworkStation.add(nozzle);
 
-  // Yellow damp sponge + soldering iron stand
+  // Soldering iron stand + brass cleaner + detailed iron pen with heated chrome barrel & LED ring
   const standBase = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.03, 0.2, 2, 0.008), m.anodizedDark);
   standBase.position.set(-0.28, 0.015, 0.04);
   reworkStation.add(standBase);
@@ -338,13 +339,37 @@ export function buildBenchInstruments(m: StudioMaterials): {
   );
   sponge.position.set(-0.28, 0.035, 0.08);
   reworkStation.add(sponge);
-  const ironPen = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.016, 0.014, 0.24, 10),
+
+  const ironAssembly = new THREE.Group();
+  ironAssembly.position.set(-0.28, 0.14, 0.0);
+  ironAssembly.rotation.x = -0.65;
+  reworkStation.add(ironAssembly);
+
+  const ironHandle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.017, 0.015, 0.18, 12),
     new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 })
   );
-  ironPen.position.set(-0.28, 0.14, 0.0);
-  ironPen.rotation.x = -0.65;
-  reworkStation.add(ironPen);
+  ironHandle.position.y = 0.04;
+  ironAssembly.add(ironHandle);
+
+  const ironGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xf97316,
+    emissive: 0xea580c,
+    emissiveIntensity: 0.65,
+    roughness: 0.25,
+  });
+  const ironHeatRing = new THREE.Mesh(new THREE.CylinderGeometry(0.0185, 0.0185, 0.018, 14), ironGlowMat);
+  ironHeatRing.position.y = -0.055;
+  ironAssembly.add(ironHeatRing);
+
+  const ironBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, 0.1, 10), m.chromeSteel);
+  ironBarrel.position.y = -0.11;
+  ironAssembly.add(ironBarrel);
+
+  const ironTip = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.035, 10), m.chromeSteel);
+  ironTip.rotation.x = Math.PI;
+  ironTip.position.y = -0.175;
+  ironAssembly.add(ironTip);
 
   // --- B. 4-Channel Bench Digital Oscilloscope ---
   const oscilloscope = new THREE.Group();
@@ -443,7 +468,7 @@ export function buildBenchInstruments(m: StudioMaterials): {
   mmDial.position.set(0, 0.06, 0.02);
   multimeter.add(mmDial);
 
-  return { reworkStation, oscilloscope, multimeter };
+  return { reworkStation, oscilloscope, multimeter, ironGlowMat };
 }
 
 /* ============================================================================

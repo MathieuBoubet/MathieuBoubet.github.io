@@ -559,35 +559,83 @@ export function buildPinballBenchModel(m: StudioMaterials): ProceduralArtifact {
     group.add(bob);
   });
 
-  // Chrome Plunger + Real Helical Return Spring!
+  // Brass guide sleeve where chrome plunger rod exits the right flange
+  const guideBushing = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.145, 0.145, 0.1, 24),
+    m.copper
+  );
+  guideBushing.rotation.z = Math.PI / 2;
+  guideBushing.position.set(0.17, 0.62, -0.15);
+  group.add(guideBushing);
+
+  // Chrome Plunger + Real Helical Return Spring + Molded Black Rubber Shooter Tip!
   const plungerGroup = new THREE.Group();
-  plungerGroup.position.set(0.38, 0.62, -0.15);
+  plungerGroup.position.set(0.26, 0.62, -0.15);
   group.add(plungerGroup);
 
-  const plungerRod = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 1.15, 20), m.chromeSteel);
+  const plungerRod = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.084, 0.86, 20), m.chromeSteel);
   plungerRod.rotation.z = Math.PI / 2;
+  plungerRod.castShadow = true;
   plungerGroup.add(plungerRod);
 
-  const spring = makeHelixSpring(0.15, 0.52, 8, 0.018, m.chromeSteel);
-  spring.position.x = -0.05;
+  // Retaining C-clip collar holding return spring
+  const springCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 20), m.anodizedDark);
+  springCollar.rotation.z = Math.PI / 2;
+  springCollar.position.x = 0.2;
+  plungerGroup.add(springCollar);
+
+  const spring = makeHelixSpring(0.135, 0.42, 7, 0.017, m.chromeSteel);
+  spring.position.x = -0.02;
   plungerGroup.add(spring);
 
-  // Classic Glowing Translucent Amber Pop-Bumper Cap
-  const bumperBase = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.12, 28), m.chromeSteel);
-  bumperBase.position.set(0.84, 0.28, -0.15);
-  group.add(bumperBase);
-  const bumperMat = new THREE.MeshStandardMaterial({
-    color: 0xf59e0b,
-    emissive: 0xd97706,
-    emissiveIntensity: 0.9,
-    roughness: 0.16,
-    metalness: 0.1,
-    transparent: true,
-    opacity: 0.9,
+  // Authentic molded black rubber plunger tip (dead-center on plunger axis, zero yellow!)
+  const rubberTipSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.102, 0.098, 0.13, 20), m.rubberBlack);
+  rubberTipSleeve.rotation.z = Math.PI / 2;
+  rubberTipSleeve.position.x = 0.45;
+  rubberTipSleeve.castShadow = true;
+  plungerGroup.add(rubberTipSleeve);
+
+  const rubberTipDome = new THREE.Mesh(new THREE.SphereGeometry(0.101, 18, 14), m.rubberBlack);
+  rubberTipDome.scale.set(0.64, 1, 1);
+  rubberTipDome.position.x = 0.51;
+  plungerGroup.add(rubberTipDome);
+
+  // Machined Steel Pinball Launch Cradle (flush on plate, aligns chrome pinball equator to y = 0.62!)
+  const cradleBase = new THREE.Mesh(new RoundedBoxGeometry(0.5, 0.23, 0.42, 2, 0.016), m.anodizedDark);
+  cradleBase.position.set(1.0, 0.34, -0.15);
+  cradleBase.castShadow = true;
+  cradleBase.receiveShadow = true;
+  group.add(cradleBase);
+
+  [-0.165, 0.165].forEach((rz) => {
+    const rail = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.09, 0.042, 2, 0.01), m.chromeSteel);
+    rail.position.set(1.0, 0.5, -0.15 + rz);
+    rail.castShadow = true;
+    group.add(rail);
   });
-  const bumperCap = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 0.26, 28), bumperMat);
-  bumperCap.position.set(0.84, 0.46, -0.15);
-  group.add(bumperCap);
+
+  const pinballMat = new THREE.MeshStandardMaterial({
+    color: 0xf1f5f9,
+    roughness: 0.05,
+    metalness: 0.98,
+  });
+  const steelPinball = new THREE.Mesh(new THREE.SphereGeometry(0.165, 32, 24), pinballMat);
+  steelPinball.position.set(1.02, 0.62, -0.15);
+  steelPinball.castShadow = true;
+  group.add(steelPinball);
+
+  // Authentic WPC End-Of-Stroke (EOS) Dual Leaf-Switch Stack behind the coil stop
+  const eosBlock = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.22, 0.16, 2, 0.012), m.charcoalMatte);
+  eosBlock.position.set(0.24, 0.33, -0.48);
+  group.add(eosBlock);
+
+  const eosBladeFixed = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.016, 0.055), m.copper);
+  eosBladeFixed.position.set(0.4, 0.37, -0.48);
+  group.add(eosBladeFixed);
+
+  const eosBladeFlex = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.016, 0.055), m.brushedAlu);
+  eosBladeFlex.position.set(0.39, 0.42, -0.48);
+  group.add(eosBladeFlex);
 
   // Vintage WPC Driver PCB Strip in foreground with TO-220 TIP102 Transistors & Heatsinks
   const wpcPcb = new THREE.Mesh(new RoundedBoxGeometry(2.1, 0.05, 0.5, 2, 0.01), m.pcbEmerald);
@@ -634,9 +682,13 @@ export function buildPinballBenchModel(m: StudioMaterials): ProceduralArtifact {
   return {
     group,
     update: (elapsed) => {
-      const pulse = Math.pow(Math.max(0, Math.sin(elapsed * 2.6)), 6);
-      plungerGroup.position.x = 0.36 + pulse * 0.18;
-      bumperMat.emissiveIntensity = 0.65 + pulse * 1.6;
+      const pulse = Math.pow(Math.max(0, Math.sin(elapsed * 2.4)), 8);
+      plungerGroup.position.x = 0.26 + pulse * 0.1;
+      // Subtle axial mechanical recoil of the chrome steel pinball + EOS leaf flex
+      const recoil = Math.pow(Math.max(0, Math.sin(elapsed * 2.4 - 0.18)), 4);
+      steelPinball.position.x = 1.02 + recoil * 0.1;
+      steelPinball.rotation.z = -recoil * 0.7;
+      eosBladeFlex.rotation.z = pulse * 0.14;
     },
   };
 }

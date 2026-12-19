@@ -135,6 +135,15 @@ export function createStudioMaterials(accentHex: number): StudioMaterials {
   };
 }
 
+/** Module-level cache for procedural CanvasTextures so repeated models never redraw canvases */
+const proceduralTextureCache = new Map<string, THREE.CanvasTexture>();
+
+function cacheTexture(key: string, tex: THREE.CanvasTexture): THREE.CanvasTexture {
+  tex.userData.__cached = true;
+  proceduralTextureCache.set(key, tex);
+  return tex;
+}
+
 /** High-resolution procedural PCB silkscreen + trace + ENIG pad texture */
 export function makePcbSurfaceTexture(opts: {
   bg: string;
@@ -143,6 +152,10 @@ export function makePcbSurfaceTexture(opts: {
   title: string;
   subtitle: string;
 }): THREE.CanvasTexture {
+  const key = `pcb|${opts.bg}|${opts.trace}|${opts.silk}|${opts.title}|${opts.subtitle}`;
+  const hit = proceduralTextureCache.get(key);
+  if (hit) return hit;
+
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 768;
@@ -233,7 +246,7 @@ export function makePcbSurfaceTexture(opts: {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  return tex;
+  return cacheTexture(key, tex);
 }
 
 /** Crisp laser-etched IC or industrial component nameplate texture */
@@ -245,9 +258,15 @@ export function makeLabelTexture(opts: {
   width?: number;
   height?: number;
 }): THREE.CanvasTexture {
+  const w = opts.width ?? 512;
+  const h = opts.height ?? 256;
+  const key = `lbl|${opts.bg}|${opts.fg}|${opts.accent ?? ''}|${w}x${h}|${opts.lines.join('\n')}`;
+  const hit = proceduralTextureCache.get(key);
+  if (hit) return hit;
+
   const c = document.createElement('canvas');
-  c.width = opts.width ?? 512;
-  c.height = opts.height ?? 256;
+  c.width = w;
+  c.height = h;
   const ctx = c.getContext('2d')!;
 
   ctx.fillStyle = opts.bg;
@@ -277,13 +296,17 @@ export function makeLabelTexture(opts: {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  return tex;
+  return cacheTexture(key, tex);
 }
 
 /** Realistic dark OLED / SDR / Instrument screen CanvasTexture */
 export function makeInstrumentScreenTexture(
   kind: 'ic705' | 'thermal' | 'gnuradio' | 'vision' | 'cloud'
 ): THREE.CanvasTexture {
+  const key = `scr|${kind}`;
+  const hit = proceduralTextureCache.get(key);
+  if (hit) return hit;
+
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 320;
@@ -437,11 +460,15 @@ export function makeInstrumentScreenTexture(
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  return tex;
+  return cacheTexture(key, tex);
 }
 
 /** Enameled copper coil winding texture */
 export function makeCoilWindingTexture(): THREE.CanvasTexture {
+  const key = 'coil-winding';
+  const hit = proceduralTextureCache.get(key);
+  if (hit) return hit;
+
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 256;
@@ -458,7 +485,7 @@ export function makeCoilWindingTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  return tex;
+  return cacheTexture(key, tex);
 }
 
 /** Smooth curved 3D cable harness tube */

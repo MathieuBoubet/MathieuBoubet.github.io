@@ -163,7 +163,7 @@ export const journeyItems: JourneyItem[] = [
         'Complete restoration of a 1992 Bally The Addams Family pinball machine using original WPC electrical schematics.',
       ],
     },
-    proofSlug: 'programmateur-spi-esp32-paillasse',
+    proofSlug: 'flipper-addams-family',
   },
   // EDUCATION
   {
@@ -184,11 +184,11 @@ export const journeyItems: JourneyItem[] = [
     details: {
       fr: [
         'DUT validé au S4 : Stage Tokyo 16,08/20 · SAE4 Radiogoniomètre 17,00/20 · Portfolio 17,00/20 · S1 Top 13 % (12/93).',
-        'Projets majeurs : PTUT Labo IMS, PCB CMS JRC_MJ + simavr, Station Météo STM32/LoRa, SDR IC-705/GRAVES, VNA .s1p, Maintenance AMDEC/FTA, Packaging microélectronique, Radiogoniomètre HB9CV, Robot Sumo, Kart à Hélice.',
+        'Projets majeurs : PTUT Labo IMS, PCB CMS JRC_MJ + simavr, Station Météo STM32/LoRa, SDR IC-705/GRAVES, VNA .s1p, Packaging microélectronique, Radiogoniomètre HB9CV, Robot Sumo, Kart à Hélice.',
       ],
       en: [
         'DUT completed at S4: UTokyo Internship 16.08/20 · S4 RF Direction Finder 17.00/20 · Portfolio 17.00/20 · S1 Top 13% (12/93).',
-        'Flagship projects: IMS Lab Capstone, JRC_MJ SMD PCB + simavr, STM32 LoRa Weather Station, IC-705/GRAVES SDR, VNA .s1p RF modeling, FMEA/FTA Maintenance, Microelectronic Packaging, HB9CV RF Finder, Sumo Robot.',
+        'Flagship projects: IMS Lab Capstone, JRC_MJ SMD PCB + simavr, STM32 LoRa Weather Station, IC-705/GRAVES SDR, VNA .s1p RF modeling, Microelectronic Packaging, HB9CV RF Finder, Sumo Robot.',
       ],
     },
   },

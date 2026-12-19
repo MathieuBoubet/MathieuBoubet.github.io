@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Layers, RotateCcw } from 'lucide-react';
-import { createManagedRuntime } from './core/sceneRuntime';
+import { createPersistentStage, type PersistentStage } from './core/stageCache';
 import {
   RoundedBoxGeometry,
   addQfpChip,
@@ -12,41 +12,46 @@ import {
   makePcbSurfaceTexture,
 } from './core/proceduralKit';
 import { useLanguage } from '../context/LanguageContext';
+import { StageLoader } from '../components/ui/StageLoader';
 
-const HeroPcbScene: React.FC = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const explodedRef = useRef(false);
-  const resetSignalRef = useRef(0);
-  const [exploded, setExploded] = useState(false);
-  const [webglFailed, setWebglFailed] = useState(false);
-  const { t } = useLanguage();
+interface PulseSpec {
+  mesh: THREE.Mesh;
+  pts: THREE.Vector3[];
+  speed: number;
+  phase: number;
+}
 
-  useEffect(() => {
-    explodedRef.current = exploded;
-  }, [exploded]);
+interface CachedHeroPcb {
+  stage: PersistentStage;
+  root: THREE.Group;
+  layer1: THREE.Group;
+  layer2: THREE.Group;
+  layer3: THREE.Group;
+  layer4: THREE.Group;
+  pillarMat: THREE.MeshStandardMaterial;
+  pillars: THREE.Mesh[];
+  pulses: PulseSpec[];
+}
 
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+let cachedHeroPcb: CachedHeroPcb | null = null;
 
-    let runtime: ReturnType<typeof createManagedRuntime>;
-    try {
-      runtime = createManagedRuntime({
-        container,
-        alpha: true,
-        fov: 33,
-        cameraPosition: [0.1, 3.05, 5.25],
-        lookAt: [0, 0.04, 0],
-        enableEnv: true,
-        enableShadows: true,
-      });
-    } catch {
-      queueMicrotask(() => setWebglFailed(true));
-      return;
-    }
+function getOrCreateHeroPcb(): CachedHeroPcb {
+  if (cachedHeroPcb) return cachedHeroPcb;
 
-    const { scene, renderer, isReducedMotion } = runtime;
-    const m = createStudioMaterials(0x10b981);
+  const stage = createPersistentStage({
+    alpha: true,
+    fov: 33,
+    cameraPosition: [0.1, 3.05, 5.25],
+    lookAt: [0, 0.04, 0],
+    enableEnv: true,
+    enableShadows: true,
+    onContextLost: () => {
+      cachedHeroPcb = null;
+    },
+  });
+
+  const { scene } = stage;
+  const m = createStudioMaterials(0x10b981);
 
     // 3-Point Studio Lighting
     scene.add(new THREE.HemisphereLight(0xf8fafc, 0x0f172a, 1.0));
@@ -249,12 +254,6 @@ const HeroPcbScene: React.FC = () => {
       [[0.12, -0.38], [0.12, -0.72], [0.76, -0.72], [0.88, -0.58]],
     ];
 
-    interface PulseSpec {
-      mesh: THREE.Mesh;
-      pts: THREE.Vector3[];
-      speed: number;
-      phase: number;
-    }
     const pulses: PulseSpec[] = [];
 
     tracePaths.forEach((path2d, idx) => {
@@ -348,102 +347,176 @@ const HeroPcbScene: React.FC = () => {
       pillars.push(p);
     });
 
-    // Pointer drag orbit
-    let isDragging = false;
-    let prevX = 0;
-    let prevY = 0;
-    let targetRotY = -0.52;
-    let targetRotX = 0.26;
-    let currentExplode = 0;
-    let lastResetCount = resetSignalRef.current;
+  cachedHeroPcb = {
+    stage,
+    root,
+    layer1,
+    layer2,
+    layer3,
+    layer4,
+    pillarMat,
+    pillars,
+    pulses,
+  };
+  return cachedHeroPcb;
+}
 
-    const el = renderer.domElement;
-    el.style.cursor = 'grab';
-    el.style.touchAction = 'pan-y';
+const HeroPcbScene: React.FC = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const explodedRef = useRef(false);
+  const resetSignalRef = useRef(0);
+  const [exploded, setExploded] = useState(false);
+  const [isReady, setIsReady] = useState<boolean>(() => cachedHeroPcb !== null);
+  const [webglFailed, setWebglFailed] = useState(false);
+  const { t } = useLanguage();
 
-    const onPointerDown = (e: PointerEvent) => {
-      isDragging = true;
-      prevX = e.clientX;
-      prevY = e.clientY;
-      el.style.cursor = 'grabbing';
+  useEffect(() => {
+    explodedRef.current = exploded;
+  }, [exploded]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    let cancelled = false;
+    let bootRafId: number | null = null;
+    let detachStage: (() => void) | null = null;
+    let removeListeners: (() => void) | null = null;
+
+    const mountHero = () => {
+      if (cancelled) return;
+
+      let cached: CachedHeroPcb;
       try {
-        el.setPointerCapture(e.pointerId);
+        cached = getOrCreateHeroPcb();
       } catch {
-        // ignore
+        setWebglFailed(true);
+        setIsReady(true);
+        return;
       }
-    };
-    const onPointerMove = (e: PointerEvent) => {
-      if (!isDragging) return;
-      const dx = e.clientX - prevX;
-      const dy = e.clientY - prevY;
-      prevX = e.clientX;
-      prevY = e.clientY;
-      targetRotY += dx * 0.0085;
-      if (e.pointerType === 'mouse') {
-        targetRotX = Math.max(-0.55, Math.min(0.95, targetRotX + dy * 0.006));
-      }
-    };
-    const onPointerUp = (e: PointerEvent) => {
-      isDragging = false;
+
+      const { stage, root, layer1, layer2, layer3, layer4, pillarMat, pillars, pulses } = cached;
+      const { renderer, isReducedMotion } = stage;
+
+      // Pointer drag orbit
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+      let targetRotY = -0.52;
+      let targetRotX = 0.26;
+      let currentExplode = explodedRef.current ? 1 : 0;
+      let lastResetCount = resetSignalRef.current;
+
+      const el = renderer.domElement;
       el.style.cursor = 'grab';
-      try {
-        el.releasePointerCapture(e.pointerId);
-      } catch {
-        // ignore
-      }
+      el.style.touchAction = 'pan-y';
+
+      const onPointerDown = (e: PointerEvent) => {
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        el.style.cursor = 'grabbing';
+        try {
+          el.setPointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
+      };
+      const onPointerMove = (e: PointerEvent) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        targetRotY += dx * 0.0085;
+        if (e.pointerType === 'mouse') {
+          targetRotX = Math.max(-0.55, Math.min(0.95, targetRotX + dy * 0.006));
+        }
+      };
+      const onPointerUp = (e: PointerEvent) => {
+        isDragging = false;
+        el.style.cursor = 'grab';
+        try {
+          el.releasePointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
+      };
+
+      el.addEventListener('pointerdown', onPointerDown);
+      el.addEventListener('pointermove', onPointerMove);
+      el.addEventListener('pointerup', onPointerUp);
+      el.addEventListener('pointercancel', onPointerUp);
+
+      removeListeners = () => {
+        el.removeEventListener('pointerdown', onPointerDown);
+        el.removeEventListener('pointermove', onPointerMove);
+        el.removeEventListener('pointerup', onPointerUp);
+        el.removeEventListener('pointercancel', onPointerUp);
+      };
+
+      detachStage = stage.attach(
+        container,
+        (dt, elapsed) => {
+          if (resetSignalRef.current !== lastResetCount) {
+            lastResetCount = resetSignalRef.current;
+            targetRotY = -0.52;
+            targetRotX = 0.26;
+          }
+
+          if (!isDragging && !isReducedMotion) {
+            targetRotY += dt * 0.18;
+          }
+
+          root.rotation.y += (targetRotY - root.rotation.y) * Math.min(1, dt * 8);
+          root.rotation.x += (targetRotX - root.rotation.x) * Math.min(1, dt * 8);
+          root.position.y = isReducedMotion ? 0 : Math.sin(elapsed * 1.15) * 0.055;
+
+          const goalExplode = explodedRef.current ? 1 : 0;
+          currentExplode += (goalExplode - currentExplode) * Math.min(1, dt * 6.5);
+
+          layer1.position.y = 0.075 + currentExplode * 0.56;
+          layer2.position.y = 0.025 + currentExplode * 0.18;
+          layer3.position.y = -0.025 - currentExplode * 0.18;
+          layer4.position.y = -0.075 - currentExplode * 0.56;
+
+          pillarMat.opacity = currentExplode * 0.76;
+          const span = 0.15 + currentExplode * 1.12;
+          pillars.forEach((p) => {
+            p.scale.y = span;
+          });
+
+          pulses.forEach((p) => {
+            const raw = isReducedMotion ? 0.5 : (elapsed * p.speed + p.phase) % 1;
+            const tNorm = raw < 0 ? raw + 1 : raw;
+            const totalSegs = p.pts.length - 1;
+            const scaled = tNorm * totalSegs;
+            const segIdx = Math.max(0, Math.min(Math.floor(scaled), totalSegs - 1));
+            const segT = Math.max(0, Math.min(1, scaled - segIdx));
+            p.mesh.position.lerpVectors(p.pts[segIdx], p.pts[segIdx + 1], segT);
+          });
+        },
+        () => {
+          if (!cancelled) {
+            queueMicrotask(() => setIsReady(true));
+          }
+        }
+      );
     };
 
-    el.addEventListener('pointerdown', onPointerDown);
-    el.addEventListener('pointermove', onPointerMove);
-    el.addEventListener('pointerup', onPointerUp);
-    el.addEventListener('pointercancel', onPointerUp);
-
-    runtime.start((dt, elapsed) => {
-      if (resetSignalRef.current !== lastResetCount) {
-        lastResetCount = resetSignalRef.current;
-        targetRotY = -0.52;
-        targetRotX = 0.26;
-      }
-
-      if (!isDragging && !isReducedMotion) {
-        targetRotY += dt * 0.18;
-      }
-
-      root.rotation.y += (targetRotY - root.rotation.y) * Math.min(1, dt * 8);
-      root.rotation.x += (targetRotX - root.rotation.x) * Math.min(1, dt * 8);
-      root.position.y = isReducedMotion ? 0 : Math.sin(elapsed * 1.15) * 0.055;
-
-      const goalExplode = explodedRef.current ? 1 : 0;
-      currentExplode += (goalExplode - currentExplode) * Math.min(1, dt * 6.5);
-
-      layer1.position.y = 0.075 + currentExplode * 0.56;
-      layer2.position.y = 0.025 + currentExplode * 0.18;
-      layer3.position.y = -0.025 - currentExplode * 0.18;
-      layer4.position.y = -0.075 - currentExplode * 0.56;
-
-      pillarMat.opacity = currentExplode * 0.76;
-      const span = 0.15 + currentExplode * 1.12;
-      pillars.forEach((p) => {
-        p.scale.y = span;
+    if (cachedHeroPcb) {
+      mountHero();
+    } else {
+      bootRafId = requestAnimationFrame(() => {
+        bootRafId = requestAnimationFrame(mountHero);
       });
-
-      pulses.forEach((p) => {
-        const raw = isReducedMotion ? 0.5 : (elapsed * p.speed + p.phase) % 1;
-        const tNorm = raw < 0 ? raw + 1 : raw;
-        const totalSegs = p.pts.length - 1;
-        const scaled = tNorm * totalSegs;
-        const segIdx = Math.max(0, Math.min(Math.floor(scaled), totalSegs - 1));
-        const segT = Math.max(0, Math.min(1, scaled - segIdx));
-        p.mesh.position.lerpVectors(p.pts[segIdx], p.pts[segIdx + 1], segT);
-      });
-    });
+    }
 
     return () => {
-      el.removeEventListener('pointerdown', onPointerDown);
-      el.removeEventListener('pointermove', onPointerMove);
-      el.removeEventListener('pointerup', onPointerUp);
-      el.removeEventListener('pointercancel', onPointerUp);
-      runtime.dispose();
+      cancelled = true;
+      if (bootRafId !== null) cancelAnimationFrame(bootRafId);
+      removeListeners?.();
+      detachStage?.();
     };
   }, []);
 
@@ -456,11 +529,21 @@ const HeroPcbScene: React.FC = () => {
   }
 
   return (
-    <div className="relative h-[320px] w-full sm:h-[390px] lg:h-[460px]">
+    <div className="relative h-[320px] w-full overflow-hidden rounded-xl sm:h-[390px] lg:h-[460px]">
       <div
         ref={containerRef}
         className="h-full w-full"
         aria-label={t('Carte PCB 4 couches interactive en 3D', 'Interactive 3D 4-layer PCB assembly')}
+      />
+
+      <StageLoader
+        visible={!isReady}
+        tone="transparent"
+        accentHex="#10B981"
+        titleFr="Chargement du PCB 4 couches 3D…"
+        titleEn="Loading 3D 4-Layer PCB…"
+        subtitleFr="Initialisation WebGL · ENIG · STM32 · PhotoMOS"
+        subtitleEn="Initializing WebGL · ENIG · STM32 · PhotoMOS"
       />
 
       <div className="pointer-events-none absolute inset-x-0 bottom-1 flex flex-wrap items-center justify-between gap-2 px-2">

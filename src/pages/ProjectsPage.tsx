@@ -17,6 +17,7 @@ import {
   projectPoles,
   type ProjectPole,
 } from '../content/projects';
+import { StageLoader } from '../components/ui/StageLoader';
 
 const ShowroomHallScene = lazy(() => import('../three/ShowroomHallScene'));
 const ProjectWorkbenchScene = lazy(() => import('../three/ProjectWorkbenchScene'));
@@ -116,12 +117,18 @@ export const ProjectsPage: React.FC = () => {
    * =================================================================== */
   if (!isIndexMode && !activePole) {
     return (
-      <div className="relative bg-[#0B0F14]">
+      <div className="relative h-[calc(100vh-4rem)] min-h-[560px] bg-[#181412]">
         <Suspense
           fallback={
-            <div className="flex h-[calc(100vh-4rem)] min-h-[560px] items-center justify-center bg-[#0B0F14] font-mono text-xs text-[#9CA8B6]">
-              {t('Chargement du Hall Atelier 3D…', 'Loading 3D Atelier Showroom…')}
-            </div>
+            <StageLoader
+              visible
+              tone="atelier"
+              accentHex="#F59E0B"
+              titleFr="Chargement de l'Atelier 3D…"
+              titleEn="Loading 3D Workshop…"
+              subtitleFr="Téléchargement du module WebGL & préparation de l'atelier"
+              subtitleEn="Downloading WebGL bundle & preparing workshop"
+            />
           }
         >
           <ShowroomHallScene onSelectPole={openPole} onSwitchToIndex={switchToIndex} />
@@ -135,21 +142,35 @@ export const ProjectsPage: React.FC = () => {
    * =================================================================== */
   if (!isIndexMode && activePole && currentRoomProject) {
     const poleMeta = getPoleMeta(activePole);
+    const nextRoomProject =
+      roomProjects.length > 1
+        ? roomProjects[(safeRoomIdx + 1) % roomProjects.length]
+        : undefined;
     return (
       <div className="relative h-[calc(100vh-4rem)] min-h-[560px] w-full overflow-hidden bg-[#0B0F14]">
-        {/* Full-Bleed 3D Turntable Stage */}
+        {/* Full-Bleed 3D Turntable Stage (kept warm in memory across project switches!) */}
         <Suspense
           fallback={
-            <div className="flex h-full w-full items-center justify-center bg-[#0B0F14] font-mono text-xs text-[#9CA8B6]">
-              {t('Chargement de la scène 3D…', 'Loading 3D Workbench…')}
-            </div>
+            <StageLoader
+              visible
+              tone="dark"
+              accentHex={currentRoomProject.accentHex}
+              titleFr="Chargement du modèle 3D…"
+              titleEn="Loading 3D model…"
+              subtitleFr={currentRoomProject.stageLabel}
+              subtitleEn={currentRoomProject.stageLabel}
+            />
           }
         >
           <ProjectWorkbenchScene
-            key={currentRoomProject.slug}
             modelKind={currentRoomProject.modelKind}
             accentHex={currentRoomProject.accentHex}
             label={currentRoomProject.stageLabel}
+            preloadNext={
+              nextRoomProject
+                ? { modelKind: nextRoomProject.modelKind, accentHex: nextRoomProject.accentHex }
+                : undefined
+            }
             fullViewport
           />
         </Suspense>

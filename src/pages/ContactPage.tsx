@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useState } from 'react';
 import { Check, Copy, FileDown, Github, Linkedin, Mail, MapPin } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { profile } from '../content/profile';
+import { StageLoader } from '../components/ui/StageLoader';
 
 const ContactSignalScene = lazy(() => import('../three/ContactSignalScene'));
 
@@ -125,8 +126,16 @@ export const ContactPage: React.FC = () => {
           <div className="flex flex-col justify-between gap-4 lg:col-span-5">
             <Suspense
               fallback={
-                <div className="stage-grid-bg flex h-[300px] items-center justify-center rounded-xl border border-stage-border font-mono text-xs text-[#9CA8B6] sm:h-[360px]">
-                  RF Signal 3D…
+                <div className="stage-grid-bg relative h-[300px] w-full overflow-hidden rounded-xl border border-stage-border sm:h-[360px]">
+                  <StageLoader
+                    visible
+                    tone="dark"
+                    accentHex="#10B981"
+                    titleFr="Initialisation scène RF 3D…"
+                    titleEn="Initializing 3D RF scene…"
+                    subtitleFr="Analyseur vectoriel 144 MHz"
+                    subtitleEn="144 MHz Vector RF Analyzer"
+                  />
                 </div>
               }
             >

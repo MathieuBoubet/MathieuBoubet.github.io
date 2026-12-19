@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Cpu, Globe, Wrench } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Cpu, Flame, Globe, Wrench } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { interestsList, type InterestItem } from '../content/experience';
 import { profile } from '../content/profile';
+import { benchRepairs } from '../content/repairs';
+import { RepairBenchModal } from '../components/ui/RepairBenchModal';
 
 export const AtelierPage: React.FC = () => {
   const { t, pick } = useLanguage();
   const [interestTab, setInterestTab] = useState<'PRO' | 'PERSO'>('PRO');
   const [selectedInterest, setSelectedInterest] = useState<InterestItem | null>(interestsList[0]);
+  const [repairModalOpen, setRepairModalOpen] = useState(false);
 
   const visibleInterests = interestsList.filter((i) => i.kind === interestTab);
 
@@ -65,28 +68,50 @@ export const AtelierPage: React.FC = () => {
                 {[
                   { src: '/media/repair-gtx1050ti.webp', alt: 'GTX 1050 Ti AFOX' },
                   { src: '/media/repair-ps4-top.webp', alt: 'PS4 Slim FW 9.00' },
-                  { src: '/media/flipper-addams.webp', alt: 'Flipper Bally 1992' },
+                  { src: '/media/repair-kettle.webp', alt: 'Électroménager / Paillasse' },
                 ].map((thumb) => (
-                  <div key={thumb.src} className="overflow-hidden rounded-lg border border-hairline bg-stage">
+                  <button
+                    key={thumb.src}
+                    type="button"
+                    onClick={() => setRepairModalOpen(true)}
+                    className="overflow-hidden rounded-lg border border-hairline bg-stage text-left"
+                  >
                     <img
                       src={thumb.src}
                       alt={thumb.alt}
                       loading="lazy"
                       className="h-20 w-full object-cover transition-transform duration-300 hover:scale-105"
                     />
-                  </div>
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {benchRepairs.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setRepairModalOpen(true)}
+                    className="rounded-md border border-hairline bg-paper px-2 py-1 font-mono text-[10.5px] text-muted transition-colors hover:border-copper/60 hover:text-ink"
+                  >
+                    {pick(r.category)}
+                  </button>
                 ))}
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-4 border-t border-hairline pt-4">
-              <Link
-                to="/projets/programmateur-spi-esp32-paillasse"
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-copper hover:underline"
+            <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-hairline pt-4">
+              <button
+                type="button"
+                onClick={() => setRepairModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-copper/15 px-3.5 py-1.5 font-mono text-xs font-semibold text-copper transition-colors hover:bg-copper hover:text-white"
               >
-                {t('SPI 1,8 V ESP32 & Diagnostics Paillasse', '1.8V SPI ESP32 & Bench Repairs')}
+                <Flame size={13} />
+                {t(
+                  `Ouvrir le carnet de réparations (${benchRepairs.length})`,
+                  `Open repair workbench log (${benchRepairs.length})`
+                )}
                 <ArrowRight size={13} />
-              </Link>
+              </button>
               <Link
                 to="/projets/flipper-addams-family"
                 className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-muted hover:text-ink"
@@ -251,6 +276,13 @@ export const AtelierPage: React.FC = () => {
           )}
         </section>
       </div>
+
+      {repairModalOpen && (
+        <RepairBenchModal
+          onClose={() => setRepairModalOpen(false)}
+          closeLabel={{ fr: 'Fermer', en: 'Close' }}
+        />
+      )}
     </div>
   );
 };

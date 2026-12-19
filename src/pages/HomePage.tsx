@@ -1,14 +1,20 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, FileDown, Github, Linkedin, Mail } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { profile } from '../content/profile';
 import { allProjects } from '../content/projects';
+import { StageLoader } from '../components/ui/StageLoader';
+import { prefetch3DChunksOnIdle, prefetchShowroomHall } from '../three/preload';
 
 const HeroPcbScene = lazy(() => import('../three/HeroPcbScene'));
 
 export const HomePage: React.FC = () => {
   const { lang, t, pick } = useLanguage();
+
+  useEffect(() => {
+    prefetch3DChunksOnIdle();
+  }, []);
 
   const simCount = allProjects.filter((p) => p.simulator).length;
 
@@ -94,6 +100,8 @@ export const HomePage: React.FC = () => {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   to="/projets"
+                  onMouseEnter={prefetchShowroomHall}
+                  onFocus={prefetchShowroomHall}
                   className="inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-paper transition-opacity hover:opacity-90"
                 >
                   {t('Entrer dans la Galerie 3D', 'Enter 3D Gallery')}
@@ -140,8 +148,16 @@ export const HomePage: React.FC = () => {
             <div className="animate-rise-delay-1 lg:col-span-6">
               <Suspense
                 fallback={
-                  <div className="flex h-[320px] items-center justify-center rounded-xl border border-hairline bg-surface/60 font-mono text-xs text-muted sm:h-[390px] lg:h-[460px]">
-                    {t('Initialisation PCB 4 couches 3D…', 'Loading 3D 4-Layer PCB…')}
+                  <div className="relative h-[320px] w-full overflow-hidden rounded-xl border border-hairline bg-stage sm:h-[390px] lg:h-[460px]">
+                    <StageLoader
+                      visible
+                      tone="transparent"
+                      accentHex="#10B981"
+                      titleFr="Chargement du PCB 4 couches 3D…"
+                      titleEn="Loading 3D 4-Layer PCB…"
+                      subtitleFr="Initialisation WebGL · ENIG · STM32 · PhotoMOS"
+                      subtitleEn="Initializing WebGL · ENIG · STM32 · PhotoMOS"
+                    />
                   </div>
                 }
               >

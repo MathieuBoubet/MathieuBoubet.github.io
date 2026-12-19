@@ -271,6 +271,8 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
   }
 
   const secretHitMeshes: THREE.Object3D[] = [];
+  let solderingGlowMat: THREE.MeshStandardMaterial | null = null;
+  let solderingHoverLight: THREE.PointLight | null = null;
 
   // =========================================================================
   // ZONE 01 (Rooted cleanly on Left Wing Wall from exact Corner CL!):
@@ -354,16 +356,31 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     esdMat.receiveShadow = true;
     leftWing.add(esdMat);
 
-    const { reworkStation, oscilloscope, multimeter } = buildBenchInstruments(studioMat);
+    const { reworkStation, oscilloscope, multimeter, ironGlowMat } = buildBenchInstruments(studioMat);
     reworkStation.position.set(bx - 0.9, h + 0.045, bz - 0.24);
     reworkStation.rotation.y = 0.22;
     enableModelShadows(reworkStation);
     leftWing.add(reworkStation);
+    solderingGlowMat = ironGlowMat;
 
     const reworkTools = buildDetailedReworkTools(studioMat);
     reworkTools.position.set(bx - 0.5, h + 0.055, bz + 0.24);
     enableModelShadows(reworkTools);
     leftWing.add(reworkTools);
+
+    // Clickable 3D Soldering Iron & Rework Station Hitbox -> Opens Component-Level Repairs Modal!
+    const solderingHit = new THREE.Mesh(
+      new THREE.BoxGeometry(0.84, 0.46, 0.88),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    solderingHit.position.set(bx - 0.88, h + 0.24, bz + 0.02);
+    solderingHit.userData = { action: 'soldering' };
+    leftWing.add(solderingHit);
+    secretHitMeshes.push(solderingHit);
+
+    solderingHoverLight = new THREE.PointLight(0xf97316, 0.0, 2.1);
+    solderingHoverLight.position.set(bx - 0.92, h + 0.34, bz + 0.06);
+    leftWing.add(solderingHoverLight);
 
     oscilloscope.position.set(bx - 0.1, h + 0.045, bz - 0.36);
     enableModelShadows(oscilloscope);
@@ -857,6 +874,7 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
   scene.add(dustMotes);
 
   let shelfHoverBlend = 0;
+  let solderingHoverBlend = 0;
 
   return {
     zones,
@@ -865,10 +883,19 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     defaultLookAt: new THREE.Vector3(0.06, 1.56, -1.05),
     secretHitMeshes,
     onSecretHover: (action, dt) => {
-      const target = action === 'bookshelf' ? 1 : 0;
-      shelfHoverBlend += (target - shelfHoverBlend) * Math.min(1, dt * 7);
+      const shelfTarget = action === 'bookshelf' ? 1 : 0;
+      shelfHoverBlend += (shelfTarget - shelfHoverBlend) * Math.min(1, dt * 7);
       bookshelf.lampGlowMat.emissiveIntensity = 0.65 + shelfHoverBlend * 1.45;
       shelfLampLight.intensity = 3.2 + shelfHoverBlend * 3.5;
+
+      const solderTarget = action === 'soldering' ? 1 : 0;
+      solderingHoverBlend += (solderTarget - solderingHoverBlend) * Math.min(1, dt * 8);
+      if (solderingGlowMat) {
+        solderingGlowMat.emissiveIntensity = 0.65 + solderingHoverBlend * 2.4;
+      }
+      if (solderingHoverLight) {
+        solderingHoverLight.intensity = solderingHoverBlend * 2.8;
+      }
     },
     updateAmbient: (_dt, elapsed, reducedMotion) => {
       if (reducedMotion) return;

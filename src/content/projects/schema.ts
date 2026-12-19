@@ -12,7 +12,6 @@ export type Model3DKind =
   | 'sdr-radar'
   | 'wifi-csi'
   | 'vna-analyzer'
-  | 'repair-bench'
   | 'iot-aquastat'
   | 'iot-lora'
   | 'robotics'

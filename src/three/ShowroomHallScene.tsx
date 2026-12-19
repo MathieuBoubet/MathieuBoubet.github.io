@@ -7,30 +7,79 @@ import {
   Award,
   BookOpen,
   Disc3,
+  Flame,
   Footprints,
   LayoutGrid,
   MapPin,
   Radio,
   X,
 } from 'lucide-react';
-import { createManagedRuntime } from './core/sceneRuntime';
+import { createPersistentStage, type PersistentStage } from './core/stageCache';
 import { buildAtelierHall } from './hall/buildAtelierHall';
 import { POLE_ACCENT_HEX, type BuiltHallScene } from './hall/hallArchKit';
 import { allProjects, projectPoles, type ProjectPole } from '../content/projects';
 import { useLanguage } from '../context/LanguageContext';
+import { RepairBenchModal } from '../components/ui/RepairBenchModal';
+import { StageLoader } from '../components/ui/StageLoader';
 
 interface ShowroomHallSceneProps {
   onSelectPole: (pole: ProjectPole) => void;
   onSwitchToIndex: () => void;
 }
 
-type SecretModalKind = 'bookshelf' | 'radiohead' | 'tokyo' | 'radio-license' | 'running';
+type SecretModalKind =
+  | 'bookshelf'
+  | 'radiohead'
+  | 'tokyo'
+  | 'radio-license'
+  | 'running'
+  | 'soldering';
+
+interface CachedAtelierHall {
+  stage: PersistentStage;
+  built: BuiltHallScene;
+}
+
+/** Module-level in-memory cache: Atelier 3D builds once per session and re-attaches in <5ms */
+let cachedAtelierHall: CachedAtelierHall | null = null;
+
+function getOrCreateAtelierHall(): CachedAtelierHall {
+  if (cachedAtelierHall) return cachedAtelierHall;
+
+  const stage = createPersistentStage({
+    alpha: false,
+    fov: 39,
+    cameraPosition: [0.06, 2.38, 11.45],
+    lookAt: [0.06, 1.56, -1.05],
+    enableEnv: true,
+    enableShadows: true,
+    onContextLost: () => {
+      cachedAtelierHall = null;
+    },
+  });
+
+  const built = buildAtelierHall(stage.scene);
+  cachedAtelierHall = { stage, built };
+  return cachedAtelierHall;
+}
 
 const POLE_TEASER: Record<ProjectPole, { fr: string; en: string }> = {
-  'hardware-pcb': { fr: 'Stage Tokyo · PTUT IMS · Rafale SLR · Flipper', en: 'Tokyo Bioelectronics · PTUT IMS · Rafale SLR' },
-  'rf-sdr': { fr: 'Antenne HB9CV 144 MHz · Radar GRAVES IC-705', en: '144 MHz HB9CV Antenna · GRAVES SDR IC-705' },
-  'embedded-iot': { fr: 'AquaStat 4-20 mA · RTX Solaire · Sumo · Kart', en: 'AquaStat 4-20 mA · Solar RTX · Sumo · Kart' },
-  'ai-software': { fr: 'DigitalExpress .NET 10 · MAIF Vision · Deep RL', en: 'DigitalExpress .NET 10 · MAIF Vision · Deep RL' },
+  'hardware-pcb': {
+    fr: 'Stage Tokyo · PTUT IMS · JRC CMS · Packaging · Flipper',
+    en: 'Tokyo Bioelectronics · PTUT IMS · JRC SMD · Pinball',
+  },
+  'rf-sdr': {
+    fr: 'Antenne HB9CV · Radar GRAVES · Wi-Fi CSI · VNA .s1p',
+    en: '144 MHz HB9CV · GRAVES SDR · Wi-Fi CSI · VNA .s1p',
+  },
+  'embedded-iot': {
+    fr: 'AquaStat 4-20 mA · STM32 LoRa · RTX Solaire · Sumo · Kart',
+    en: 'AquaStat 4-20 mA · STM32 LoRa · Solar RTX · Sumo · Kart',
+  },
+  'ai-software': {
+    fr: 'ROF × DigitalExpress .NET 10 · MAIF Vision · Deep RL',
+    en: 'ROF × DigitalExpress .NET 10 · MAIF Vision · Deep RL',
+  },
 };
 
 const RADIOHEAD_TOP5 = [
@@ -65,6 +114,10 @@ const SECRET_HINT: Record<SecretModalKind, { fr: string; en: string }> = {
   tokyo: { fr: 'Mont Fuji · Cliquer pour voir mon stage au Japon', en: 'Mt. Fuji · Click for my Japan internship' },
   'radio-license': { fr: 'VHF 144 MHz · Cliquer pour mon diplôme radioamateur', en: 'VHF 144 MHz · Click for amateur radio license' },
   running: { fr: 'Course à pied · Cliquer pour Marathon & Courses', en: 'Running · Click for Marathon & Races' },
+  soldering: {
+    fr: 'Fer à souder · Cliquer pour mes réparations électroniques',
+    en: 'Soldering Iron · Click for component-level repairs',
+  },
 };
 
 function isSecretKind(val: string | null | undefined): val is SecretModalKind {
@@ -73,7 +126,8 @@ function isSecretKind(val: string | null | undefined): val is SecretModalKind {
     val === 'radiohead' ||
     val === 'tokyo' ||
     val === 'radio-license' ||
-    val === 'running'
+    val === 'running' ||
+    val === 'soldering'
   );
 }
 
@@ -85,11 +139,17 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
   const labelElsRef = useRef<Record<string, HTMLButtonElement | null>>({});
   const hoveredPoleRef = useRef<ProjectPole | null>(null);
   const hoveredSecretRef = useRef<SecretModalKind | null>(null);
+  const onSelectPoleRef = useRef(onSelectPole);
   const [hoveredPole, setHoveredPole] = useState<ProjectPole | null>(null);
   const [hoveredSecret, setHoveredSecret] = useState<SecretModalKind | null>(null);
   const [activeModal, setActiveModal] = useState<SecretModalKind | null>(null);
+  const [isReady, setIsReady] = useState<boolean>(() => cachedAtelierHall !== null);
   const [webglFailed, setWebglFailed] = useState(false);
   const { t, pick } = useLanguage();
+
+  useEffect(() => {
+    onSelectPoleRef.current = onSelectPole;
+  }, [onSelectPole]);
 
   useEffect(() => {
     hoveredPoleRef.current = hoveredPole;
@@ -112,160 +172,187 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
     const container = containerRef.current;
     if (!container) return;
 
-    let runtime: ReturnType<typeof createManagedRuntime>;
-    try {
-      runtime = createManagedRuntime({
-        container,
-        alpha: false,
-        fov: 39,
-        cameraPosition: [0.06, 2.38, 11.45],
-        lookAt: [0.06, 1.56, -1.05],
-        enableEnv: true,
-        enableShadows: true,
-      });
-    } catch {
-      queueMicrotask(() => setWebglFailed(true));
-      return;
-    }
+    let cancelled = false;
+    let bootRafId: number | null = null;
+    let detachStage: (() => void) | null = null;
+    let removeListeners: (() => void) | null = null;
 
-    const { scene, camera, renderer, isReducedMotion } = runtime;
-    const built: BuiltHallScene = buildAtelierHall(scene);
+    const mountHall = () => {
+      if (cancelled) return;
 
-    const allHitMeshes = built.zones.flatMap((z) => z.hitMeshes);
-    const secretHitMeshes = built.secretHitMeshes ?? [];
-    const hoverBlends: Record<ProjectPole, number> = {
-      'hardware-pcb': 0,
-      'rf-sdr': 0,
-      'embedded-iot': 0,
-      'ai-software': 0,
-    };
-
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2(99, 99);
-    const projVec = new THREE.Vector3();
-
-    let camBaseZ = built.defaultCameraPos.z;
-    let pointerOffsetX = 0;
-    let pointerOffsetY = 0;
-    const currentLook = built.defaultLookAt.clone();
-    const targetLook = built.defaultLookAt.clone();
-
-    camera.position.copy(built.defaultCameraPos);
-    camera.lookAt(currentLook);
-
-    const el = renderer.domElement;
-    el.style.touchAction = 'pan-y';
-
-    const updateDistForWidth = () => {
-      const w = container.clientWidth;
-      const base = built.defaultCameraPos.z;
-      camBaseZ = w < 640 ? base + 5.2 : w < 1024 ? base + 2.4 : base;
-    };
-    updateDistForWidth();
-    window.addEventListener('resize', updateDistForWidth);
-
-    // Two-pass raycast: personal posters/bookshelf/shoes take clean priority over background zone boxes!
-    const pickInteractiveTarget = (): { secret: SecretModalKind | null; pole: ProjectPole | null } => {
-      raycaster.setFromCamera(pointer, camera);
-      const secretHits = raycaster.intersectObjects(secretHitMeshes, false);
-      const secretAction = (secretHits[0]?.object?.userData as { action?: string } | undefined)?.action;
-      if (isSecretKind(secretAction)) {
-        return { secret: secretAction, pole: null };
-      }
-      const zoneHits = raycaster.intersectObjects(allHitMeshes, false);
-      const zonePole = (zoneHits[0]?.object?.userData as { pole?: ProjectPole } | undefined)?.pole ?? null;
-      return { secret: null, pole: zonePole };
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      const rect = el.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-      pointer.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
-      pointerOffsetX = pointer.x * 0.52;
-      pointerOffsetY = pointer.y * 0.16;
-
-      const { secret, pole } = pickInteractiveTarget();
-
-      if (secret !== hoveredSecretRef.current) {
-        hoveredSecretRef.current = secret;
-        setHoveredSecret(secret);
-      }
-      if (pole !== hoveredPoleRef.current) {
-        hoveredPoleRef.current = pole;
-        setHoveredPole(pole);
-      }
-      el.style.cursor = pole || secret ? 'pointer' : 'default';
-    };
-
-    const onPointerLeave = () => {
-      pointerOffsetX = 0;
-      pointerOffsetY = 0;
-    };
-
-    const onClick = (e: MouseEvent) => {
-      const rect = el.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-      pointer.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
-      const { secret, pole } = pickInteractiveTarget();
-      if (secret) {
-        setActiveModal(secret);
+      let cached: CachedAtelierHall;
+      try {
+        cached = getOrCreateAtelierHall();
+      } catch {
+        setWebglFailed(true);
+        setIsReady(true);
         return;
       }
-      if (pole) onSelectPole(pole);
-    };
 
-    el.addEventListener('pointermove', onPointerMove);
-    el.addEventListener('pointerleave', onPointerLeave);
-    el.addEventListener('click', onClick);
+      const { stage, built } = cached;
+      const { camera, renderer, isReducedMotion } = stage;
 
-    runtime.start((dt, elapsed) => {
-      const activeZone = built.zones.find((z) => z.pole === hoveredPoleRef.current);
+      const allHitMeshes = built.zones.flatMap((z) => z.hitMeshes);
+      const secretHitMeshes = built.secretHitMeshes ?? [];
+      const hoverBlends: Record<ProjectPole, number> = {
+        'hardware-pcb': 0,
+        'rf-sdr': 0,
+        'embedded-iot': 0,
+        'ai-software': 0,
+      };
 
-      const targetCamX = built.defaultCameraPos.x + pointerOffsetX + (activeZone ? activeZone.focusTarget.x * 0.14 : 0);
-      const targetCamY = built.defaultCameraPos.y + pointerOffsetY;
-      camera.position.x += (targetCamX - camera.position.x) * Math.min(1, dt * 3.8);
-      camera.position.y += (targetCamY - camera.position.y) * Math.min(1, dt * 3.8);
-      camera.position.z += (camBaseZ - camera.position.z) * Math.min(1, dt * 4.5);
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2(99, 99);
+      const projVec = new THREE.Vector3();
 
-      if (activeZone) {
-        targetLook.copy(built.defaultLookAt).lerp(activeZone.focusTarget, 0.2);
-      } else {
-        targetLook.copy(built.defaultLookAt);
-      }
-      currentLook.lerp(targetLook, Math.min(1, dt * 4));
+      let camBaseZ = built.defaultCameraPos.z;
+      let pointerOffsetX = 0;
+      let pointerOffsetY = 0;
+      const currentLook = built.defaultLookAt.clone();
+      const targetLook = built.defaultLookAt.clone();
+
+      camera.position.copy(built.defaultCameraPos);
       camera.lookAt(currentLook);
 
-      built.updateAmbient?.(dt, elapsed, isReducedMotion);
-      built.onSecretHover?.(hoveredSecretRef.current, dt);
+      const el = renderer.domElement;
+      el.style.touchAction = 'pan-y';
 
-      const cw = container.clientWidth;
-      const ch = container.clientHeight;
+      const updateDistForWidth = () => {
+        const w = container.clientWidth;
+        const base = built.defaultCameraPos.z;
+        camBaseZ = w < 640 ? base + 5.2 : w < 1024 ? base + 2.4 : base;
+      };
+      updateDistForWidth();
+      window.addEventListener('resize', updateDistForWidth);
 
-      built.zones.forEach((zone) => {
-        const isHovered = hoveredPoleRef.current === zone.pole;
-        const goal = isHovered ? 1 : 0;
-        hoverBlends[zone.pole] += (goal - hoverBlends[zone.pole]) * Math.min(1, dt * 6.5);
-        zone.onUpdate(dt, elapsed, hoverBlends[zone.pole], isReducedMotion);
-
-        const labelEl = labelElsRef.current[zone.pole];
-        if (labelEl && cw >= 1024) {
-          projVec.copy(zone.labelAnchor).project(camera);
-          const sx = (projVec.x * 0.5 + 0.5) * cw;
-          const sy = (-projVec.y * 0.5 + 0.5) * ch;
-          labelEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      // Two-pass raycast: soldering iron, posters, bookshelf & shoes take priority over zone boxes!
+      const pickInteractiveTarget = (): { secret: SecretModalKind | null; pole: ProjectPole | null } => {
+        raycaster.setFromCamera(pointer, camera);
+        const secretHits = raycaster.intersectObjects(secretHitMeshes, false);
+        const secretAction = (secretHits[0]?.object?.userData as { action?: string } | undefined)?.action;
+        if (isSecretKind(secretAction)) {
+          return { secret: secretAction, pole: null };
         }
+        const zoneHits = raycaster.intersectObjects(allHitMeshes, false);
+        const zonePole = (zoneHits[0]?.object?.userData as { pole?: ProjectPole } | undefined)?.pole ?? null;
+        return { secret: null, pole: zonePole };
+      };
+
+      const onPointerMove = (e: PointerEvent) => {
+        if (e.pointerType !== 'mouse') return;
+        const rect = el.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+        pointerOffsetX = pointer.x * 0.52;
+        pointerOffsetY = pointer.y * 0.16;
+
+        const { secret, pole } = pickInteractiveTarget();
+
+        if (secret !== hoveredSecretRef.current) {
+          hoveredSecretRef.current = secret;
+          setHoveredSecret(secret);
+        }
+        if (pole !== hoveredPoleRef.current) {
+          hoveredPoleRef.current = pole;
+          setHoveredPole(pole);
+        }
+        el.style.cursor = pole || secret ? 'pointer' : 'default';
+      };
+
+      const onPointerLeave = () => {
+        pointerOffsetX = 0;
+        pointerOffsetY = 0;
+      };
+
+      const onClick = (e: MouseEvent) => {
+        const rect = el.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+        const { secret, pole } = pickInteractiveTarget();
+        if (secret) {
+          setActiveModal(secret);
+          return;
+        }
+        if (pole) onSelectPoleRef.current(pole);
+      };
+
+      el.addEventListener('pointermove', onPointerMove);
+      el.addEventListener('pointerleave', onPointerLeave);
+      el.addEventListener('click', onClick);
+
+      removeListeners = () => {
+        el.removeEventListener('pointermove', onPointerMove);
+        el.removeEventListener('pointerleave', onPointerLeave);
+        el.removeEventListener('click', onClick);
+        window.removeEventListener('resize', updateDistForWidth);
+      };
+
+      detachStage = stage.attach(
+        container,
+        (dt, elapsed) => {
+          const activeZone = built.zones.find((z) => z.pole === hoveredPoleRef.current);
+
+          const targetCamX =
+            built.defaultCameraPos.x + pointerOffsetX + (activeZone ? activeZone.focusTarget.x * 0.14 : 0);
+          const targetCamY = built.defaultCameraPos.y + pointerOffsetY;
+          camera.position.x += (targetCamX - camera.position.x) * Math.min(1, dt * 3.8);
+          camera.position.y += (targetCamY - camera.position.y) * Math.min(1, dt * 3.8);
+          camera.position.z += (camBaseZ - camera.position.z) * Math.min(1, dt * 4.5);
+
+          if (activeZone) {
+            targetLook.copy(built.defaultLookAt).lerp(activeZone.focusTarget, 0.2);
+          } else {
+            targetLook.copy(built.defaultLookAt);
+          }
+          currentLook.lerp(targetLook, Math.min(1, dt * 4));
+          camera.lookAt(currentLook);
+
+          built.updateAmbient?.(dt, elapsed, isReducedMotion);
+          built.onSecretHover?.(hoveredSecretRef.current, dt);
+
+          const cw = container.clientWidth;
+          const ch = container.clientHeight;
+
+          built.zones.forEach((zone) => {
+            const isHovered = hoveredPoleRef.current === zone.pole;
+            const goal = isHovered ? 1 : 0;
+            hoverBlends[zone.pole] += (goal - hoverBlends[zone.pole]) * Math.min(1, dt * 6.5);
+            zone.onUpdate(dt, elapsed, hoverBlends[zone.pole], isReducedMotion);
+
+            const labelEl = labelElsRef.current[zone.pole];
+            if (labelEl && cw >= 1024) {
+              projVec.copy(zone.labelAnchor).project(camera);
+              const sx = (projVec.x * 0.5 + 0.5) * cw;
+              const sy = (-projVec.y * 0.5 + 0.5) * ch;
+              labelEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+            }
+          });
+        },
+        () => {
+          if (!cancelled) {
+            queueMicrotask(() => setIsReady(true));
+          }
+        }
+      );
+    };
+
+    if (cachedAtelierHall) {
+      // Warm cache hit: re-attach immediately (<5ms)
+      mountHall();
+    } else {
+      // Cold first visit: let the browser paint StageLoader first so there is never an empty brown screen
+      bootRafId = requestAnimationFrame(() => {
+        bootRafId = requestAnimationFrame(mountHall);
       });
-    });
+    }
 
     return () => {
-      el.removeEventListener('pointermove', onPointerMove);
-      el.removeEventListener('pointerleave', onPointerLeave);
-      el.removeEventListener('click', onClick);
-      window.removeEventListener('resize', updateDistForWidth);
-      runtime.dispose();
+      cancelled = true;
+      if (bootRafId !== null) cancelAnimationFrame(bootRafId);
+      removeListeners?.();
+      detachStage?.();
     };
-  }, [onSelectPole]);
+  }, []);
 
   const renderSecretIcon = (kind: SecretModalKind) => {
     switch (kind) {
@@ -279,12 +366,27 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
         return <Radio size={13} className="text-amber-600" />;
       case 'running':
         return <Footprints size={13} className="text-orange-600" />;
+      case 'soldering':
+        return <Flame size={13} className="text-orange-500" />;
     }
   };
 
   return (
     <div className="relative h-[calc(100vh-4rem)] min-h-[560px] w-full overflow-hidden bg-[#201C19]">
       {!webglFailed && <div ref={containerRef} className="h-full w-full" />}
+
+      {/* Crisp animated loading overlay on cold build (never an empty dark brown screen!) */}
+      {!webglFailed && (
+        <StageLoader
+          visible={!isReady}
+          tone="atelier"
+          accentHex="#F59E0B"
+          titleFr="Chargement de l'Atelier 3D…"
+          titleEn="Loading 3D Workshop…"
+          subtitleFr="Construction des 4 établis, éclairages & modèles WebGL"
+          subtitleEn="Building 4 bays, lighting & WebGL models"
+        />
+      )}
 
       {/* Clean Minimalist Top Bar: Official Atelier 3D Badge + Index Toggle */}
       <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex items-center justify-between gap-2 px-4 sm:px-6">
@@ -374,7 +476,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
         })}
       </div>
 
-      {/* Quiet Bottom-Right Hover Hint for Interactive Personal Items (Zero Halo in 3D!) */}
+      {/* Quiet Bottom-Right Hover Hint for Interactive Personal Items */}
       {hoveredSecret && !activeModal && (
         <div className="pointer-events-none absolute bottom-6 right-6 z-20 inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#151210]/90 px-4 py-2 font-mono text-[11px] font-medium text-[#F4F3EE] shadow-xl backdrop-blur-md">
           {renderSecretIcon(hoveredSecret)}
@@ -383,14 +485,18 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
       )}
 
       {/* =====================================================================
-       * PERSONAL INTERACTIVE MODALS (Bookshelf, Radiohead, Tokyo, Radio, Running)
+       * PERSONAL INTERACTIVE MODALS (6 items: Bookshelf, Radiohead, Tokyo, Radio, Running, Soldering Iron)
        * =================================================================== */}
-      {activeModal && (
+      {activeModal === 'soldering' && (
+        <RepairBenchModal onClose={() => setActiveModal(null)} />
+      )}
+
+      {activeModal && activeModal !== 'soldering' && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm"
           onClick={() => setActiveModal(null)}
         >
-          {/* 1. PERSONAL BOOKSHELF MODAL (NO VINYLS!) */}
+          {/* 1. PERSONAL BOOKSHELF MODAL */}
           {activeModal === 'bookshelf' && (
             <div
               className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-900/15 bg-[#FAF9F5] p-6 text-slate-900 shadow-2xl"
@@ -482,7 +588,6 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
                 <X size={18} />
               </button>
 
-              {/* In Rainbows spectral bar accent */}
               <div className="mb-4 flex gap-1.5">
                 {['#EF4444', '#F97316', '#FACC15', '#10B981', '#38BDF8', '#A855F7'].map((c) => (
                   <span key={c} className="h-1 flex-1 rounded-full" style={{ backgroundColor: c }} />
@@ -723,7 +828,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
         </div>
       )}
 
-      {/* MOBILE / TABLET: Clean Compact 2x2 Floating Strip so Touch Navigation Stays Effortless */}
+      {/* MOBILE / TABLET: Clean Compact 2x2 Floating Strip */}
       <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#151210]/85 via-[#151210]/35 to-transparent px-3 pb-4 pt-10 lg:hidden">
         <div className="mx-auto grid max-w-2xl grid-cols-2 gap-2">
           {projectPoles.map((pole) => {

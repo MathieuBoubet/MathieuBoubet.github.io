@@ -145,7 +145,10 @@ export function makeArchitecturalConcreteFloorTexture(withSightlines = true): TH
   return tex;
 }
 
+let cachedDarkWalnutTex: THREE.CanvasTexture | null = null;
+
 export function makeDarkWalnutFloorTexture(): THREE.CanvasTexture {
+  if (cachedDarkWalnutTex) return cachedDarkWalnutTex;
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 1024;
@@ -183,6 +186,8 @@ export function makeDarkWalnutFloorTexture(): THREE.CanvasTexture {
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(2.6, 2.6);
   tex.anisotropy = 8;
+  tex.userData.__cached = true;
+  cachedDarkWalnutTex = tex;
   return tex;
 }
 
@@ -499,10 +504,11 @@ export function setupCozyAtelierLightingRig(scene: THREE.Scene) {
   fixture.add(globe);
 
   // PRIMARY CENTRAL SHADOW-CASTING POINT LIGHT radiating 360° from the visible central pendant globe!
+  // 1024px cubemap shadow cuts initial shadow compilation & GPU fill by 4x while staying soft via PCFSoftShadowMap.
   const centerWarm = new THREE.PointLight(0xffcb82, 24.0, 18.0, 1.38);
   centerWarm.position.set(0.06, 3.88, 0.35);
   centerWarm.castShadow = true;
-  centerWarm.shadow.mapSize.set(2048, 2048);
+  centerWarm.shadow.mapSize.set(1024, 1024);
   centerWarm.shadow.camera.near = 0.4;
   centerWarm.shadow.camera.far = 16;
   centerWarm.shadow.bias = -0.0004;
@@ -514,7 +520,7 @@ export function setupCozyAtelierLightingRig(scene: THREE.Scene) {
   centralSpot.position.set(0.06, 3.92, 0.65);
   centralSpot.target.position.set(0.06, 0.72, -1.25);
   centralSpot.castShadow = true;
-  centralSpot.shadow.mapSize.set(2048, 2048);
+  centralSpot.shadow.mapSize.set(1024, 1024);
   centralSpot.shadow.camera.near = 0.8;
   centralSpot.shadow.camera.far = 15.5;
   centralSpot.shadow.bias = -0.00035;

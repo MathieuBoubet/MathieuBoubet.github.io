@@ -115,32 +115,31 @@ export const skillPillars: SkillPillar[] = [
     index: '04',
     title: { fr: 'Maintenir & Diagnostiquer', en: 'Maintain & Troubleshoot' },
     tagline: {
-      fr: 'Rétro-ingénierie, paillasse micro-soudure à air chaud, durcissement préventif et analyse AMDEC.',
-      en: 'Reverse engineering, hot-air micro-soldering bench, preventive hardware protection, and FMEA analysis.',
+      fr: 'Rétro-ingénierie, paillasse micro-soudure à air chaud, diagnostic composant et durcissement préventif.',
+      en: 'Reverse engineering, hot-air micro-soldering bench, component-level troubleshooting, and preventive hardware protection.',
     },
     coreBullets: {
       fr: [
-        'Paillasse personnelle (air chaud, fer, pinces, composants) : achat, diagnostic composant, réparation et revente.',
-        'Actions préventives matérielles (PhotoMOS AQY212EH à Tokyo, détection rupture câble 4–20 mA) et fiabilité AMDEC.',
+        'Paillasse personnelle (air chaud, fer, pinces, composants) : achat, diagnostic composant (GPU, cartes mères AM5, consoles, Hi-Fi), réparation et revente.',
+        'Actions préventives matérielles (PhotoMOS AQY212EH à Tokyo, détection rupture câble 4–20 mA) et fiabilité thermique IMS.',
       ],
       en: [
-        'Personal repair bench (hot-air station, soldering iron, components): sourcing, diagnosing, repairing, and reselling.',
-        'Preventive hardware safeguards (UTokyo PhotoMOS AQY212EH, 4–20 mA cable-break interlock) and FMEA reliability.',
+        'Personal repair bench (hot-air station, soldering iron, components): sourcing, component-level repair (GPUs, AM5 motherboards, consoles, Hi-Fi), and reselling.',
+        'Preventive hardware safeguards (UTokyo PhotoMOS AQY212EH, 4–20 mA cable-break interlock) and IMS thermal reliability.',
       ],
     },
     fullStack: [
       'Station Air Chaud & Rework CMS',
       'Rétro-ingénierie & Datasheets',
-      'Diagnostic Courts-Circuits',
+      'Diagnostic Courts-Circuits & SPI 1,8 V',
       'Protection Galvanique PhotoMOS',
-      'AMDEC & Arbres de Défaillance',
+      'Fiabilité Thermique & Contrôle',
       'Maintenance Systèmes WPC',
     ],
     evidence: [
-      { slug: 'programmateur-spi-esp32-paillasse', label: { fr: 'SPI 1,8 V ESP32 & Paillasse', en: '1.8V SPI ESP32 & Bench' } },
-      { slug: 'maintenance-amdec-fta', label: { fr: 'AMDEC 135 Modes & XFTA', en: '135-Mode FMEA & XFTA' } },
       { slug: 'flipper-addams-family', label: { fr: 'Flipper Bally 1992 (WPC)', en: '1992 Bally Pinball (WPC)' } },
       { slug: 'stage-tokyo-tft', label: { fr: 'Correctif PhotoMOS Tokyo', en: 'UTokyo PhotoMOS Fix' } },
+      { slug: 'ptut-ims-brasures', label: { fr: 'Fiabilité Brasures IMS', en: 'IMS Solder Reliability' } },
     ],
   },
 ];

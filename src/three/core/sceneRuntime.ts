@@ -165,7 +165,7 @@ function disposeMaterial(mat: THREE.Material) {
   const anyMat = mat as unknown as Record<string, unknown>;
   for (const key of Object.keys(anyMat)) {
     const val = anyMat[key];
-    if (val instanceof THREE.Texture) {
+    if (val instanceof THREE.Texture && !val.userData?.__cached) {
       val.dispose();
     }
   }

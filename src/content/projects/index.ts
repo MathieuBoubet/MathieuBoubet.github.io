@@ -22,8 +22,8 @@ export const projectPoles: PoleMeta[] = [
     label: { fr: 'Recherche, Fiabilité & PCB', en: 'Research, Reliability & PCB' },
     shortLabel: { fr: 'PCB & Fiabilité', en: 'PCB & Reliability' },
     description: {
-      fr: 'Cartes 4 couches KiCad, métrologie bioélectronique, fiabilité IMS, AMDEC/FTA, packaging et paillasse micro-soudure.',
-      en: '4-layer KiCad PCBs, bioelectronic metrology, IMS reliability, FMEA/FTA, microelectronic packaging, and repair bench.',
+      fr: 'Cartes 4 couches KiCad, métrologie bioélectronique, fiabilité IMS, packaging microélectronique et restauration WPC.',
+      en: '4-layer KiCad PCBs, bioelectronic metrology, IMS reliability, microelectronic packaging, and WPC restoration.',
     },
   },
   {

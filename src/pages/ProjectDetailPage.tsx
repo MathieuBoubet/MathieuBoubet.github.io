@@ -13,6 +13,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { allProjects, getPoleMeta, getProjectBySlug } from '../content/projects';
 import { InteractiveArchDiagram } from '../components/diagrams/InteractiveArchDiagram';
 import { ProjectSimulator } from '../components/simulators/ProjectSimulator';
+import { StageLoader } from '../components/ui/StageLoader';
 
 const ProjectWorkbenchScene = lazy(() => import('../three/ProjectWorkbenchScene'));
 
@@ -94,16 +95,24 @@ export const ProjectDetailPage: React.FC = () => {
 
           <Suspense
             fallback={
-              <div className="flex h-[340px] items-center justify-center rounded-xl border border-stage-border font-mono text-xs text-[#9CA8B6] sm:h-[420px]">
-                {t('Chargement de la scène 3D…', 'Loading 3D stage…')}
+              <div className="relative h-[340px] w-full overflow-hidden rounded-xl border border-stage-border bg-[#0B0F14] sm:h-[420px]">
+                <StageLoader
+                  visible
+                  tone="dark"
+                  accentHex={project.accentHex}
+                  titleFr="Chargement du modèle 3D…"
+                  titleEn="Loading 3D model…"
+                  subtitleFr={project.stageLabel}
+                  subtitleEn={project.stageLabel}
+                />
               </div>
             }
           >
             <ProjectWorkbenchScene
-              key={project.slug}
               modelKind={project.modelKind}
               accentHex={project.accentHex}
               label={project.stageLabel}
+              preloadNext={{ modelKind: nextProject.modelKind, accentHex: nextProject.accentHex }}
               compact
             />
           </Suspense>

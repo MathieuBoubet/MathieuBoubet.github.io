@@ -2,9 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { createManagedRuntime } from './core/sceneRuntime';
 import { RoundedBoxGeometry, createStudioMaterials } from './core/proceduralKit';
+import { StageLoader } from '../components/ui/StageLoader';
 
 const ContactSignalScene: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isReady, setIsReady] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
@@ -107,6 +109,7 @@ const ContactSignalScene: React.FC = () => {
     };
     el.addEventListener('pointermove', onMove);
 
+    let renderedOnce = false;
     runtime.start((dt, elapsed) => {
       if (!isReducedMotion) {
         knot.rotation.y = elapsed * 0.36;
@@ -116,6 +119,10 @@ const ContactSignalScene: React.FC = () => {
       }
       group.rotation.y += (pointerX * 0.35 - group.rotation.y) * Math.min(1, dt * 4);
       group.rotation.x += (pointerY * 0.18 - group.rotation.x) * Math.min(1, dt * 4);
+      if (!renderedOnce) {
+        renderedOnce = true;
+        setIsReady(true);
+      }
     });
 
     return () => {
@@ -129,6 +136,15 @@ const ContactSignalScene: React.FC = () => {
   return (
     <div className="stage-grid-bg relative h-[300px] w-full overflow-hidden rounded-xl border border-stage-border sm:h-[360px]">
       <div ref={containerRef} className="h-full w-full" />
+      <StageLoader
+        visible={!isReady}
+        tone="dark"
+        accentHex="#10B981"
+        titleFr="Initialisation scène RF 3D…"
+        titleEn="Initializing 3D RF scene…"
+        subtitleFr="Analyseur vectoriel 144 MHz"
+        subtitleEn="144 MHz Vector RF Analyzer"
+      />
       <span className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-widest text-[#9CA8B6]">
         VECTOR RF ANALYZER · 144 MHZ · PHASE LOCK
       </span>
