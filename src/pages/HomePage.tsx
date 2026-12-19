@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { profile } from '../content/profile';
 import { allProjects } from '../content/projects';
 import { StageLoader } from '../components/ui/StageLoader';
+import { InstitutionLogoMarquee } from '../components/ui/InstitutionLogoMarquee';
 import { prefetch3DChunksOnIdle, prefetchShowroomHall } from '../three/preload';
 
 const HeroPcbScene = lazy(() => import('../three/HeroPcbScene'));
@@ -33,8 +34,8 @@ export const HomePage: React.FC = () => {
       to: '/parcours',
       title: { fr: 'Parcours & Expériences', en: 'Journey & Experience' },
       meta: {
-        fr: 'Stage UTokyo · Labo IMS · ROF / DigitalExpress · BUT GEII · DU IA',
-        en: 'UTokyo Intern · IMS Lab · ROF / DigitalExpress · GEII · AI Diploma',
+        fr: "Stage UTokyo · Labo IMS · DigitalExpress (ROF) · Prospect'iA · BUT GEII · DU IA",
+        en: "UTokyo Intern · IMS Lab · DigitalExpress (ROF) · Prospect'iA · GEII · AI Diploma",
       },
     },
     {
@@ -51,8 +52,8 @@ export const HomePage: React.FC = () => {
       to: '/atelier',
       title: { fr: 'Atelier, Web & Intérêts', en: 'Workbench, Web & Interests' },
       meta: {
-        fr: 'Paillasse micro-soudure & air chaud · Entrepreneur Web (ROF / DigitalExpress)',
-        en: 'Home hot-air repair bench · Web Entrepreneur (ROF / DigitalExpress)',
+        fr: "Paillasse micro-soudure & air chaud · DigitalExpress (ROF) · Prospect'iA",
+        en: "Home hot-air repair bench · DigitalExpress (ROF) · Prospect'iA",
       },
     },
     {
@@ -175,22 +176,9 @@ export const HomePage: React.FC = () => {
               </div>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* MARQUEE STRIP */}
-      <section className="border-b border-hairline bg-surface/70 py-4">
-        <div className="mx-auto max-w-editorial px-4 sm:px-6">
-          <div className="marquee-mask overflow-hidden">
-            <div className="marquee-track items-center gap-8 font-mono text-xs uppercase tracking-wider text-muted">
-              {[...profile.marqueeItems, ...profile.marqueeItems].map((item, idx) => (
-                <span key={idx} className="inline-flex shrink-0 items-center gap-3">
-                  <span className="h-1.5 w-1.5 rounded-full bg-copper/80" />
-                  <span>{item}</span>
-                </span>
-              ))}
-            </div>
-          </div>
+          {/* OFFICIAL INSTITUTION, LAB & VENTURE LOGO MARQUEE */}
+          <InstitutionLogoMarquee />
         </div>
       </section>
 

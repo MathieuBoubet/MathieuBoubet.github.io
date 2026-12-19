@@ -520,8 +520,8 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
               </h2>
               <p className="mt-1 text-sm text-slate-600">
                 {t(
-                  'Les livres posés sur mon étagère qui nourrissent mon imaginaire technique et littéraire.',
-                  'The books on my shelf that shape how I think about machines, systems, and stories.'
+                  'Deux lectures qui m’ont marqué, posées sur l’étagère de l’atelier.',
+                  'Two books from my workshop shelf that really stood out to me.'
                 )}
               </p>
 
@@ -794,8 +794,8 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                 {t(
-                  'En dehors de la paillasse et du code, la course de fond et le marathon rythment mon quotidien : discipline d’entraînement, gestion de l’effort sur la durée et plaisir des courses officielles.',
-                  'Away from the workbench and keyboard, distance running and marathons keep me grounded: daily training discipline, long-distance pacing, and official race days.'
+                  'Je cours régulièrement toute l’année (objectif marathon < 3h30) et je participe à des courses officielles en Gironde.',
+                  'I run year-round targeting a sub-3:30 marathon and enter official local races.'
                 )}
               </p>
 

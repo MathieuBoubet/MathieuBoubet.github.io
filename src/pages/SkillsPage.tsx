@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronDown, Plus, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { dailyTools, labProofs, skillPillars } from '../content/skills';
+import { labProofs, skillPillars } from '../content/skills';
+import { ToolsLogoMarquee } from '../components/ui/ToolsLogoMarquee';
 
 export const SkillsPage: React.FC = () => {
   const { lang, t, pick } = useLanguage();
@@ -115,24 +116,8 @@ export const SkillsPage: React.FC = () => {
           })}
         </section>
 
-        {/* Daily Tools Marquee */}
-        <section className="space-y-4">
-          <div className="font-mono text-xs uppercase tracking-wider text-muted">
-            {t('Outils Hardware, RF, Embarqué, IA & Web du Quotidien', 'Daily Hardware, RF, Embedded, AI & Web Stack')}
-          </div>
-          <div className="marquee-mask overflow-hidden rounded-xl border border-hairline bg-surface py-4">
-            <div className="marquee-track-slow items-center gap-3 px-4">
-              {[...dailyTools, ...dailyTools].map((tool, idx) => (
-                <span
-                  key={idx}
-                  className="shrink-0 rounded-md border border-hairline bg-paper px-3.5 py-2 font-mono text-xs font-medium text-ink"
-                >
-                  {tool}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* Daily Tools Logo Marquee */}
+        <ToolsLogoMarquee />
 
         {/* Lab Metrology, Certifications & Amateur Radio Accordion */}
         <section className="rounded-xl border border-hairline bg-surface">

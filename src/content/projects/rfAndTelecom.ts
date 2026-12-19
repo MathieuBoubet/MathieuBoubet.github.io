@@ -156,8 +156,8 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
       { title: 'DDF — Dossier de Fabrication', url: '/docs/radiogoniometre/CDR_LCF_Battit.docx.pdf', kind: 'PDF' },
     ],
     reflection: {
-      fr: "Projet d'ingénierie le plus complexe et critique du cursus (haute fréquence). La gestion en binôme a imposé une priorisation stricte des tâches et un haut niveau de responsabilité. Ce projet a validé mon attrait prononcé pour le domaine de la radiofréquence et s'est avéré extrêmement gratifiant à son terme.",
-      en: "The most complex and critical engineering project of the curriculum (high frequency). Working in pairs imposed strict task prioritization and a high level of responsibility. This project validated my strong interest in the radio frequency domain and proved extremely rewarding upon completion.",
+      fr: "Le projet le plus exigeant du cursus en haute fréquence. Le travail en binôme a demandé de bien répartir la modélisation, la fabrication mécanique et les réglages au VNA jusqu'à passer les 14 exigences.",
+      en: 'The most demanding high-frequency project in the curriculum. Working in pairs meant coordinating modeling, mechanical assembly, and VNA tuning until all 14 requirements passed.',
     },
   },
   {
@@ -440,12 +440,12 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
       en: '1.3 GHz VNA Characterization & RF Passive Modeling (.s1p)',
     },
     subtitle: {
-      fr: 'BUT2 GEII S3 · Planar TR1300/1, Calibrage SOL, Abaque de Smith & uSimmics',
-      en: 'BUT2 GEII S3 · Planar TR1300/1, SOL Calibration, Smith Chart & uSimmics',
+      fr: 'BUT3 GEII S5 · Planar TR1300/1, Calibrage SOL, Abaque de Smith & uSimmics',
+      en: 'BUT3 GEII S5 · Planar TR1300/1, SOL Calibration, Smith Chart & uSimmics',
     },
     pole: 'rf-sdr',
     origin: 'SAE',
-    period: 'Déc 2025',
+    period: 'Nov. — Déc. 2026',
     cover: '/media/vna-s1p-impedance.webp',
     accentHex: '#D97706',
     modelKind: 'vna-analyzer',

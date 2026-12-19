@@ -49,11 +49,11 @@ export const projectPoles: PoleMeta[] = [
   {
     id: 'ai-software',
     index: '04',
-    label: { fr: 'IA, Vision & Web Entrepreneur', en: 'AI, Vision & Production Web' },
-    shortLabel: { fr: 'IA & Web Prod', en: 'AI & Prod Web' },
+    label: { fr: 'IA, Vision & Web', en: 'AI, Vision & Web' },
+    shortLabel: { fr: 'IA & Web', en: 'AI & Web' },
     description: {
-      fr: 'ROF × DigitalExpress (.NET 10 / Blazor + Gemini SSE), pipelines Vision/VLM (MAIF, YOLO/SAM/RL) et SaaS FastAPI.',
-      en: 'ROF × DigitalExpress (.NET 10 / Blazor + Gemini SSE), Vision/VLM pipelines (MAIF, YOLO/SAM/RL), and FastAPI SaaS.',
+      fr: "ROF via DigitalExpress (.NET 10 / Blazor), Prospect'iA / Solvia (FastAPI / React), pipelines Vision/IA (MAIF, Mille Sabords).",
+      en: "ROF via DigitalExpress (.NET 10 / Blazor), Prospect'iA / Solvia (FastAPI / React), and Vision/AI builds (MAIF, Mille Sabords).",
     },
   },
 ];

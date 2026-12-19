@@ -49,12 +49,12 @@ export const JourneyPage: React.FC = () => {
                 aria-expanded={isOpen}
               >
                 <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs">
                     <span className="font-semibold text-pcb">{item.period}</span>
-                    <span className="text-hairline">·</span>
+                    <span className="text-muted/50">·</span>
                     <span className="text-muted">{pick(item.location)}</span>
                     {item.badge && (
-                      <span className="rounded bg-copper-soft px-2 py-0.5 text-[10px] font-semibold text-copper">
+                      <span className="rounded-md bg-copper-soft px-2 py-0.5 text-[10px] font-semibold text-copper">
                         {item.badge}
                       </span>
                     )}

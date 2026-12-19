@@ -46,8 +46,8 @@ export const ContactPage: React.FC = () => {
 
               <p className="max-w-xl text-sm leading-relaxed text-[#B2B7BF] sm:text-base">
                 {t(
-                  "Ce portfolio accompagne mon CV pour montrer concrètement mes systèmes matériels, PCB, mesures RF, projets IA et applications web en production. N'hésite pas à m'écrire directement pour échanger techniquement ou discuter d'une opportunité de stage.",
-                  'This archive complements my resume by showcasing tangible hardware boards, RF measurements, applied AI pipelines, and production web systems. Reach out directly for technical discussions or internship opportunities.'
+                  "Ce site rassemble mes projets hardware, PCB, RF, IA et web avec leurs schémas, mesures et rapports. N'hésitez pas à m'écrire directement pour un stage ou un échange technique.",
+                  'This site collects my hardware, PCB, RF, AI, and web builds with schematics, lab measurements, and reports. Feel free to email me directly about an internship or technical project.'
                 )}
               </p>
 

@@ -127,18 +127,18 @@ export const AtelierPage: React.FC = () => {
             <div className="space-y-4">
               <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-pcb">
                 <Globe size={14} />
-                {t('Entrepreneur & Développeur Web Full-Stack', 'Web Entrepreneur & Full-Stack Developer')}
+                {t('Développement Web & Entrepreneuriat', 'Web Development & Venture')}
               </div>
               <h2 className="font-display text-2xl font-bold text-ink">
                 {t(
-                  'DigitalExpress EI — Sites web, plateforme ROF & IA',
-                  'DigitalExpress — Custom Web, ROF Portal & AI'
+                  "DigitalExpress EI (ROF) & Prospect'iA / Solvia",
+                  "DigitalExpress (ROF) & Prospect'iA / Solvia"
                 )}
               </h2>
               <p className="text-sm leading-relaxed text-muted">
                 {t(
-                  "En parallèle de mon cursus GEII, j'entreprends comme développeur web indépendant via DigitalExpress EI : cadrage client, devis, création de sites web, applications full-stack sécurisées (.NET 10 / Blazor, React, FastAPI) et refonte complète du portail national du ROF (Registre des Ostéopathes de France).",
-                  'Alongside my GEII degree, I run DigitalExpress as an independent web developer and entrepreneur: client discovery, quotes, custom websites, hardened full-stack platforms (.NET 10 / Blazor, React, FastAPI), and the flagship national rebuild for ROF (Registre des Ostéopathes de France).'
+                  "Deux projets web bien distincts menés en parallèle du BUT GEII : d'un côté DigitalExpress EI (créée fin déc. 2025) pour la refonte complète du portail du ROF (.NET 10 / Blazor, 487 praticiens), et de l'autre le SaaS immobilier Prospect'iA / Solvia (Nov. 2025 – Fév. 2026) axé full-stack web, gestion clients et automatisation (FastAPI, React, VPS OVH).",
+                  "Two separate web builds completed alongside my GEII degree: DigitalExpress (registered Dec 2025) for the ROF national portal rebuild (.NET 10 / Blazor, 487 practitioners), and Prospect'iA / Solvia (Nov 2025 – Feb 2026), a full-stack real-estate SaaS with client management and automation (FastAPI, React, OVH VPS)."
                 )}
               </p>
               <div className="grid grid-cols-3 gap-2 pt-1 font-mono">
@@ -184,7 +184,7 @@ export const AtelierPage: React.FC = () => {
                 to="/projets/saas-solvia"
                 className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-muted hover:text-ink"
               >
-                {t('SaaS Solvia (FastAPI)', 'Solvia SaaS (FastAPI)')}
+                {t("Prospect'iA / Solvia (SaaS Full-Stack)", "Prospect'iA / Solvia (Full-Stack SaaS)")}
                 <ArrowUpRight size={13} />
               </Link>
             </div>

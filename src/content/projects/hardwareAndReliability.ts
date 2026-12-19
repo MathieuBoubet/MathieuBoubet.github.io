@@ -24,8 +24,8 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
       en: 'Full 4-layer KiCad PCB redesign, opto-isolated PhotoMOS protection, Arduino firmware, and bilingual EN/JP Python GUI to characterize a bioelectronic TFT array at The University of Tokyo.',
     },
     context: {
-      fr: "Réalisé en immersion totale au laboratoire LIMMS / IIS de l'Université de Tokyo (campus Komaba) sous la direction du Dr. Agnès Tixier-Mita (note officielle 16,08/20). En reprenant la V1 existante pour répondre aux nouvelles contraintes de mesure différentielle, j'ai redessiné l'architecture matérielle en 4 couches, résolu une panne critique de séquençage via un relais statique PhotoMOS (AQY212EH) et mené la campagne de caractérisation sur analyseur d'impédance Agilent 4294A.",
-      en: 'Completed in full immersion at the LIMMS / IIS research laboratory at The University of Tokyo (Komaba campus) under Dr. Agnès Tixier-Mita (official grade 16.08/20). Building upon the V1 architecture for differential measurement constraints, I routed a new 4-layer PCB, resolved a critical power-sequencing failure using an opto-isolated PhotoMOS relay (AQY212EH), and led Agilent 4294A impedance sweeps.',
+      fr: "Stage de 10 semaines (8 avril au 12 juin 2026) au laboratoire LIMMS / IIS de l'Université de Tokyo (campus Komaba), encadré par le Dr. Agnès Tixier-Mita (note 16,08/20). En reprenant la carte V1 pour des mesures différentielles sur cultures cellulaires, j'ai redessiné le PCB en 4 couches sous KiCad, corrigé une panne de séquençage via un relais PhotoMOS (AQY212EH) et mené les mesures sur impédancemètre Agilent 4294A.",
+      en: '10-week internship (Apr 8 – Jun 12, 2026) at the LIMMS / IIS laboratory at The University of Tokyo (Komaba campus), supervised by Dr. Agnès Tixier-Mita (grade 16.08/20). Starting from the V1 board for differential cell measurements, I routed a new 4-layer KiCad PCB, fixed a power-sequencing latch-up using an opto-isolated PhotoMOS relay (AQY212EH), and ran Agilent 4294A impedance sweeps.',
     },
     kpis: [
       { value: '4 Couches', label: { fr: 'PCB KiCad V3.1 (CEM)', en: 'KiCad V3.1 PCB (EMC)' } },
@@ -564,18 +564,18 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
     },
     pole: 'hardware-pcb',
     origin: 'PERSO',
-    period: 'Projet Personnel',
+    period: 'Fév. 2026',
     cover: '/media/flipper-addams.webp',
     accentHex: '#D97706',
     modelKind: 'electromech',
     stageLabel: 'BALLY WPC 1992 · REVERSE ENGINEERING · REWORK',
     summary: {
-      fr: "Diagnostic complet, lecture des schémas WPC d'époque, remplacement de composants et remise en service d'un flipper électromécanique mythique Bally 1992 — prolongé par mon activité personnelle de réparation sur paillasse.",
-      en: 'Full component-level diagnostics, vintage WPC schematic tracing, soldering rework, and recommissioning of an iconic 1992 Bally pinball machine — part of my ongoing home workbench repair practice.',
+      fr: "Diagnostic complet, lecture des schémas WPC d'époque, remplacement de composants et remise en service d'un flipper Bally 1992 (The Addams Family).",
+      en: 'Component-level diagnostics, vintage WPC schematic tracing, soldering rework, and restoration of a 1992 Bally pinball machine (The Addams Family).',
     },
     context: {
-      fr: "Mené en totale autonomie, ce projet m'a confronté à l'électronique de puissance et logique d'un véritable système WPC (Williams/Bally 1992, The Addams Family) à l'intersection de la mécanique et des cartes de contrôle. Il illustre aussi ce que je pratique toute l'année sur ma paillasse personnelle (fer à souder, station à air chaud, pinces et stock de composants) : acheter des appareils cassés sur eBay, isoler la panne au composant, réparer et revendre.",
-      en: 'Conducted completely independently, this project tackled vintage WPC power and logic boards on an iconic 1992 Bally The Addams Family pinball machine. It mirrors my continuous hobby on my home workbench (soldering iron, hot-air station, tweezers, component stock): buying broken hardware on eBay, diagnosing faults to component level, repairing, and reselling.',
+      fr: "Mené en autonomie complète sur un flipper Bally 1992 (The Addams Family) à architecture WPC, mêlant cartes de puissance, logique de commande et mécanique plateau. Même méthode que sur ma paillasse personnelle : lire les schémas, isoler la panne au multimètre et remplacer uniquement les composants défectueux.",
+      en: 'Done independently on a 1992 Bally The Addams Family WPC pinball machine combining power driver boards, logic control, and playfield mechanics. Same method as my home bench: read the schematics, isolate faults with a multimeter, and swap only failed parts.',
     },
     kpis: [
       { value: 'WPC 1992', label: { fr: 'Architecture Bally', en: 'Bally Architecture' } },
@@ -699,8 +699,8 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
       ],
     },
     reflection: {
-      fr: "Premier projet de maintenance appliqué en condition réelle, mené en totale autonomie après deux ans de formation GEII. Résolution de dysfonctionnements complexes à l'intersection de l'électronique et de la mécanique (tests de continuité, rétro-ingénierie, lecture de schémas d'époque). C'est le projet indépendant dont je tire la plus grande fierté technique. Il confirme ma volonté d'évoluer vers la réparation de systèmes critiques si je ne me dirige pas vers le secteur de la défense.",
-      en: "First applied maintenance project in real conditions, conducted in total autonomy after two years of GEII training. Resolution of complex malfunctions at the intersection of electronics and mechanics (continuity tests, reverse engineering, reading vintage schematics). This is the independent project I take the most technical pride in. It confirms my desire to evolve towards critical systems repair if I do not head towards the defense sector.",
+      fr: "Premier gros projet de dépannage mené seul en conditions réelles après deux ans de GEII : tests de continuité, lecture des schémas WPC de 1992, remplacement de résistances/bobines/portes logiques et remise en route complète du plateau.",
+      en: 'First major standalone repair after two years of GEII: continuity probing, reading 1992 WPC schematics, swapping failed resistors/coils/logic ICs, and getting the whole playfield working again.',
     },
   },
   {
