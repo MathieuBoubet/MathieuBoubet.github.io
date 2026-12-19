@@ -353,12 +353,12 @@ export function buildBathThermometerModel(m: StudioMaterials): ProceduralArtifac
   group.add(lip);
 
   // Glowing Translucent Bath Water Column (color shifts subtly blue -> aqua -> warm coral with temperature!)
-  const waterMat = new THREE.MeshPhysicalMaterial({
+  const waterMat = new THREE.MeshStandardMaterial({
     color: 0x10b981,
     emissive: 0x064e3b,
     emissiveIntensity: 0.45,
     roughness: 0.1,
-    metalness: 0.05,
+    metalness: 0.08,
     transparent: true,
     opacity: 0.56,
   });
@@ -562,11 +562,11 @@ export function buildRafaleSlrModel(m: StudioMaterials): ProceduralArtifact {
   // Smoked teardrop bubble canopy cockpit
   const canopy = new THREE.Mesh(
     new THREE.SphereGeometry(0.105, 20, 16),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x0f172a,
-      roughness: 0.08,
-      metalness: 0.35,
-      clearcoat: 1.0,
+      roughness: 0.06,
+      metalness: 0.55,
+      envMapIntensity: 1.5,
     })
   );
   canopy.scale.set(0.74, 0.72, 2.35);

@@ -6,7 +6,7 @@ import { profile } from '../content/profile';
 import { allProjects } from '../content/projects';
 import { StageLoader } from '../components/ui/StageLoader';
 import { InstitutionLogoMarquee } from '../components/ui/InstitutionLogoMarquee';
-import { prefetch3DChunksOnIdle, prefetchShowroomHall } from '../three/preload';
+import { prioritizeAtelierHall, startBackground3DPrewarm } from '../three/preload';
 
 const HeroPcbScene = lazy(() => import('../three/HeroPcbScene'));
 
@@ -14,7 +14,8 @@ export const HomePage: React.FC = () => {
   const { lang, t, pick } = useLanguage();
 
   useEffect(() => {
-    prefetch3DChunksOnIdle();
+    // Fallback timer if HeroPcbScene doesn't mount WebGL (HeroPcbScene normally starts prewarm in ~180ms)
+    startBackground3DPrewarm({ delayMs: 1200 });
   }, []);
 
   const simCount = allProjects.filter((p) => p.simulator).length;
@@ -101,8 +102,8 @@ export const HomePage: React.FC = () => {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   to="/projets"
-                  onMouseEnter={prefetchShowroomHall}
-                  onFocus={prefetchShowroomHall}
+                  onMouseEnter={prioritizeAtelierHall}
+                  onFocus={prioritizeAtelierHall}
                   className="inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-paper transition-opacity hover:opacity-90"
                 >
                   {t('Entrer dans la Galerie 3D', 'Enter 3D Gallery')}
@@ -194,6 +195,8 @@ export const HomePage: React.FC = () => {
               <Link
                 key={row.num}
                 to={row.to}
+                onMouseEnter={row.to === '/projets' ? prioritizeAtelierHall : undefined}
+                onFocus={row.to === '/projets' ? prioritizeAtelierHall : undefined}
                 className="group flex flex-col justify-between gap-2 py-6 transition-colors hover:bg-surface/70 sm:flex-row sm:items-center sm:px-4"
               >
                 <div className="flex items-baseline gap-4">

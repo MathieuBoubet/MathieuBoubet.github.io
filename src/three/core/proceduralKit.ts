@@ -19,8 +19,8 @@ export interface StudioMaterials {
   ceramicCap: THREE.MeshStandardMaterial;
   ptfeWhite: THREE.MeshStandardMaterial;
   rubberBlack: THREE.MeshStandardMaterial;
-  smokedGlass: THREE.MeshPhysicalMaterial;
-  clearGlass: THREE.MeshPhysicalMaterial;
+  smokedGlass: THREE.MeshStandardMaterial;
+  clearGlass: THREE.MeshStandardMaterial;
   accentGlow: THREE.MeshStandardMaterial;
   copperGlow: THREE.MeshStandardMaterial;
 }
@@ -102,21 +102,21 @@ export function createStudioMaterials(accentHex: number): StudioMaterials {
       roughness: 0.85,
       metalness: 0.04,
     }),
-    smokedGlass: new THREE.MeshPhysicalMaterial({
+    smokedGlass: new THREE.MeshStandardMaterial({
       color: 0x64748b,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.28,
       roughness: 0.08,
-      metalness: 0.05,
-      transmission: 0.35,
-      ior: 1.48,
+      metalness: 0.18,
+      envMapIntensity: 1.4,
     }),
-    clearGlass: new THREE.MeshPhysicalMaterial({
+    clearGlass: new THREE.MeshStandardMaterial({
       color: 0xdbeafe,
       transparent: true,
-      opacity: 0.2,
+      opacity: 0.22,
       roughness: 0.06,
-      metalness: 0.02,
+      metalness: 0.12,
+      envMapIntensity: 1.35,
     }),
     accentGlow: new THREE.MeshStandardMaterial({
       color: accentHex,

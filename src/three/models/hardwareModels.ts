@@ -95,12 +95,12 @@ export function buildBioelectronicPcbModel(m: StudioMaterials): ProceduralArtifa
 
   const meniscus = new THREE.Mesh(
     new THREE.CylinderGeometry(0.3, 0.3, 0.04, 32),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
       transparent: true,
       opacity: 0.34,
       roughness: 0.08,
-      metalness: 0.05,
+      metalness: 0.12,
     })
   );
   meniscus.position.set(-0.34, 0.54, 0);
@@ -302,11 +302,12 @@ export function buildThermalChamberModel(m: StudioMaterials): ProceduralArtifact
   // Crystal-Clear Multi-Pane Heated Viewing Window
   const windowGlass = new THREE.Mesh(
     new THREE.PlaneGeometry(1.42, 0.88),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0xdbeafe,
       transparent: true,
-      opacity: 0.12,
-      roughness: 0.05,
+      opacity: 0.14,
+      roughness: 0.06,
+      metalness: 0.12,
     })
   );
   windowGlass.position.set(-0.24, 0.76, 0.67);

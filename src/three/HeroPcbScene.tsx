@@ -13,6 +13,7 @@ import {
 } from './core/proceduralKit';
 import { useLanguage } from '../context/LanguageContext';
 import { StageLoader } from '../components/ui/StageLoader';
+import { startBackground3DPrewarm } from './preload';
 
 interface PulseSpec {
   mesh: THREE.Mesh;
@@ -497,6 +498,9 @@ const HeroPcbScene: React.FC = () => {
           });
         },
         () => {
+          // Immediately begin silent progressive prewarming of the 3D Atelier & Workbench models
+          // right after the Hero 4-layer PCB completes its first visible render!
+          startBackground3DPrewarm({ delayMs: 180 });
           if (!cancelled) {
             queueMicrotask(() => setIsReady(true));
           }
@@ -507,9 +511,7 @@ const HeroPcbScene: React.FC = () => {
     if (cachedHeroPcb) {
       mountHero();
     } else {
-      bootRafId = requestAnimationFrame(() => {
-        bootRafId = requestAnimationFrame(mountHero);
-      });
+      bootRafId = requestAnimationFrame(mountHero);
     }
 
     return () => {

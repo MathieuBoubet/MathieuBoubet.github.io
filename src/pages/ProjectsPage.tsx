@@ -18,6 +18,11 @@ import {
   type ProjectPole,
 } from '../content/projects';
 import { StageLoader } from '../components/ui/StageLoader';
+import {
+  prioritizeAtelierHall,
+  prioritizePoleModels,
+  prioritizeProjectModel,
+} from '../three/preload';
 
 const ShowroomHallScene = lazy(() => import('../three/ShowroomHallScene'));
 const ProjectWorkbenchScene = lazy(() => import('../three/ProjectWorkbenchScene'));
@@ -96,6 +101,13 @@ export const ProjectsPage: React.FC = () => {
     }
   };
 
+  // Immediately warm EVERY 3D model in the active pole room so tab/chevron switching is instant
+  useEffect(() => {
+    if (activePole && !isIndexMode) {
+      prioritizePoleModels(activePole);
+    }
+  }, [activePole, isIndexMode]);
+
   // Keyboard left/right inside 3D gallery room
   useEffect(() => {
     if (!activePole || isIndexMode || roomProjects.length <= 1) return;
@@ -142,6 +154,10 @@ export const ProjectsPage: React.FC = () => {
    * =================================================================== */
   if (!isIndexMode && activePole && currentRoomProject) {
     const poleMeta = getPoleMeta(activePole);
+    const prevRoomProject =
+      roomProjects.length > 1
+        ? roomProjects[(safeRoomIdx - 1 + roomProjects.length) % roomProjects.length]
+        : undefined;
     const nextRoomProject =
       roomProjects.length > 1
         ? roomProjects[(safeRoomIdx + 1) % roomProjects.length]
@@ -180,6 +196,8 @@ export const ProjectsPage: React.FC = () => {
           <button
             type="button"
             onClick={backToHall}
+            onMouseEnter={prioritizeAtelierHall}
+            onFocus={prioritizeAtelierHall}
             className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0B0F14]/85 px-3.5 py-1.5 font-mono text-xs font-medium text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981]"
           >
             <ArrowLeft size={13} />
@@ -193,6 +211,8 @@ export const ProjectsPage: React.FC = () => {
                 key={p.slug}
                 type="button"
                 onClick={() => setRoomIndex(idx)}
+                onMouseEnter={() => prioritizeProjectModel(p.modelKind, p.accentHex)}
+                onFocus={() => prioritizeProjectModel(p.modelKind, p.accentHex)}
                 className={`shrink-0 rounded-full px-3 py-1 font-mono text-[11px] transition-colors ${
                   idx === safeRoomIdx
                     ? 'bg-[#F4F3EE] font-semibold text-[#0B0F14]'
@@ -222,6 +242,11 @@ export const ProjectsPage: React.FC = () => {
               onClick={() =>
                 setRoomIndex((prev) => (prev - 1 + roomProjects.length) % roomProjects.length)
               }
+              onMouseEnter={() => {
+                if (prevRoomProject) {
+                  prioritizeProjectModel(prevRoomProject.modelKind, prevRoomProject.accentHex);
+                }
+              }}
               className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0B0F14]/80 text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981] sm:left-6"
               aria-label={t('Projet précédent', 'Previous project')}
             >
@@ -230,6 +255,11 @@ export const ProjectsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setRoomIndex((prev) => (prev + 1) % roomProjects.length)}
+              onMouseEnter={() => {
+                if (nextRoomProject) {
+                  prioritizeProjectModel(nextRoomProject.modelKind, nextRoomProject.accentHex);
+                }
+              }}
               className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0B0F14]/80 text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981] sm:right-6"
               aria-label={t('Projet suivant', 'Next project')}
             >
@@ -316,6 +346,8 @@ export const ProjectsPage: React.FC = () => {
             <button
               type="button"
               onClick={switchTo3D}
+              onMouseEnter={prioritizeAtelierHall}
+              onFocus={prioritizeAtelierHall}
               className="inline-flex self-start items-center gap-2 rounded-lg bg-stage px-4 py-2.5 font-mono text-xs font-semibold text-[#F4F3EE] transition-opacity hover:opacity-90 md:self-auto"
             >
               <Box size={14} className="text-[#34D399]" />
@@ -376,6 +408,8 @@ export const ProjectsPage: React.FC = () => {
               <Link
                 key={project.slug}
                 to={`/projets/${project.slug}`}
+                onMouseEnter={() => prioritizeProjectModel(project.modelKind, project.accentHex)}
+                onFocus={() => prioritizeProjectModel(project.modelKind, project.accentHex)}
                 className="lab-card group flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface"
               >
                 <div

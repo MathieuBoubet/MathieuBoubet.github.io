@@ -77,12 +77,12 @@ export function buildAquaStatCabinetModel(m: StudioMaterials): ProceduralArtifac
 
   const doorGlass = new THREE.Mesh(
     new RoundedBoxGeometry(w - 0.08, h - 0.08, 0.028, 2, 0.015),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0xdbeafe,
       transparent: true,
-      opacity: 0.14,
-      roughness: 0.05,
-      metalness: 0.05,
+      opacity: 0.15,
+      roughness: 0.06,
+      metalness: 0.12,
     })
   );
   doorGlass.position.set((w - 0.08) / 2, 0, 0);

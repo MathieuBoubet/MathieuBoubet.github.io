@@ -14,9 +14,17 @@ import {
   Radio,
   X,
 } from 'lucide-react';
-import { createPersistentStage, type PersistentStage } from './core/stageCache';
-import { buildAtelierHall } from './hall/buildAtelierHall';
-import { POLE_ACCENT_HEX, type BuiltHallScene } from './hall/hallArchKit';
+import {
+  getOrCreateAtelierHall,
+  isAtelierHallCached,
+  type CachedAtelierHall,
+} from './hall/atelierHallCache';
+import { POLE_ACCENT_HEX } from './hall/hallArchKit';
+import {
+  markAtelierHallReady,
+  prioritizePoleModels,
+  startBackground3DPrewarm,
+} from './preload';
 import { allProjects, projectPoles, type ProjectPole } from '../content/projects';
 import { useLanguage } from '../context/LanguageContext';
 import { RepairBenchModal } from '../components/ui/RepairBenchModal';
@@ -34,34 +42,6 @@ type SecretModalKind =
   | 'radio-license'
   | 'running'
   | 'soldering';
-
-interface CachedAtelierHall {
-  stage: PersistentStage;
-  built: BuiltHallScene;
-}
-
-/** Module-level in-memory cache: Atelier 3D builds once per session and re-attaches in <5ms */
-let cachedAtelierHall: CachedAtelierHall | null = null;
-
-function getOrCreateAtelierHall(): CachedAtelierHall {
-  if (cachedAtelierHall) return cachedAtelierHall;
-
-  const stage = createPersistentStage({
-    alpha: false,
-    fov: 39,
-    cameraPosition: [0.06, 2.38, 11.45],
-    lookAt: [0.06, 1.56, -1.05],
-    enableEnv: true,
-    enableShadows: true,
-    onContextLost: () => {
-      cachedAtelierHall = null;
-    },
-  });
-
-  const built = buildAtelierHall(stage.scene);
-  cachedAtelierHall = { stage, built };
-  return cachedAtelierHall;
-}
 
 const POLE_TEASER: Record<ProjectPole, { fr: string; en: string }> = {
   'hardware-pcb': {
@@ -143,7 +123,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
   const [hoveredPole, setHoveredPole] = useState<ProjectPole | null>(null);
   const [hoveredSecret, setHoveredSecret] = useState<SecretModalKind | null>(null);
   const [activeModal, setActiveModal] = useState<SecretModalKind | null>(null);
-  const [isReady, setIsReady] = useState<boolean>(() => cachedAtelierHall !== null);
+  const [isReady, setIsReady] = useState<boolean>(() => isAtelierHallCached());
   const [webglFailed, setWebglFailed] = useState(false);
   const { t, pick } = useLanguage();
 
@@ -153,6 +133,10 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
 
   useEffect(() => {
     hoveredPoleRef.current = hoveredPole;
+    if (hoveredPole) {
+      // Immediately prioritize pre-warming EVERY 3D model of the hovered pole before click!
+      prioritizePoleModels(hoveredPole);
+    }
   }, [hoveredPole]);
 
   useEffect(() => {
@@ -329,6 +313,8 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
           });
         },
         () => {
+          markAtelierHallReady();
+          startBackground3DPrewarm({ delayMs: 120 });
           if (!cancelled) {
             queueMicrotask(() => setIsReady(true));
           }
@@ -336,14 +322,12 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
       );
     };
 
-    if (cachedAtelierHall) {
+    if (isAtelierHallCached()) {
       // Warm cache hit: re-attach immediately (<5ms)
       mountHall();
     } else {
       // Cold first visit: let the browser paint StageLoader first so there is never an empty brown screen
-      bootRafId = requestAnimationFrame(() => {
-        bootRafId = requestAnimationFrame(mountHall);
-      });
+      bootRafId = requestAnimationFrame(mountHall);
     }
 
     return () => {

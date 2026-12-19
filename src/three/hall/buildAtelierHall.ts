@@ -189,8 +189,13 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
 
   // =========================================================================
   // HELPER: Soft Luminous Radial Halo Zone Registration (ZERO Jiggle, ZERO Cones!)
+  // Uses 1 shared hover PointLight instead of 4 separate lights to speed up PBR shader compilation.
   // =========================================================================
   const zones: HallZoneBinding[] = [];
+  const sharedHoverAuraLight = new THREE.PointLight(0x10b981, 0.0, 5.2);
+  sharedHoverAuraLight.position.set(0, 2.0, 0);
+  scene.add(sharedHoverAuraLight);
+  const zoneAuraStates: { pos: THREE.Vector3; accent: number; blend: number }[] = [];
 
   function registerZone(cfg: {
     pole: ProjectPole;
@@ -236,9 +241,14 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     backAura.position.set(cfg.localCenter.x, 1.85, 0.03);
     cfg.parent.add(backAura);
 
-    const auraLight = new THREE.PointLight(accent, 0.0, 5.2);
-    auraLight.position.set(cfg.localCenter.x, 2.0, cfg.localCenter.z + 0.35);
-    cfg.parent.add(auraLight);
+    cfg.parent.updateMatrixWorld(true);
+    const auraWorldPos = new THREE.Vector3(
+      cfg.localCenter.x,
+      2.0,
+      cfg.localCenter.z + 0.35
+    ).applyMatrix4(cfg.parent.matrixWorld);
+    const auraState = { pos: auraWorldPos, accent, blend: 0 };
+    zoneAuraStates.push(auraState);
 
     const hitBox = new THREE.Mesh(
       new THREE.BoxGeometry(cfg.hitSize[0], cfg.hitSize[1], cfg.hitSize[2]),
@@ -257,7 +267,7 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
         floorHaloMat.opacity = 0.2 + hoverBlend * 0.72;
         floorHalo.scale.setScalar(1 + hoverBlend * 0.14);
         backAuraMat.opacity = hoverBlend * 0.52;
-        auraLight.intensity = hoverBlend * 3.8;
+        auraState.blend = hoverBlend;
 
         cfg.artifacts.forEach((a) => {
           a.group.position.y = a.baseY + hoverBlend * 0.035;
@@ -898,6 +908,19 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
       }
     },
     updateAmbient: (_dt, elapsed, reducedMotion) => {
+      // Drive the single shared hover aura PointLight from whichever zone currently has the highest blend
+      let strongest = zoneAuraStates[0];
+      for (let i = 1; i < zoneAuraStates.length; i++) {
+        if (zoneAuraStates[i].blend > strongest.blend) strongest = zoneAuraStates[i];
+      }
+      if (strongest && strongest.blend > 0.005) {
+        sharedHoverAuraLight.position.copy(strongest.pos);
+        sharedHoverAuraLight.color.setHex(strongest.accent);
+        sharedHoverAuraLight.intensity = strongest.blend * 3.8;
+      } else {
+        sharedHoverAuraLight.intensity = 0;
+      }
+
       if (reducedMotion) return;
       updateWeatherStation?.(elapsed);
       const attr = moteGeo.attributes.position as THREE.BufferAttribute;

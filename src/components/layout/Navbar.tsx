@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { FileDown, Menu, Moon, Sun, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
-import { prefetchProjectWorkbench, prefetchShowroomHall } from '../../three/preload';
+import { prioritizeAtelierHall } from '../../three/preload';
 
 const navItems = [
   { to: '/', fr: 'Accueil', en: 'Home', end: true },
@@ -62,22 +62,8 @@ export const Navbar: React.FC = () => {
               key={item.to}
               to={item.to}
               end={item.end}
-              onMouseEnter={
-                item.to === '/projets'
-                  ? () => {
-                      prefetchShowroomHall();
-                      prefetchProjectWorkbench();
-                    }
-                  : undefined
-              }
-              onFocus={
-                item.to === '/projets'
-                  ? () => {
-                      prefetchShowroomHall();
-                      prefetchProjectWorkbench();
-                    }
-                  : undefined
-              }
+              onMouseEnter={item.to === '/projets' ? prioritizeAtelierHall : undefined}
+              onFocus={item.to === '/projets' ? prioritizeAtelierHall : undefined}
               className={({ isActive }) =>
                 `rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                   isActive

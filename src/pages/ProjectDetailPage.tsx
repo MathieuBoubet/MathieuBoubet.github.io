@@ -14,6 +14,11 @@ import { allProjects, getPoleMeta, getProjectBySlug } from '../content/projects'
 import { InteractiveArchDiagram } from '../components/diagrams/InteractiveArchDiagram';
 import { ProjectSimulator } from '../components/simulators/ProjectSimulator';
 import { StageLoader } from '../components/ui/StageLoader';
+import {
+  prioritizeAtelierHall,
+  prioritizePoleModels,
+  prioritizeProjectModel,
+} from '../three/preload';
 
 const ProjectWorkbenchScene = lazy(() => import('../three/ProjectWorkbenchScene'));
 
@@ -44,6 +49,19 @@ export const ProjectDetailPage: React.FC = () => {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!project) return;
+    const idx = allProjects.findIndex((p) => p.slug === project.slug);
+    if (idx === -1) return;
+    const next = allProjects[(idx + 1) % allProjects.length];
+    const prev = allProjects[(idx - 1 + allProjects.length) % allProjects.length];
+    const timer = window.setTimeout(() => {
+      prioritizeProjectModel(next.modelKind, next.accentHex);
+      prioritizeProjectModel(prev.modelKind, prev.accentHex);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [project]);
 
   if (!project) {
     return (
@@ -76,12 +94,19 @@ export const ProjectDetailPage: React.FC = () => {
             <div className="flex items-center gap-3 font-mono text-xs text-[#9CA8B6]">
               <Link
                 to={`/projets?pole=${project.pole}`}
+                onMouseEnter={() => prioritizePoleModels(project.pole)}
+                onFocus={() => prioritizePoleModels(project.pole)}
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
               >
                 <ArrowLeft size={14} /> {pick(pole.shortLabel)}
               </Link>
               <span className="text-white/20">/</span>
-              <Link to="/projets" className="transition-colors hover:text-white">
+              <Link
+                to="/projets"
+                onMouseEnter={prioritizeAtelierHall}
+                onFocus={prioritizeAtelierHall}
+                className="transition-colors hover:text-white"
+              >
                 {t('Hall 3D', '3D Hall')}
               </Link>
             </div>
@@ -363,6 +388,8 @@ export const ProjectDetailPage: React.FC = () => {
         <nav className="grid grid-cols-1 gap-4 border-t border-hairline pt-8 sm:grid-cols-2">
           <Link
             to={`/projets/${prevProject.slug}`}
+            onMouseEnter={() => prioritizeProjectModel(prevProject.modelKind, prevProject.accentHex)}
+            onFocus={() => prioritizeProjectModel(prevProject.modelKind, prevProject.accentHex)}
             className="group rounded-xl border border-hairline bg-surface p-5 transition-colors hover:border-pcb/60"
           >
             <div className="inline-flex items-center gap-1 font-mono text-xs text-muted">
@@ -375,6 +402,8 @@ export const ProjectDetailPage: React.FC = () => {
 
           <Link
             to={`/projets/${nextProject.slug}`}
+            onMouseEnter={() => prioritizeProjectModel(nextProject.modelKind, nextProject.accentHex)}
+            onFocus={() => prioritizeProjectModel(nextProject.modelKind, nextProject.accentHex)}
             className="group rounded-xl border border-hairline bg-surface p-5 text-left transition-colors hover:border-pcb/60 sm:text-right"
           >
             <div className="inline-flex items-center gap-1 font-mono text-xs text-muted">

@@ -1,35 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RotateCcw } from 'lucide-react';
-import { createPersistentStage, type PersistentStage } from './core/stageCache';
-import { createStudioMaterials } from './core/proceduralKit';
 import {
-  buildBioelectronicPcbModel,
-  buildJrcBoardModel,
-  buildPinballBenchModel,
-  buildThermalChamberModel,
-  type ProceduralArtifact,
-} from './models/hardwareModels';
-import {
-  buildAquaStatCabinetModel,
-  buildHb9cvAntennaModel,
-  buildLoRaStationModel,
-  buildSdrGravesModel,
-  buildSumoRobotModel,
-} from './models/rfAndIotModels';
-import { buildAiVisionPipelineModel, buildCloudStackModel } from './models/aiAndCloudModels';
-import {
-  buildBathThermometerModel,
-  buildPropellerKartModel,
-  buildRafaleSlrModel,
-  buildSolarGpuControlModel,
-} from './models/specialtyModels';
-import {
-  buildMarketTickerModel,
-  buildRlGridModel,
-  buildVnaAnalyzerModel,
-  buildWifiCsiRadarModel,
-} from './models/expansionModels';
+  getOrBuildArtifact,
+  getOrCreateWorkbench,
+  isWorkbenchCached,
+  isWorkbenchModelCached,
+  modelCacheKey,
+  type CachedWorkbench,
+} from './core/workbenchStageCache';
+import { prioritizeProjectModel, startBackground3DPrewarm } from './preload';
 import type { Model3DKind } from '../content/projects/schema';
 import { useLanguage } from '../context/LanguageContext';
 import { StageLoader } from '../components/ui/StageLoader';
@@ -42,183 +22,6 @@ interface ProjectWorkbenchSceneProps {
   fullViewport?: boolean;
   /** Optional next project to silently pre-build in memory during idle frames */
   preloadNext?: { modelKind: Model3DKind; accentHex: string };
-}
-
-function buildDetailedArtifact(kind: Model3DKind, accentNum: number): ProceduralArtifact {
-  const m = createStudioMaterials(accentNum);
-  switch (kind) {
-    case 'pcb-bio':
-      return buildBioelectronicPcbModel(m);
-    case 'thermal-chamber':
-      return buildThermalChamberModel(m);
-    case 'pcb-jrc':
-      return buildJrcBoardModel(m);
-    case 'antenna-rf':
-      return buildHb9cvAntennaModel(m);
-    case 'sdr-radar':
-      return buildSdrGravesModel(m);
-    case 'wifi-csi':
-      return buildWifiCsiRadarModel(m);
-    case 'vna-analyzer':
-      return buildVnaAnalyzerModel(m);
-    case 'iot-aquastat':
-      return buildAquaStatCabinetModel(m);
-    case 'iot-lora':
-      return buildLoRaStationModel(m);
-    case 'robotics':
-      return buildSumoRobotModel(m);
-    case 'propeller-kart':
-      return buildPropellerKartModel(m);
-    case 'solar-gpu':
-      return buildSolarGpuControlModel(m);
-    case 'electromech':
-      return buildPinballBenchModel(m);
-    case 'bath-thermometer':
-      return buildBathThermometerModel(m);
-    case 'rafale-slr':
-      return buildRafaleSlrModel(m);
-    case 'ai-vision':
-      return buildAiVisionPipelineModel(m);
-    case 'rl-grid':
-      return buildRlGridModel(m);
-    case 'market-ticker':
-      return buildMarketTickerModel(m);
-    case 'cloud-fullstack':
-    default:
-      return buildCloudStackModel(m);
-  }
-}
-
-interface CachedWorkbench {
-  stage: PersistentStage;
-  turntable: THREE.Group;
-  artifactSlot: THREE.Group;
-  rimLight: THREE.PointLight;
-  glowRingMat: THREE.MeshBasicMaterial;
-  models: Map<string, ProceduralArtifact>;
-}
-
-/**
- * Single persistent WebGL Workbench stage + in-memory Map of every built 3D project model.
- * Switching projects inside a Pole room or opening a Case Study swaps ONLY the cached Group (<2ms),
- * eliminating WebGL context recreation, PMREM cubemap rebuilds, and shader recompiles.
- */
-let cachedWorkbench: CachedWorkbench | null = null;
-
-function modelCacheKey(kind: Model3DKind, accentHex: string): string {
-  return `${kind}:${accentHex.toLowerCase()}`;
-}
-
-function getOrCreateWorkbench(): CachedWorkbench {
-  if (cachedWorkbench) return cachedWorkbench;
-
-  const stage = createPersistentStage({
-    alpha: true,
-    fov: 34,
-    cameraPosition: [0, 2.35, 5.1],
-    lookAt: [0, 0.72, 0],
-    enableEnv: true,
-    enableShadows: true,
-    onContextLost: () => {
-      cachedWorkbench = null;
-    },
-  });
-
-  const { scene } = stage;
-
-  // 3-Point Studio Photography Lighting + Real Soft Shadows
-  scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x090d14, 0.85));
-
-  const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
-  keyLight.position.set(4.5, 8.0, 5.2);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
-  keyLight.shadow.camera.near = 1;
-  keyLight.shadow.camera.far = 20;
-  keyLight.shadow.camera.left = -3.2;
-  keyLight.shadow.camera.right = 3.2;
-  keyLight.shadow.camera.top = 3.2;
-  keyLight.shadow.camera.bottom = -3.2;
-  keyLight.shadow.bias = -0.0005;
-  scene.add(keyLight);
-
-  const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.75);
-  fillLight.position.set(-5, 3.2, 3.5);
-  scene.add(fillLight);
-
-  const rimLight = new THREE.PointLight(0x10b981, 3.2, 12);
-  rimLight.position.set(-2.8, 3.2, -3.2);
-  scene.add(rimLight);
-
-  const warmRim = new THREE.PointLight(0xf59e0b, 1.8, 10);
-  warmRim.position.set(3.2, 2.0, -2.6);
-  scene.add(warmRim);
-
-  // Calibrated Dual-Tier Machined Anodized Turntable Pedestal
-  const turntable = new THREE.Group();
-  scene.add(turntable);
-
-  const lowerBase = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.94, 2.06, 0.14, 64),
-    new THREE.MeshStandardMaterial({ color: 0x0e141c, roughness: 0.42, metalness: 0.65 })
-  );
-  lowerBase.position.y = -0.06;
-  lowerBase.receiveShadow = true;
-  turntable.add(lowerBase);
-
-  const upperPlinth = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.78, 1.86, 0.12, 64),
-    new THREE.MeshStandardMaterial({ color: 0x161f2b, roughness: 0.36, metalness: 0.58 })
-  );
-  upperPlinth.position.y = 0.05;
-  upperPlinth.receiveShadow = true;
-  turntable.add(upperPlinth);
-
-  const glowRingMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
-  const glowRing = new THREE.Mesh(new THREE.TorusGeometry(1.82, 0.016, 12, 72), glowRingMat);
-  glowRing.rotation.x = Math.PI / 2;
-  glowRing.position.y = 0.11;
-  turntable.add(glowRing);
-
-  const tickMatMajor = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
-  const tickMatMinor = new THREE.MeshBasicMaterial({ color: 0x334155 });
-  const tickGeoMajor = new THREE.BoxGeometry(0.025, 0.008, 0.16);
-  const tickGeoMinor = new THREE.BoxGeometry(0.014, 0.008, 0.08);
-  for (let i = 0; i < 36; i++) {
-    const a = (i / 36) * Math.PI * 2;
-    const isMajor = i % 9 === 0;
-    const tick = new THREE.Mesh(
-      isMajor ? tickGeoMajor : tickGeoMinor,
-      isMajor ? tickMatMajor : tickMatMinor
-    );
-    tick.position.set(Math.cos(a) * 1.62, 0.114, Math.sin(a) * 1.62);
-    tick.rotation.y = -a;
-    turntable.add(tick);
-  }
-
-  const artifactSlot = new THREE.Group();
-  turntable.add(artifactSlot);
-
-  cachedWorkbench = {
-    stage,
-    turntable,
-    artifactSlot,
-    rimLight,
-    glowRingMat,
-    models: new Map(),
-  };
-  return cachedWorkbench;
-}
-
-function getOrBuildArtifact(wb: CachedWorkbench, kind: Model3DKind, accentHex: string): ProceduralArtifact {
-  const key = modelCacheKey(kind, accentHex);
-  const hit = wb.models.get(key);
-  if (hit) return hit;
-
-  const accentNum = new THREE.Color(accentHex).getHex();
-  const built = buildDetailedArtifact(kind, accentNum);
-  wb.models.set(key, built);
-  return built;
 }
 
 const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
@@ -234,22 +37,33 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
   const fullViewportRef = useRef(fullViewport);
   const activeUpdateRef = useRef<(elapsed: number) => void>(() => {});
   const targetRef = useRef({ y: -0.38, x: 0.04, dist: 5.1, currentDist: 5.1 });
+  const wbRef = useRef<CachedWorkbench | null>(null);
+  const stageMountedRef = useRef(false);
+  const mountedKeyRef = useRef<string | null>(null);
+  const activeSpecRef = useRef<{ modelKind: Model3DKind; accentHex: string }>({
+    modelKind,
+    accentHex,
+  });
 
   const currentKey = modelCacheKey(modelKind, accentHex);
   const [readyKey, setReadyKey] = useState<string | null>(() =>
-    cachedWorkbench && cachedWorkbench.models.has(currentKey) ? currentKey : null
+    isWorkbenchModelCached(modelKind, accentHex) ? currentKey : null
   );
   const [webglFailed, setWebglFailed] = useState(false);
   const { t } = useLanguage();
 
-  const isReady =
-    readyKey === currentKey || Boolean(cachedWorkbench && cachedWorkbench.models.has(currentKey));
+  const isReady = readyKey === currentKey || isWorkbenchModelCached(modelKind, accentHex);
 
   useEffect(() => {
     fullViewportRef.current = fullViewport;
   }, [fullViewport]);
 
-  // 1. Mount & attach the single persistent Workbench stage once per component lifecycle
+  useEffect(() => {
+    activeSpecRef.current = { modelKind, accentHex };
+  }, [modelKind, accentHex]);
+
+  // 1. Mount & attach the single persistent Workbench stage ONCE per component lifecycle
+  //    (switching models inside a Pole room NEVER detaches the WebGL canvas or restarts RAF!)
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -270,6 +84,7 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
         return;
       }
 
+      wbRef.current = wb;
       const { stage, turntable } = wb;
       const { camera, renderer, isReducedMotion } = stage;
 
@@ -316,7 +131,10 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
       const onWheel = (e: WheelEvent) => {
         if (!fullViewportRef.current && !e.ctrlKey) return;
         e.preventDefault();
-        targetRef.current.dist = Math.max(3.1, Math.min(7.2, targetRef.current.dist + e.deltaY * 0.0032));
+        targetRef.current.dist = Math.max(
+          3.1,
+          Math.min(7.2, targetRef.current.dist + e.deltaY * 0.0032)
+        );
       };
 
       el.addEventListener('pointerdown', onDown);
@@ -334,12 +152,16 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
       };
 
       // Mount active artifact before frame 0 render
-      const accentColorNum = new THREE.Color(accentHex).getHex();
+      const { modelKind: initKind, accentHex: initAccent } = activeSpecRef.current;
+      const accentColorNum = new THREE.Color(initAccent).getHex();
       wb.rimLight.color.setHex(accentColorNum);
       wb.glowRingMat.color.setHex(accentColorNum);
-      const artifact = getOrBuildArtifact(wb, modelKind, accentHex);
+      const artifact = getOrBuildArtifact(wb, initKind, initAccent);
       wb.artifactSlot.clear();
       wb.artifactSlot.add(artifact.group);
+      const initKey = modelCacheKey(initKind, initAccent);
+      wb.compiledKeys.add(initKey);
+      mountedKeyRef.current = initKey;
       activeUpdateRef.current = artifact.update;
 
       turntable.rotation.set(0.04, -0.38, 0);
@@ -370,48 +192,85 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
           }
         },
         () => {
+          stageMountedRef.current = true;
+          startBackground3DPrewarm({ delayMs: 220 });
           if (!cancelled) {
-            queueMicrotask(() => setReadyKey(modelCacheKey(modelKind, accentHex)));
+            const mountedKey = modelCacheKey(initKind, initAccent);
+            queueMicrotask(() => setReadyKey(mountedKey));
           }
         }
       );
     };
 
-    if (cachedWorkbench && cachedWorkbench.models.has(currentKey)) {
-      // Warm cache hit: attach & swap immediately (<2ms)
+    const { modelKind: k0, accentHex: a0 } = activeSpecRef.current;
+    if (isWorkbenchCached() && isWorkbenchModelCached(k0, a0)) {
+      // Warm cache hit: attach & swap synchronously (<2ms)
       mountStage();
     } else {
       // Cold build: yield 1 frame so StageLoader visibly paints before Three.js builds geometry
-      bootRafId = requestAnimationFrame(() => {
-        bootRafId = requestAnimationFrame(mountStage);
-      });
+      bootRafId = requestAnimationFrame(mountStage);
     }
 
     return () => {
       cancelled = true;
+      stageMountedRef.current = false;
+      mountedKeyRef.current = null;
+      wbRef.current = null;
       if (bootRafId !== null) cancelAnimationFrame(bootRafId);
       removeListeners?.();
       detachStage?.();
     };
-    // Re-attach cleanly when switching modelKind/accentHex (WebGL context & PMREM stay cached!)
+  }, []);
+
+  // 2. Instant hot-swap when switching project inside an already-mounted Workbench (<1ms when prewarmed!)
+  useEffect(() => {
+    if (!stageMountedRef.current || !wbRef.current || mountedKeyRef.current === currentKey) return;
+
+    let cancelled = false;
+    let swapRafId: number | null = null;
+    const wb = wbRef.current;
+
+    const applySwap = () => {
+      if (cancelled || !wbRef.current) return;
+      const accentColorNum = new THREE.Color(accentHex).getHex();
+      wb.rimLight.color.setHex(accentColorNum);
+      wb.glowRingMat.color.setHex(accentColorNum);
+
+      const artifact = getOrBuildArtifact(wb, modelKind, accentHex);
+      wb.artifactSlot.clear();
+      wb.artifactSlot.add(artifact.group);
+      wb.compiledKeys.add(currentKey);
+      mountedKeyRef.current = currentKey;
+      activeUpdateRef.current = artifact.update;
+
+      wb.turntable.rotation.set(0.04, -0.38, 0);
+      targetRef.current = { y: -0.38, x: 0.04, dist: 5.1, currentDist: 5.1 };
+
+      // Render immediately so the new 3D model is visible on the very next paint
+      wb.stage.renderer.render(wb.stage.scene, wb.stage.camera);
+      queueMicrotask(() => {
+        if (!cancelled) setReadyKey(currentKey);
+      });
+    };
+
+    if (isWorkbenchModelCached(modelKind, accentHex)) {
+      applySwap();
+    } else {
+      swapRafId = requestAnimationFrame(applySwap);
+    }
+
+    return () => {
+      cancelled = true;
+      if (swapRafId !== null) cancelAnimationFrame(swapRafId);
+    };
   }, [modelKind, accentHex, currentKey]);
 
-  // 2. Silently pre-build the next project's 3D model in memory during idle time
+  // 3. Silently prioritize the next neighbor project in memory & GPU shader cache
   useEffect(() => {
     if (!preloadNext || !isReady) return;
-    const nextKind = preloadNext.modelKind;
-    const nextAccent = preloadNext.accentHex;
     const timer = window.setTimeout(() => {
-      if (!cachedWorkbench) return;
-      const key = modelCacheKey(nextKind, nextAccent);
-      if (!cachedWorkbench.models.has(key)) {
-        try {
-          getOrBuildArtifact(cachedWorkbench, nextKind, nextAccent);
-        } catch {
-          // ignore background prewarm failure
-        }
-      }
-    }, 260);
+      prioritizeProjectModel(preloadNext.modelKind, preloadNext.accentHex);
+    }, 120);
     return () => window.clearTimeout(timer);
   }, [preloadNext, isReady]);
 

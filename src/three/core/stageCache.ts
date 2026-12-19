@@ -26,7 +26,39 @@ export interface PersistentStage {
     onFrame: (dt: number, elapsed: number) => void,
     onFirstRender?: () => void
   ) => () => void;
+  /** Whether the canvas is currently mounted inside a visible host container */
+  isAttached: () => boolean;
+  /** Pre-uploads textures and asynchronously compiles GPU shaders offscreen before navigation */
+  warmUp: (width?: number, height?: number) => Promise<void>;
+  /** Uploads textures & compiles shaders for a standalone Object3D against this stage's lighting */
+  warmObject: (obj: THREE.Object3D) => Promise<void>;
   disposePermanent: () => void;
+}
+
+function uploadObjectTextures(renderer: THREE.WebGLRenderer, root: THREE.Object3D): void {
+  const seen = new Set<THREE.Texture>();
+  const uploadMat = (mat: THREE.Material) => {
+    const m = mat as unknown as Record<string, unknown>;
+    const texKeys = ['map', 'alphaMap', 'roughnessMap', 'metalnessMap', 'normalMap', 'emissiveMap'];
+    for (const k of texKeys) {
+      const val = m[k];
+      if (val instanceof THREE.Texture && !seen.has(val)) {
+        seen.add(val);
+        renderer.initTexture(val);
+      }
+    }
+  };
+
+  root.traverse((node) => {
+    if (node instanceof THREE.Mesh || node instanceof THREE.Points || node instanceof THREE.Line) {
+      const mat = node.material;
+      if (Array.isArray(mat)) {
+        mat.forEach(uploadMat);
+      } else if (mat) {
+        uploadMat(mat);
+      }
+    }
+  });
 }
 
 /**
@@ -178,6 +210,41 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
     return detach;
   };
 
+  const isAttached = () => activeDetach !== null;
+
+  const warmUp = async (width = 640, height = 360) => {
+    if (permanentlyDisposed) return;
+    if (!isAttached()) {
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+    }
+    uploadObjectTextures(renderer, scene);
+    try {
+      await renderer.compileAsync(scene, camera);
+    } catch {
+      if (!permanentlyDisposed) {
+        renderer.compile(scene, camera);
+      }
+    }
+    // Render 1 quiet offscreen frame so shadow maps, VAOs, and GPU pipelines are 100% resident
+    if (!permanentlyDisposed && !isAttached()) {
+      renderer.render(scene, camera);
+    }
+  };
+
+  const warmObject = async (obj: THREE.Object3D) => {
+    if (permanentlyDisposed) return;
+    uploadObjectTextures(renderer, obj);
+    try {
+      await renderer.compileAsync(obj, camera, scene);
+    } catch {
+      if (!permanentlyDisposed) {
+        renderer.compile(obj, camera, scene);
+      }
+    }
+  };
+
   const disposePermanent = () => {
     if (permanentlyDisposed) return;
     permanentlyDisposed = true;
@@ -194,6 +261,9 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
     renderer,
     isReducedMotion,
     attach,
+    isAttached,
+    warmUp,
+    warmObject,
     disposePermanent,
   };
 }

@@ -63,8 +63,8 @@ export interface ArchMaterials {
   blackSteel: THREE.MeshStandardMaterial;
   brushedAlu: THREE.MeshStandardMaterial;
   planterMat: THREE.MeshStandardMaterial;
-  flutedGlass: THREE.MeshPhysicalMaterial;
-  clearGlass: THREE.MeshPhysicalMaterial;
+  flutedGlass: THREE.MeshStandardMaterial;
+  clearGlass: THREE.MeshStandardMaterial;
   whiteFrame: THREE.MeshStandardMaterial;
   esdGreen: THREE.MeshStandardMaterial;
 }
@@ -409,21 +409,21 @@ export function createArchMaterials(): ArchMaterials {
       roughness: 0.72,
       metalness: 0.1,
     }),
-    flutedGlass: new THREE.MeshPhysicalMaterial({
+    flutedGlass: new THREE.MeshStandardMaterial({
       color: 0xe2e8f0,
       alphaMap: makeFlutedGlassTexture(),
       transparent: true,
       opacity: 0.44,
       roughness: 0.24,
-      metalness: 0.05,
+      metalness: 0.08,
       side: THREE.DoubleSide,
     }),
-    clearGlass: new THREE.MeshPhysicalMaterial({
+    clearGlass: new THREE.MeshStandardMaterial({
       color: 0xe0f2fe,
       transparent: true,
       opacity: 0.22,
       roughness: 0.06,
-      metalness: 0.08,
+      metalness: 0.12,
       side: THREE.DoubleSide,
     }),
     whiteFrame: new THREE.MeshStandardMaterial({
@@ -450,8 +450,15 @@ export function enableModelShadows(root: THREE.Object3D) {
         ? mat.every((m) => m instanceof THREE.MeshBasicMaterial)
         : mat instanceof THREE.MeshBasicMaterial;
       if (!isBasic && !isTransparent) {
-        obj.castShadow = true;
         obj.receiveShadow = true;
+        // Skip shadow casting for tiny sub-parts (pins, SMD beads, screws) to keep shadow pass fast
+        if (!obj.geometry.boundingSphere) {
+          obj.geometry.computeBoundingSphere();
+        }
+        const radius = obj.geometry.boundingSphere?.radius ?? 0;
+        if (radius >= 0.05) {
+          obj.castShadow = true;
+        }
       }
     }
   });
@@ -503,26 +510,22 @@ export function setupCozyAtelierLightingRig(scene: THREE.Scene) {
   globe.position.y = -0.78;
   fixture.add(globe);
 
-  // PRIMARY CENTRAL SHADOW-CASTING POINT LIGHT radiating 360° from the visible central pendant globe!
-  // 1024px cubemap shadow cuts initial shadow compilation & GPU fill by 4x while staying soft via PCFSoftShadowMap.
-  const centerWarm = new THREE.PointLight(0xffcb82, 24.0, 18.0, 1.38);
+  // PRIMARY CENTRAL WARM PENDANT POINT LIGHT radiating 360° from the visible central pendant globe!
+  // Keeps soft omni ceiling/wall bounce while delegating shadow-map projection to centralSpot below
+  // (eliminating 6 cubemap shadow passes & heavy PointLight shadow shader compilation on cold boot).
+  const centerWarm = new THREE.PointLight(0xffcb82, 18.5, 18.0, 1.38);
   centerWarm.position.set(0.06, 3.88, 0.35);
-  centerWarm.castShadow = true;
-  centerWarm.shadow.mapSize.set(1024, 1024);
-  centerWarm.shadow.camera.near = 0.4;
-  centerWarm.shadow.camera.far = 16;
-  centerWarm.shadow.bias = -0.0004;
-  centerWarm.shadow.normalBias = 0.028;
+  centerWarm.castShadow = false;
   scene.add(centerWarm);
 
   // FOCUSED CENTRAL DOWNWARD WARM KEY SPOTLIGHT for crisp, tangible shadows across all benches & 3D artifacts!
-  const centralSpot = new THREE.SpotLight(0xffdca8, 20.0, 17.5, Math.PI * 0.48, 0.62, 1.25);
+  const centralSpot = new THREE.SpotLight(0xffdca8, 25.5, 18.5, Math.PI * 0.49, 0.62, 1.25);
   centralSpot.position.set(0.06, 3.92, 0.65);
   centralSpot.target.position.set(0.06, 0.72, -1.25);
   centralSpot.castShadow = true;
   centralSpot.shadow.mapSize.set(1024, 1024);
   centralSpot.shadow.camera.near = 0.8;
-  centralSpot.shadow.camera.far = 15.5;
+  centralSpot.shadow.camera.far = 16.0;
   centralSpot.shadow.bias = -0.00035;
   centralSpot.shadow.normalBias = 0.024;
   scene.add(centralSpot);
