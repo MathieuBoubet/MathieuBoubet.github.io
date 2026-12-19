@@ -10,14 +10,16 @@ const HeroPcbScene = lazy(() => import('../three/HeroPcbScene'));
 export const HomePage: React.FC = () => {
   const { lang, t, pick } = useLanguage();
 
+  const simCount = allProjects.filter((p) => p.simulator).length;
+
   const directoryRows = [
     {
       num: '01',
       to: '/projets',
       title: { fr: 'Galerie 3D & Projets', en: '3D Gallery & Projects' },
       meta: {
-        fr: `Hall 3D · 4 Pôles · ${allProjects.length} projets · 7 simulateurs`,
-        en: `3D Hall · 4 Galleries · ${allProjects.length} builds · 7 live demos`,
+        fr: `Hall 3D · 4 Pôles · ${allProjects.length} projets · ${simCount} simulateurs`,
+        en: `3D Hall · 4 Galleries · ${allProjects.length} builds · ${simCount} live demos`,
       },
     },
     {
@@ -25,8 +27,8 @@ export const HomePage: React.FC = () => {
       to: '/parcours',
       title: { fr: 'Parcours & Expériences', en: 'Journey & Experience' },
       meta: {
-        fr: 'Stage UTokyo · Labo IMS · DigitalExpress · BUT GEII · DU IA',
-        en: 'UTokyo Intern · IMS Lab · DigitalExpress · GEII · AI Diploma',
+        fr: 'Stage UTokyo · Labo IMS · ROF / DigitalExpress · BUT GEII · DU IA',
+        en: 'UTokyo Intern · IMS Lab · ROF / DigitalExpress · GEII · AI Diploma',
       },
     },
     {
@@ -43,8 +45,8 @@ export const HomePage: React.FC = () => {
       to: '/atelier',
       title: { fr: 'Atelier, Web & Intérêts', en: 'Workbench, Web & Interests' },
       meta: {
-        fr: 'Paillasse réparation & air chaud · Entreprise DigitalExpress · Pro & Perso',
-        en: 'Home hot-air repair bench · DigitalExpress venture · Pro & Personal',
+        fr: 'Paillasse micro-soudure & air chaud · Entrepreneur Web (ROF / DigitalExpress)',
+        en: 'Home hot-air repair bench · Web Entrepreneur (ROF / DigitalExpress)',
       },
     },
     {

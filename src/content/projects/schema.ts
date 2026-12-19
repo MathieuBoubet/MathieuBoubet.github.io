@@ -10,6 +10,9 @@ export type Model3DKind =
   | 'pcb-jrc'
   | 'antenna-rf'
   | 'sdr-radar'
+  | 'wifi-csi'
+  | 'vna-analyzer'
+  | 'repair-bench'
   | 'iot-aquastat'
   | 'iot-lora'
   | 'robotics'
@@ -19,6 +22,8 @@ export type Model3DKind =
   | 'bath-thermometer'
   | 'rafale-slr'
   | 'ai-vision'
+  | 'rl-grid'
+  | 'market-ticker'
   | 'cloud-fullstack';
 
 export type SimulatorKind =
@@ -26,6 +31,7 @@ export type SimulatorKind =
   | 'ptut-brasures'
   | 'hb9cv-polar'
   | 'graves-waterfall'
+  | 'wifi-csi-breathing'
   | 'aquastat-filter'
   | 'enphase-gpu'
   | 'lm35-analog';

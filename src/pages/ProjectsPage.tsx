@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -17,8 +17,9 @@ import {
   projectPoles,
   type ProjectPole,
 } from '../content/projects';
-import ShowroomHallScene from '../three/ShowroomHallScene';
-import ProjectWorkbenchScene from '../three/ProjectWorkbenchScene';
+
+const ShowroomHallScene = lazy(() => import('../three/ShowroomHallScene'));
+const ProjectWorkbenchScene = lazy(() => import('../three/ProjectWorkbenchScene'));
 
 type GridFilter = 'ALL' | 'FLAGSHIP' | ProjectPole;
 
@@ -33,13 +34,30 @@ export const ProjectsPage: React.FC = () => {
     poleParam && projectPoles.some((p) => p.id === poleParam) ? poleParam : null;
 
   const isIndexMode = viewParam === 'index';
-  const [gridFilter, setGridFilter] = useState<GridFilter>(activePole ?? 'ALL');
-  const [roomIndex, setRoomIndex] = useState(0);
+  const [filterState, setFilterState] = useState<{
+    pole: ProjectPole | null;
+    filter: GridFilter;
+  } | null>(null);
+  const [roomState, setRoomState] = useState<{ pole: ProjectPole | null; index: number }>({
+    pole: activePole,
+    index: 0,
+  });
 
-  useEffect(() => {
-    setRoomIndex(0);
-    if (activePole) setGridFilter(activePole);
-  }, [activePole]);
+  const gridFilter: GridFilter =
+    filterState && filterState.pole === activePole ? filterState.filter : (activePole ?? 'ALL');
+  const setGridFilter = (next: GridFilter) => setFilterState({ pole: activePole, filter: next });
+
+  const roomIndex = roomState.pole === activePole ? roomState.index : 0;
+  const setRoomIndex = useCallback(
+    (next: number | ((prev: number) => number)) => {
+      setRoomState((prev) => {
+        const current = prev.pole === activePole ? prev.index : 0;
+        const resolved = typeof next === 'function' ? next(current) : next;
+        return { pole: activePole, index: resolved };
+      });
+    },
+    [activePole]
+  );
 
   const roomProjects = useMemo(() => {
     if (!activePole) return [];
@@ -91,7 +109,7 @@ export const ProjectsPage: React.FC = () => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activePole, isIndexMode, roomProjects.length, setSearchParams]);
+  }, [activePole, isIndexMode, roomProjects.length, setRoomIndex, setSearchParams]);
 
   /* =====================================================================
    * MODE 1: FULL-VIEWPORT 3D LAB HALL (4 NAVIGABLE BAYS)
@@ -99,7 +117,15 @@ export const ProjectsPage: React.FC = () => {
   if (!isIndexMode && !activePole) {
     return (
       <div className="relative bg-[#0B0F14]">
-        <ShowroomHallScene onSelectPole={openPole} onSwitchToIndex={switchToIndex} />
+        <Suspense
+          fallback={
+            <div className="flex h-[calc(100vh-4rem)] min-h-[560px] items-center justify-center bg-[#0B0F14] font-mono text-xs text-[#9CA8B6]">
+              {t('Chargement du Hall Atelier 3D…', 'Loading 3D Atelier Showroom…')}
+            </div>
+          }
+        >
+          <ShowroomHallScene onSelectPole={openPole} onSwitchToIndex={switchToIndex} />
+        </Suspense>
       </div>
     );
   }
@@ -112,13 +138,21 @@ export const ProjectsPage: React.FC = () => {
     return (
       <div className="relative h-[calc(100vh-4rem)] min-h-[560px] w-full overflow-hidden bg-[#0B0F14]">
         {/* Full-Bleed 3D Turntable Stage */}
-        <ProjectWorkbenchScene
-          key={currentRoomProject.slug}
-          modelKind={currentRoomProject.modelKind}
-          accentHex={currentRoomProject.accentHex}
-          label={currentRoomProject.stageLabel}
-          fullViewport
-        />
+        <Suspense
+          fallback={
+            <div className="flex h-full w-full items-center justify-center bg-[#0B0F14] font-mono text-xs text-[#9CA8B6]">
+              {t('Chargement de la scène 3D…', 'Loading 3D Workbench…')}
+            </div>
+          }
+        >
+          <ProjectWorkbenchScene
+            key={currentRoomProject.slug}
+            modelKind={currentRoomProject.modelKind}
+            accentHex={currentRoomProject.accentHex}
+            label={currentRoomProject.stageLabel}
+            fullViewport
+          />
+        </Suspense>
 
         {/* Top Floating Bar: Single crisp row on desktop, clean 2-row on small mobile */}
         <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 lg:flex-nowrap">
@@ -325,7 +359,7 @@ export const ProjectsPage: React.FC = () => {
               >
                 <div
                   className={`relative h-44 overflow-hidden border-b border-hairline ${
-                    project.cover.toLowerCase().endsWith('.svg') ? 'bg-[#FAF9F5] p-1.5' : 'bg-stage'
+                    project.cover.includes('aquastat-') ? 'bg-[#FAF9F5] p-1.5' : 'bg-stage'
                   }`}
                 >
                   <img
@@ -333,7 +367,7 @@ export const ProjectsPage: React.FC = () => {
                     alt={pick(project.title)}
                     loading="lazy"
                     className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
-                      project.cover.toLowerCase().endsWith('.svg')
+                      project.cover.includes('aquastat-')
                         ? 'object-contain'
                         : 'object-cover opacity-90 group-hover:opacity-100'
                     }`}

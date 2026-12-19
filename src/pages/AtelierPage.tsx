@@ -61,15 +61,38 @@ export const AtelierPage: React.FC = () => {
                   </div>
                 ))}
               </div>
+              <div className="grid grid-cols-3 gap-2 pt-2">
+                {[
+                  { src: '/media/repair-gtx1050ti.webp', alt: 'GTX 1050 Ti AFOX' },
+                  { src: '/media/repair-ps4-top.webp', alt: 'PS4 Slim FW 9.00' },
+                  { src: '/media/flipper-addams.webp', alt: 'Flipper Bally 1992' },
+                ].map((thumb) => (
+                  <div key={thumb.src} className="overflow-hidden rounded-lg border border-hairline bg-stage">
+                    <img
+                      src={thumb.src}
+                      alt={thumb.alt}
+                      loading="lazy"
+                      className="h-20 w-full object-cover transition-transform duration-300 hover:scale-105"
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="mt-6 border-t border-hairline pt-4">
+            <div className="mt-6 flex flex-wrap gap-4 border-t border-hairline pt-4">
               <Link
-                to="/projets/flipper-addams-family"
+                to="/projets/programmateur-spi-esp32-paillasse"
                 className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-copper hover:underline"
               >
-                {t('Voir la restauration Flipper Bally 1992', 'Inspect 1992 Bally Pinball Restoration')}
+                {t('SPI 1,8 V ESP32 & Diagnostics Paillasse', '1.8V SPI ESP32 & Bench Repairs')}
                 <ArrowRight size={13} />
+              </Link>
+              <Link
+                to="/projets/flipper-addams-family"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-muted hover:text-ink"
+              >
+                {t('Flipper Bally 1992', '1992 Bally Pinball')}
+                <ArrowUpRight size={13} />
               </Link>
             </div>
           </div>
@@ -79,33 +102,48 @@ export const AtelierPage: React.FC = () => {
             <div className="space-y-4">
               <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-pcb">
                 <Globe size={14} />
-                {t('Entrepreneuriat & Développement Web', 'Venture & Full-Stack Web Engineering')}
+                {t('Entrepreneur & Développeur Web Full-Stack', 'Web Entrepreneur & Full-Stack Developer')}
               </div>
               <h2 className="font-display text-2xl font-bold text-ink">
                 {t(
-                  'DigitalExpress — Entreprise dédiée aux sites web & intégrations IA',
-                  'DigitalExpress — Dedicated Web & AI Engineering Company'
+                  'DigitalExpress EI — Sites web, plateforme ROF & IA',
+                  'DigitalExpress — Custom Web, ROF Portal & AI'
                 )}
               </h2>
               <p className="text-sm leading-relaxed text-muted">
                 {t(
-                  "En parallèle de mon cursus GEII, j'ai créé mon entreprise individuelle DigitalExpress dédiée à la création de sites web, de plateformes full-stack sécurisées (.NET 10 / Blazor, React, FastAPI) et d'assistants IA en production réelle.",
-                  'Alongside my GEII studies, I founded DigitalExpress, my independent company dedicated to building custom websites, hardened full-stack platforms (.NET 10 / Blazor, React, FastAPI), and production AI assistants.'
+                  "En parallèle de mon cursus GEII, j'entreprends comme développeur web indépendant via DigitalExpress EI : cadrage client, devis, création de sites web, applications full-stack sécurisées (.NET 10 / Blazor, React, FastAPI) et refonte complète du portail national du ROF (Registre des Ostéopathes de France).",
+                  'Alongside my GEII degree, I run DigitalExpress as an independent web developer and entrepreneur: client discovery, quotes, custom websites, hardened full-stack platforms (.NET 10 / Blazor, React, FastAPI), and the flagship national rebuild for ROF (Registre des Ostéopathes de France).'
                 )}
               </p>
               <div className="grid grid-cols-3 gap-2 pt-1 font-mono">
                 <div className="rounded-md border border-hairline bg-paper p-3">
                   <div className="tabular-nums text-base font-bold text-pcb">2 996</div>
-                  <div className="text-[10px] text-muted">{t('Tests verts', 'Green tests')}</div>
+                  <div className="text-[10px] text-muted">{t('Tests ROF verts', 'Green ROF tests')}</div>
                 </div>
                 <div className="rounded-md border border-hairline bg-paper p-3">
                   <div className="tabular-nums text-base font-bold text-ink">487</div>
-                  <div className="text-[10px] text-muted">{t('Praticiens', 'Practitioners')}</div>
+                  <div className="text-[10px] text-muted">{t('Praticiens ROF', 'ROF practitioners')}</div>
                 </div>
                 <div className="rounded-md border border-hairline bg-paper p-3">
                   <div className="text-base font-bold text-copper">RGPD</div>
                   <div className="text-[10px] text-muted">{t('IA 0 PII', '0-PII AI')}</div>
                 </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                {[
+                  { src: '/media/digitalexpress-editor.webp', alt: 'ROF Editor' },
+                  { src: '/media/rof-blocs-texte-image.webp', alt: 'ROF Responsive Blocks' },
+                ].map((thumb) => (
+                  <div key={thumb.src} className="overflow-hidden rounded-lg border border-hairline bg-stage">
+                    <img
+                      src={thumb.src}
+                      alt={thumb.alt}
+                      loading="lazy"
+                      className="h-20 w-full object-cover object-top transition-transform duration-300 hover:scale-105"
+                    />
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -114,7 +152,7 @@ export const AtelierPage: React.FC = () => {
                 to="/projets/digitalexpress-plateforme-ia"
                 className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-pcb hover:underline"
               >
-                {t('Étude de cas DigitalExpress (.NET 10)', 'DigitalExpress (.NET 10) Case Study')}
+                {t('Projet ROF × DigitalExpress (.NET 10)', 'ROF × DigitalExpress (.NET 10) Case Study')}
                 <ArrowRight size={13} />
               </Link>
               <Link

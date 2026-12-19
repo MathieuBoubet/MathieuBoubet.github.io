@@ -917,6 +917,180 @@ const Lm35AnalogSim: React.FC = () => {
   );
 };
 
+/* ============================================================================
+ * 8. ESP32 WI-FI CSI — Radar Passif Présence & Fréquence Respiratoire (FFT)
+ * ========================================================================== */
+const WifiCsiBreathingSim: React.FC = () => {
+  const { t } = useLanguage();
+  const [roomState, setRoomState] = useState<'empty' | 'static' | 'motion'>('static');
+  const [bpm, setBpm] = useState(16);
+
+  const freqHz = bpm / 60;
+  const sigma = roomState === 'motion' ? 3.85 : roomState === 'static' ? 0.92 : 0.14;
+  const inBand = freqHz >= 0.1 && freqHz <= 0.5;
+
+  // Build SVG polyline points for the filtered respiration wave (20 s window)
+  const wavePts = Array.from({ length: 81 }, (_, i) => {
+    const x = 10 + (i / 80) * 300;
+    const tSec = (i / 80) * 16;
+    let yVal = 0;
+    if (roomState === 'static') {
+      yVal = Math.sin(2 * Math.PI * freqHz * tSec) * 28;
+    } else if (roomState === 'motion') {
+      yVal = Math.sin(2 * Math.PI * 1.15 * tSec) * 32 + Math.cos(2 * Math.PI * 0.4 * tSec) * 10;
+    } else {
+      yVal = Math.sin(i * 1.7) * 3.5;
+    }
+    const y = 46 - yVal;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+
+  // Build FFT spectrum bars from 6 to 30 BPM
+  const fftBins = Array.from({ length: 25 }, (_, i) => {
+    const binBpm = 6 + i;
+    const dist = Math.abs(binBpm - bpm);
+    let amp = 0.08;
+    if (roomState === 'static') {
+      amp = 0.08 + Math.exp(-(dist * dist) / 3.2) * 0.92;
+    } else if (roomState === 'motion') {
+      amp = 0.25 + ((i * 7) % 5) * 0.12;
+    } else {
+      amp = 0.06 + ((i * 3) % 4) * 0.025;
+    }
+    return { binBpm, amp };
+  });
+
+  return (
+    <div className="rounded-xl border border-hairline bg-surface p-5 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Radio size={16} className="text-pcb" />
+          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
+            {t(
+              'Simulateur · Radar Wi-Fi CSI (Butterworth 0,1–0,5 Hz & FFT)',
+              'Interactive Demo · Wi-Fi CSI Radar (0.1–0.5 Hz Butterworth & FFT)'
+            )}
+          </span>
+        </div>
+        <div className="flex rounded-md border border-hairline bg-paper p-0.5 font-mono text-[11px]">
+          {(
+            [
+              ['empty', t('Pièce vide', 'Empty')],
+              ['static', t('Présence immobile', 'Static Presence')],
+              ['motion', t('Mouvement', 'Motion')],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setRoomState(key)}
+              className={`rounded px-2.5 py-1 transition-colors ${
+                roomState === key ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="space-y-4">
+          <div className="rounded-lg border border-hairline bg-paper p-4">
+            <div className="mb-2 flex items-center justify-between font-mono text-xs">
+              <span className="text-muted">
+                {t('Fréquence respiratoire simulée (6–30 BPM)', 'Simulated breathing rate (6–30 BPM)')}
+              </span>
+              <span className="tabular-nums font-bold text-ink">
+                {bpm} BPM ({freqHz.toFixed(2)} Hz)
+              </span>
+            </div>
+            <input
+              type="range"
+              min={8}
+              max={28}
+              value={bpm}
+              disabled={roomState !== 'static'}
+              onChange={(e) => setBpm(Number(e.target.value))}
+              className="w-full accent-emerald-600 disabled:opacity-40"
+            />
+            <div className="mt-1 flex justify-between font-mono text-[10px] text-muted">
+              <span>8 BPM (0,13 Hz)</span>
+              <span>16 BPM (Repos)</span>
+              <span>28 BPM (0,47 Hz)</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 font-mono text-xs">
+            <div className="rounded-lg border border-hairline bg-paper p-3">
+              <div className="text-[10px] text-muted">{t('Écart-type σ CSI', 'CSI Std Dev σ')}</div>
+              <div className="mt-1 tabular-nums text-sm font-bold text-ink">{sigma.toFixed(2)}</div>
+            </div>
+            <div className="rounded-lg border border-hairline bg-paper p-3">
+              <div className="text-[10px] text-muted">{t('Sous-porteuses', 'Subcarriers')}</div>
+              <div className="mt-1 tabular-nums text-sm font-bold text-pcb">64 · 2,4 GHz</div>
+            </div>
+            <div className="rounded-lg border border-hairline bg-paper p-3">
+              <div className="text-[10px] text-muted">{t('Filtre', 'Bandpass')}</div>
+              <div className="mt-1 tabular-nums text-sm font-bold text-copper">
+                {inBand ? '0,1–0,5 Hz' : 'Hors bande'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between gap-3 rounded-lg border border-stage-border bg-stage p-4 font-mono text-xs text-[#F4F3EE]">
+          <div className="flex items-center justify-between border-b border-white/10 pb-2">
+            <span className="text-[11px] uppercase tracking-wider text-[#9CA8B6]">
+              {t('Bannière DSP Temps Réel', 'Live DSP Status Banner')}
+            </span>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                roomState === 'motion'
+                  ? 'bg-rose-500/20 text-rose-400'
+                  : roomState === 'static'
+                    ? 'bg-emerald-500/20 text-emerald-300'
+                    : 'bg-sky-500/20 text-sky-300'
+              }`}
+            >
+              {roomState === 'motion'
+                ? t('MOUVEMENT / PASSAGE', 'MOTION DETECTED')
+                : roomState === 'static'
+                  ? t(`PRÉSENCE · ${bpm} BPM`, `PRESENCE · ${bpm} BPM`)
+                  : t('PIÈCE VIDE', 'ROOM EMPTY')}
+            </span>
+          </div>
+
+          <svg viewBox="0 0 320 92" className="h-20 w-full rounded bg-[#0A0F18]">
+            <line x1="10" y1="46" x2="310" y2="46" stroke="#1E293B" strokeDasharray="3 3" />
+            <polyline
+              fill="none"
+              stroke={roomState === 'motion' ? '#F43F5E' : roomState === 'static' ? '#10B981' : '#38BDF8'}
+              strokeWidth="2.2"
+              points={wavePts}
+            />
+          </svg>
+
+          <div className="flex h-12 items-end gap-1 rounded bg-[#0A0F18] px-2 py-1.5">
+            {fftBins.map((b) => (
+              <div
+                key={b.binBpm}
+                className={`flex-1 rounded-t transition-all ${
+                  roomState === 'static' && Math.abs(b.binBpm - bpm) <= 1
+                    ? 'bg-emerald-400'
+                    : 'bg-amber-500/45'
+                }`}
+                style={{ height: `${Math.max(8, Math.round(b.amp * 100))}%` }}
+                title={`${b.binBpm} BPM`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const ProjectSimulator: React.FC<ProjectSimulatorProps> = ({ kind }) => {
   switch (kind) {
     case 'tokyo-photomos':
@@ -927,6 +1101,8 @@ export const ProjectSimulator: React.FC<ProjectSimulatorProps> = ({ kind }) => {
       return <Hb9cvPolarSim />;
     case 'graves-waterfall':
       return <GravesCivSim />;
+    case 'wifi-csi-breathing':
+      return <WifiCsiBreathingSim />;
     case 'aquastat-filter':
       return <AquaStatSim />;
     case 'enphase-gpu':

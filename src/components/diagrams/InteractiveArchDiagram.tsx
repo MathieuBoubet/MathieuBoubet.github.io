@@ -73,7 +73,7 @@ export const InteractiveArchDiagram: React.FC<InteractiveArchDiagramProps> = ({ 
   };
 
   return (
-    <div className="rounded-xl border border-hairline bg-surface p-4 sm:p-6">
+    <div className="relative z-0 isolate rounded-xl border border-hairline bg-surface p-4 sm:p-6">
       {/* Header */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -95,7 +95,7 @@ export const InteractiveArchDiagram: React.FC<InteractiveArchDiagramProps> = ({ 
         >
           {/* SVG Signal Flow Edges */}
           <svg
-            className="pointer-events-none absolute inset-0 h-full w-full"
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full"
             viewBox={`0 0 ${diagram.width} ${diagram.height}`}
           >
             <defs>
@@ -134,7 +134,6 @@ export const InteractiveArchDiagram: React.FC<InteractiveArchDiagramProps> = ({ 
               let y2 = to.y;
 
               if (Math.abs(from.x - to.x) < 40) {
-                // Vertical connection
                 x1 = from.x;
                 x2 = to.x;
                 if (to.y > from.y) {
@@ -151,6 +150,8 @@ export const InteractiveArchDiagram: React.FC<InteractiveArchDiagramProps> = ({ 
 
               const mx = (x1 + x2) / 2;
               const my = (y1 + y2) / 2;
+              const isTightHoriz = Math.abs(x2 - x1) < 58 && Math.abs(y2 - y1) < 20;
+              const labelY = isTightHoriz ? Math.max(18, Math.min(from.top, to.top) - 22) : my;
               const color = edge.tone === 'copper' ? '#D97706' : '#059669';
               const marker = edge.tone === 'copper' ? 'url(#arrow-copper)' : 'url(#arrow-pcb)';
 
@@ -165,27 +166,78 @@ export const InteractiveArchDiagram: React.FC<InteractiveArchDiagramProps> = ({ 
                     className="arch-flow"
                     markerEnd={marker}
                   />
-                  {edge.label && (
-                    <g transform={`translate(${mx}, ${my})`}>
-                      <rect
-                        x={-(edge.label.length * 3.2 + 8)}
-                        y={-9}
-                        width={edge.label.length * 6.4 + 16}
-                        height={17}
-                        rx={4}
-                        fill="rgb(var(--color-surface))"
-                        stroke="rgb(var(--color-hairline))"
-                        strokeWidth="0.9"
-                      />
-                      <text
-                        textAnchor="middle"
-                        y={2.5}
-                        className="fill-muted font-mono text-[9.5px]"
-                      >
-                        {edge.label}
-                      </text>
-                    </g>
+                  {edge.label && isTightHoriz && (
+                    <line
+                      x1={mx}
+                      y1={labelY + 9}
+                      x2={mx}
+                      y2={my}
+                      stroke={color}
+                      strokeWidth={1}
+                      strokeOpacity={0.4}
+                      strokeDasharray="2 2"
+                    />
                   )}
+                </g>
+              );
+            })}
+          </svg>
+
+          {/* Elevated Edge Labels (always above cards, never clipped) */}
+          <svg
+            className="pointer-events-none absolute inset-0 z-30 h-full w-full"
+            viewBox={`0 0 ${diagram.width} ${diagram.height}`}
+          >
+            {diagram.edges.map((edge, idx) => {
+              if (!edge.label) return null;
+              const from = getNodeCenter(edge.from);
+              const to = getNodeCenter(edge.to);
+
+              let x1 = from.right;
+              let y1 = from.y;
+              let x2 = to.left;
+              let y2 = to.y;
+
+              if (Math.abs(from.x - to.x) < 40) {
+                x1 = from.x;
+                x2 = to.x;
+                if (to.y > from.y) {
+                  y1 = from.bottom;
+                  y2 = to.top;
+                } else {
+                  y1 = from.top;
+                  y2 = to.bottom;
+                }
+              } else if (to.x < from.x) {
+                x1 = from.left;
+                x2 = to.right;
+              }
+
+              const mx = (x1 + x2) / 2;
+              const my = (y1 + y2) / 2;
+              const isTightHoriz = Math.abs(x2 - x1) < 58 && Math.abs(y2 - y1) < 20;
+              const labelY = isTightHoriz ? Math.max(18, Math.min(from.top, to.top) - 22) : my;
+              const pillW = edge.label.length * 6.2 + 14;
+
+              return (
+                <g key={`lbl-${edge.from}-${edge.to}-${idx}`} transform={`translate(${mx}, ${labelY})`}>
+                  <rect
+                    x={-pillW / 2}
+                    y={-9}
+                    width={pillW}
+                    height={17}
+                    rx={4}
+                    fill="rgb(var(--color-surface))"
+                    stroke="rgb(var(--color-hairline))"
+                    strokeWidth="0.9"
+                  />
+                  <text
+                    textAnchor="middle"
+                    y={2.8}
+                    className="fill-muted font-mono text-[9.5px]"
+                  >
+                    {edge.label}
+                  </text>
                 </g>
               );
             })}

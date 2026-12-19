@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#111C33"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="680" fill="url(#bg)"/>
+  <rect width="1200" height="680" fill="url(#grid)" opacity="0.7"/>
+  <rect x="0" y="0" width="1200" height="5" fill="#10B981"/>
+
+  <!-- Header -->
+  <text x="48" y="54" fill="#10B981" font-family="Consolas, monospace" font-size="14" font-weight="bold" letter-spacing="2">BUT3 GEII S5 · ARCHITECTURE SYSTÈME IOT BASSE CONSOMMATION</text>
+  <text x="48" y="88" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="bold">Station Météo &amp; CO₂ — STM32F042 / LoRa 434 MHz / MQTT / Node-RED</text>
+
+  <!-- Node 1: I2C Sensors -->
+  <rect x="48" y="140" width="248" height="310" rx="14" fill="#0F172A" stroke="#10B981" stroke-width="2"/>
+  <rect x="48" y="140" width="248" height="38" rx="14" fill="#064E3B"/>
+  <text x="68" y="164" fill="#A7F3D0" font-family="Consolas, monospace" font-size="13" font-weight="bold">BUS I2C1 · 100 kHz PARTAGÉ</text>
+
+  <rect x="66" y="196" width="212" height="104" rx="10" fill="#16233D" stroke="#334155" stroke-width="1.5"/>
+  <text x="82" y="220" fill="#10B981" font-family="Consolas, monospace" font-size="12" font-weight="bold">BME280 · 0x77</text>
+  <text x="82" y="242" fill="#E2E8F0" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold">Temp · Pression · RH</text>
+  <text x="82" y="264" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">Filtre IIR 16 · Forced mode</text>
+  <text x="82" y="284" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">Compensation calib. NVM</text>
+
+  <rect x="66" y="318" width="212" height="114" rx="10" fill="#16233D" stroke="#334155" stroke-width="1.5"/>
+  <text x="82" y="342" fill="#38BDF8" font-family="Consolas, monospace" font-size="12" font-weight="bold">SCD30 NDIR · 0x61</text>
+  <text x="82" y="364" fill="#E2E8F0" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold">Capteur CO₂ Optique</text>
+  <text x="82" y="386" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">Double canal IR 4,26 µm</text>
+  <text x="82" y="406" fill="#38BDF8" font-family="Consolas, monospace" font-size="11.5">6× CRC-8 (poly 0x31) OK</text>
+
+  <!-- Node 2: STM32 -->
+  <rect x="356" y="140" width="260" height="310" rx="14" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="356" y="140" width="260" height="38" rx="14" fill="#0C4A6E"/>
+  <text x="376" y="164" fill="#BAE6FD" font-family="Consolas, monospace" font-size="13" font-weight="bold">STM32 NUCLEO-F042K6</text>
+
+  <text x="376" y="208" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold">ARM Cortex-M0 · Keil HAL</text>
+  <text x="376" y="232" fill="#94A3B8" font-family="Consolas, monospace" font-size="12">Build ARMCLANG : 0 err / 0 warn</text>
+
+  <rect x="374" y="252" width="224" height="84" rx="10" fill="#16233D" stroke="#334155" stroke-width="1.5"/>
+  <text x="388" y="274" fill="#F59E0B" font-family="Consolas, monospace" font-size="12" font-weight="bold">GESTION ÉNERGÉTIQUE</text>
+  <text x="388" y="296" fill="#E2E8F0" font-family="Consolas, monospace" font-size="12">Mode SLEEP + réveil TIM2 (10 s)</text>
+  <text x="388" y="318" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">Bilan comparé Sleep vs Standby</text>
+
+  <rect x="374" y="350" width="224" height="82" rx="10" fill="#16233D" stroke="#334155" stroke-width="1.5"/>
+  <text x="388" y="372" fill="#10B981" font-family="Consolas, monospace" font-size="12" font-weight="bold">TRAME BINAIRE 37 OCTETS</text>
+  <text x="388" y="394" fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">[ID | Float32 IEEE-754 × 5]</text>
+  <text x="388" y="416" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">SPI1 → SX1276 · Duty &lt; 1%</text>
+
+  <!-- Node 3: LoRa RFM95 -->
+  <rect x="676" y="140" width="212" height="310" rx="14" fill="#0F172A" stroke="#F59E0B" stroke-width="2"/>
+  <rect x="676" y="140" width="212" height="38" rx="14" fill="#78350F"/>
+  <text x="694" y="164" fill="#FDE68A" font-family="Consolas, monospace" font-size="13" font-weight="bold">RADIO LORA · 434 MHz</text>
+
+  <text x="694" y="208" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold">RFM95 / SX1276</text>
+  <text x="694" y="232" fill="#F59E0B" font-family="Consolas, monospace" font-size="12">ISM 434 MHz · ETSI &lt; 1%</text>
+
+  <!-- Antenna wave graphic -->
+  <line x1="782" y1="342" x2="782" y2="270" stroke="#F59E0B" stroke-width="3"/>
+  <circle cx="782" cy="268" r="5" fill="#F59E0B"/>
+  <path d="M 756 290 A 30 30 0 0 1 756 250" fill="none" stroke="#F59E0B" stroke-width="2" opacity="0.8"/>
+  <path d="M 808 290 A 30 30 0 0 0 808 250" fill="none" stroke="#F59E0B" stroke-width="2" opacity="0.8"/>
+  <path d="M 740 302 A 48 48 0 0 1 740 238" fill="none" stroke="#F59E0B" stroke-width="1.5" opacity="0.45"/>
+  <path d="M 824 302 A 48 48 0 0 0 824 238" fill="none" stroke="#F59E0B" stroke-width="1.5" opacity="0.45"/>
+
+  <rect x="694" y="362" width="176" height="70" rx="10" fill="#16233D" stroke="#334155" stroke-width="1.5"/>
+  <text x="708" y="384" fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">Modulation CSS LoRa</text>
+  <text x="708" y="404" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">Passerelle Gateway</text>
+  <text x="708" y="422" fill="#F59E0B" font-family="Consolas, monospace" font-size="11.5">RSSI / SNR monitorés</text>
+
+  <!-- Node 4: MQTT + Node-RED -->
+  <rect x="944" y="140" width="212" height="310" rx="14" fill="#0F172A" stroke="#A855F7" stroke-width="2"/>
+  <rect x="944" y="140" width="212" height="38" rx="14" fill="#4C1D95"/>
+  <text x="962" y="164" fill="#DDD6FE" font-family="Consolas, monospace" font-size="13" font-weight="bold">MQTT &amp; NODE-RED</text>
+
+  <text x="962" y="208" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold">Mosquitto Broker</text>
+  <text x="962" y="232" fill="#C4B5FD" font-family="Consolas, monospace" font-size="12">Topic: device_18/#</text>
+
+  <rect x="962" y="256" width="176" height="176" rx="10" fill="#16233D" stroke="#334155" stroke-width="1.5"/>
+  <text x="976" y="280" fill="#10B981" font-family="Consolas, monospace" font-size="11.5" font-weight="bold">DASHBOARD LIVE</text>
+  <text x="976" y="306" fill="#E2E8F0" font-family="Consolas, monospace" font-size="12">T°C : 21.4 °C</text>
+  <text x="976" y="328" fill="#E2E8F0" font-family="Consolas, monospace" font-size="12">RH% : 48.2 %</text>
+  <text x="976" y="350" fill="#E2E8F0" font-family="Consolas, monospace" font-size="12">P   : 1014 hPa</text>
+  <text x="976" y="372" fill="#38BDF8" font-family="Consolas, monospace" font-size="12">CO₂ : 612 ppm</text>
+  <text x="976" y="408" fill="#94A3B8" font-family="Consolas, monospace" font-size="10.5">Décodage IEEE-754 JS</text>
+
+  <!-- Connecting arrows -->
+  <line x1="296" y1="295" x2="352" y2="295" stroke="#10B981" stroke-width="2.5" marker-end="url(#arr-g)"/>
+  <text x="303" y="283" fill="#10B981" font-family="Consolas, monospace" font-size="11" font-weight="bold">I2C1</text>
+
+  <line x1="616" y1="295" x2="672" y2="295" stroke="#38BDF8" stroke-width="2.5" marker-end="url(#arr-b)"/>
+  <text x="625" y="283" fill="#38BDF8" font-family="Consolas, monospace" font-size="11" font-weight="bold">SPI1</text>
+
+  <line x1="888" y1="295" x2="940" y2="295" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arr-a)"/>
+  <text x="893" y="283" fill="#F59E0B" font-family="Consolas, monospace" font-size="11" font-weight="bold">RF 434</text>
+
+  <!-- Bottom Frame Anatomy Bar -->
+  <rect x="48" y="492" width="1108" height="136" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <text x="72" y="522" fill="#94A3B8" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">ANATOMIE DE LA TRAME LORA (37 OCTETS) — INTÉGRITÉ CRC-8 &amp; CYCLE VEILLE/RÉVEIL</text>
+
+  <rect x="72" y="542" width="145" height="58" rx="8" fill="#1E293B" stroke="#10B981" stroke-width="1.5"/>
+  <text x="86" y="566" fill="#10B981" font-family="Consolas, monospace" font-size="12" font-weight="bold">HEADER · ID</text>
+  <text x="86" y="586" fill="#CBD5E1" font-family="Consolas, monospace" font-size="11">device_18</text>
+
+  <rect x="229" y="542" width="195" height="58" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="243" y="566" fill="#38BDF8" font-family="Consolas, monospace" font-size="12" font-weight="bold">BME280 · 12 B</text>
+  <text x="243" y="586" fill="#CBD5E1" font-family="Consolas, monospace" font-size="11">T, P, RH (IEEE-754)</text>
+
+  <rect x="436" y="542" width="215" height="58" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="450" y="566" fill="#38BDF8" font-family="Consolas, monospace" font-size="12" font-weight="bold">SCD30 NDIR · 12 B</text>
+  <text x="450" y="586" fill="#CBD5E1" font-family="Consolas, monospace" font-size="11">CO₂, T, RH (6× CRC-8)</text>
+
+  <rect x="663" y="542" width="225" height="58" rx="8" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="677" y="566" fill="#F59E0B" font-family="Consolas, monospace" font-size="12" font-weight="bold">SYNC &amp; TIM2 · 10 s</text>
+  <text x="677" y="586" fill="#CBD5E1" font-family="Consolas, monospace" font-size="11">Sleep IRQ · ETSI &lt; 1%</text>
+
+  <rect x="900" y="542" width="232" height="58" rx="8" fill="#1E293B" stroke="#A855F7" stroke-width="1.5"/>
+  <text x="914" y="566" fill="#C4B5FD" font-family="Consolas, monospace" font-size="12" font-weight="bold">PASSERELLE MQTT</text>
+  <text x="914" y="586" fill="#CBD5E1" font-family="Consolas, monospace" font-size="11">Mosquitto → Node-RED</text>
+</svg>

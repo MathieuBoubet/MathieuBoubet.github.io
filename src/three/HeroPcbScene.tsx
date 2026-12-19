@@ -41,7 +41,7 @@ const HeroPcbScene: React.FC = () => {
         enableShadows: true,
       });
     } catch {
-      setWebglFailed(true);
+      queueMicrotask(() => setWebglFailed(true));
       return;
     }
 

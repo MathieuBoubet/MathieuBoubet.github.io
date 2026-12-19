@@ -16,12 +16,10 @@ const navItems = [
 export const Navbar: React.FC = () => {
   const { lang, setLang, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname, location.search]);
+  const routeKey = `${location.pathname}${location.search}`;
+  const [openRouteKey, setOpenRouteKey] = useState<string | null>(null);
+  const mobileOpen = openRouteKey === routeKey;
 
   useEffect(() => {
     if (mobileOpen) {
@@ -129,7 +127,7 @@ export const Navbar: React.FC = () => {
           {/* Mobile Hamburger */}
           <button
             type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
+            onClick={() => setOpenRouteKey((prev) => (prev === routeKey ? null : routeKey))}
             className="flex h-9 w-9 items-center justify-center rounded-md border border-hairline bg-surface text-ink lg:hidden"
             aria-label={mobileOpen ? t('Fermer le menu', 'Close menu') : t('Ouvrir le menu', 'Open menu')}
             aria-expanded={mobileOpen}

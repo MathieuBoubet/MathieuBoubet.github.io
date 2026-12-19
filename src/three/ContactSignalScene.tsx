@@ -23,7 +23,7 @@ const ContactSignalScene: React.FC = () => {
         enableShadows: false,
       });
     } catch {
-      setWebglFailed(true);
+      queueMicrotask(() => setWebglFailed(true));
       return;
     }
 

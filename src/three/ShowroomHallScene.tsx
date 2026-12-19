@@ -124,7 +124,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
         enableShadows: true,
       });
     } catch {
-      setWebglFailed(true);
+      queueMicrotask(() => setWebglFailed(true));
       return;
     }
 

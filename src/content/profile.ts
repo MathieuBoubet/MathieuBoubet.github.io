@@ -37,8 +37,8 @@ export const profile = {
       label: { fr: 'PTUT Fiabilité Brasures · 100k Monte-Carlo & PyVISA', en: 'Solder Reliability PTUT · 100k Monte-Carlo & PyVISA' },
     },
     {
-      value: 'DigitalExpress',
-      label: { fr: 'Entreprise Web & IA · .NET 10 / Blazor · 2 996 tests', en: 'Web & AI Venture · .NET 10 / Blazor · 2,996 Tests' },
+      value: 'ROF × DigitalExpress',
+      label: { fr: 'Développeur Web & Entrepreneur · .NET 10 / Blazor · 2 996 tests', en: 'Web Developer & Founder · .NET 10 / Blazor · 2,996 Tests' },
     },
     {
       value: 'RF & Labo',
@@ -50,7 +50,7 @@ export const profile = {
     'Laboratoire IMS · Fiabilité',
     'IUT de Bordeaux · GEII ESE',
     'DU Intelligence Artificielle',
-    'DigitalExpress EI',
+    'ROF × DigitalExpress EI',
     'MAIF · Use Case IA',
     'Habilitation Radioamateur',
     'KiCad · STM32 · ESP32 · .NET 10 · PyTorch',

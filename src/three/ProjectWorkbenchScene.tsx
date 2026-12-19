@@ -24,6 +24,13 @@ import {
   buildRafaleSlrModel,
   buildSolarGpuControlModel,
 } from './models/specialtyModels';
+import {
+  buildMarketTickerModel,
+  buildRepairBenchModel,
+  buildRlGridModel,
+  buildVnaAnalyzerModel,
+  buildWifiCsiRadarModel,
+} from './models/expansionModels';
 import type { Model3DKind } from '../content/projects/schema';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -48,6 +55,12 @@ function buildDetailedArtifact(kind: Model3DKind, accentNum: number): Procedural
       return buildHb9cvAntennaModel(m);
     case 'sdr-radar':
       return buildSdrGravesModel(m);
+    case 'wifi-csi':
+      return buildWifiCsiRadarModel(m);
+    case 'vna-analyzer':
+      return buildVnaAnalyzerModel(m);
+    case 'repair-bench':
+      return buildRepairBenchModel(m);
     case 'iot-aquastat':
       return buildAquaStatCabinetModel(m);
     case 'iot-lora':
@@ -66,6 +79,10 @@ function buildDetailedArtifact(kind: Model3DKind, accentNum: number): Procedural
       return buildRafaleSlrModel(m);
     case 'ai-vision':
       return buildAiVisionPipelineModel(m);
+    case 'rl-grid':
+      return buildRlGridModel(m);
+    case 'market-ticker':
+      return buildMarketTickerModel(m);
     case 'cloud-fullstack':
     default:
       return buildCloudStackModel(m);
@@ -100,7 +117,7 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
         enableShadows: true,
       });
     } catch {
-      setWebglFailed(true);
+      queueMicrotask(() => setWebglFailed(true));
       return;
     }
 

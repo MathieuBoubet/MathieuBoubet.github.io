@@ -20,27 +20,27 @@ export const journeyItems: JourneyItem[] = [
     period: '2025 — 2026',
     location: { fr: 'Bordeaux · Entreprise Individuelle', en: 'Bordeaux · Independent Venture' },
     role: {
-      fr: 'Fondateur & Développeur Full-Stack / IA',
-      en: 'Founder & Full-Stack / AI Engineer',
+      fr: 'Entrepreneur & Développeur Web Full-Stack / IA',
+      en: 'Entrepreneur & Full-Stack Web / AI Developer',
     },
-    org: { fr: 'DigitalExpress — Création Web & Solutions IA', en: 'DigitalExpress — Web Engineering & AI Solutions' },
+    org: { fr: 'DigitalExpress EI · Projet phare ROF (Registre des Ostéopathes de France)', en: 'DigitalExpress Venture · Flagship ROF National Platform' },
     badge: 'Entrepreneur',
     summary: {
-      fr: "Création de ma propre entreprise dédiée à la conception de sites web, d'applications métier complètes et d'assistants IA sur mesure.",
-      en: 'Founded my own venture dedicated to building custom websites, production full-stack business platforms, and tailored AI assistants.',
+      fr: "Création et pilotage de mon entreprise individuelle dédiée au développement web, aux plateformes métier sur mesure et aux solutions IA — avec pour contrat phare la refonte complète du portail national du ROF.",
+      en: 'Founded and operate my own independent venture building websites, custom full-stack platforms, and AI integrations — highlighted by the full national platform rebuild for ROF (Registre des Ostéopathes de France).',
     },
     details: {
       fr: [
-        'Conception et livraison d’une plateforme nationale complète en .NET 10 / C# / Blazor Server (Clean Architecture) pour 487 praticiens.',
-        'Migration de bases historiques Microsoft Access (.mdb) vers SQL Server de production, paiements Stripe fractionnés et carte interactive géocodée.',
+        'Refonte intégrale pour le ROF (Registre des Ostéopathes de France, 487 praticiens, 31 institutions) en .NET 10 / C# / Blazor Server (Clean Architecture).',
+        'Migration de bases historiques Microsoft Access (.mdb) vers SQL Server de production, paiements Stripe fractionnés, éditeur de blocs riches et carte interactive géocodée.',
         'Intégration d’un assistant back-office IA Gemini SSE multi-modèles avec audit RGPD-safe sans PII et 2 996 tests automatisés verts.',
-        'Gestion complète du cycle client : cahier des charges, architecture, sécurité (bcrypt, anti-XSS, HSTS), déploiement et maintenance.',
+        'Pilotage entrepreneurial complet : prospection, devis, cahier des charges, relation client, sécurité (bcrypt, anti-XSS, HSTS), déploiement et maintenance.',
       ],
       en: [
-        'Architected and delivered a full national .NET 10 / C# / Blazor Server platform (Clean Architecture) serving 487 practitioners.',
-        'Migrated legacy Microsoft Access (.mdb) databases to production SQL Server, integrated installment Stripe billing and interactive maps.',
+        'Full national rebuild for ROF (Registre des Ostéopathes de France, 487 practitioners, 31 institutions) in .NET 10 / C# / Blazor Server (Clean Architecture).',
+        'Migrated legacy Microsoft Access (.mdb) databases to production SQL Server, integrated installment Stripe billing, custom block editor, and interactive maps.',
         'Built a multi-model Gemini SSE back-office AI assistant with GDPR-safe PII redaction and 2,996 passing automated tests.',
-        'End-to-end client delivery: specifications, security hardening (bcrypt, anti-XSS, HSTS), deployment, and lifecycle maintenance.',
+        'End-to-end founder ownership: client discovery, quotes, specifications, security hardening (bcrypt, anti-XSS, HSTS), deployment, and maintenance.',
       ],
     },
     proofSlug: 'digitalexpress-plateforme-ia',
@@ -48,14 +48,14 @@ export const journeyItems: JourneyItem[] = [
   {
     id: 'ptut-ims',
     group: 'experience',
-    period: 'Nov 2026 — Fév 2027',
+    period: 'Nov — Déc 2026',
     location: { fr: 'Laboratoire IMS · Talence (Partenariat Aéronautique)', en: 'IMS Laboratory · Bordeaux (Aerospace Partnership)' },
     role: {
       fr: 'Projet Tutoré BUT3 — Instrumentation & Fiabilité Hardware',
       en: 'BUT3 Capstone — Instrumentation & Hardware Reliability',
     },
     org: { fr: 'Laboratoire IMS (Équipe Fiabilité)', en: 'IMS Laboratory (Reliability Team)' },
-    badge: 'En cours',
+    badge: 'Terminé',
     summary: {
       fr: 'Modélisation électrique, optimisation Monte-Carlo (100 000 cartes) et banc logiciel PyVISA portable pour le monitoring in-situ de joints de brasure (−55/+180 °C).',
       en: 'Electrical modeling, 100,000-board Monte-Carlo optimization, and zero-install portable PyVISA instrumentation suite for in-situ solder joint monitoring (−55/+180 °C).',
@@ -153,17 +153,17 @@ export const journeyItems: JourneyItem[] = [
     },
     details: {
       fr: [
-        'Diagnostic de cartes non documentées : mesures de continuité, recherche de courts-circuits, lecture de datasheets et schémas constructeurs.',
-        'Remplacement de composants CMS et traversants à la station à air chaud et au fer à souder de précision.',
+        'Conception d’un programmateur SPI Flash 1,8 V sur ESP32 (ponts diviseurs 1 kΩ / 1,2 kΩ) pour lecture/flash d’EEPROM VBIOS SOIC-8 (GTX 1650 SUPER).',
+        'Diagnostic fin sur cartes mères AM5 (pinout LGA 1718 / MBA_DATA[14]), cartes graphiques (GTX 1050 Ti AFOX + validation GPU-Z) et consoles (PS4 Slim FW 9.00, analyse SMART).',
         'Restauration complète d’un flipper électromécanique Bally 1992 (The Addams Family) à partir des schémas WPC d’époque.',
       ],
       en: [
-        'Undocumented board diagnostics: continuity tracing, short-circuit isolation, datasheet analysis, and vintage schematic reading.',
-        'SMD and through-hole component replacement using hot-air rework station and precision soldering tools.',
+        'Built a custom 1.8V SPI Flash programmer on ESP32 (1 kΩ / 1.2 kΩ dividers) for SOIC-8 GPU VBIOS recovery (GTX 1650 SUPER).',
+        'Component-level diagnostics on AM5 motherboards (LGA 1718 pinout / MBA_DATA[14]), GPUs (AFOX GTX 1050 Ti verified on GPU-Z), and consoles (PS4 Slim FW 9.00, SMART analysis).',
         'Complete restoration of a 1992 Bally The Addams Family pinball machine using original WPC electrical schematics.',
       ],
     },
-    proofSlug: 'flipper-addams-family',
+    proofSlug: 'programmateur-spi-esp32-paillasse',
   },
   // EDUCATION
   {
@@ -184,11 +184,11 @@ export const journeyItems: JourneyItem[] = [
     details: {
       fr: [
         'DUT validé au S4 : Stage Tokyo 16,08/20 · SAE4 Radiogoniomètre 17,00/20 · Portfolio 17,00/20 · S1 Top 13 % (12/93).',
-        'Projets majeurs : PTUT Labo IMS, PCB CMS JRC_MJ + simavr, Station Météo STM32/LoRa, SDR IC-705/GRAVES, Radiogoniomètre HB9CV, Robot Sumo, Kart à Hélice.',
+        'Projets majeurs : PTUT Labo IMS, PCB CMS JRC_MJ + simavr, Station Météo STM32/LoRa, SDR IC-705/GRAVES, VNA .s1p, Maintenance AMDEC/FTA, Packaging microélectronique, Radiogoniomètre HB9CV, Robot Sumo, Kart à Hélice.',
       ],
       en: [
         'DUT completed at S4: UTokyo Internship 16.08/20 · S4 RF Direction Finder 17.00/20 · Portfolio 17.00/20 · S1 Top 13% (12/93).',
-        'Flagship projects: IMS Lab Capstone, JRC_MJ SMD PCB + simavr, STM32 LoRa Weather Station, IC-705/GRAVES SDR, HB9CV RF Finder, Sumo Robot.',
+        'Flagship projects: IMS Lab Capstone, JRC_MJ SMD PCB + simavr, STM32 LoRa Weather Station, IC-705/GRAVES SDR, VNA .s1p RF modeling, FMEA/FTA Maintenance, Microelectronic Packaging, HB9CV RF Finder, Sumo Robot.',
       ],
     },
   },
@@ -299,14 +299,14 @@ export const interestsList: InterestItem[] = [
     id: 'web-entrepreneurship',
     kind: 'PRO',
     image: '/media/digitalexpress-editor.webp',
-    title: { fr: 'Développement Web & DigitalExpress', en: 'Web Engineering & DigitalExpress' },
+    title: { fr: 'Développement Web & Entrepreneuriat (ROF / DigitalExpress)', en: 'Web Engineering & Entrepreneurship (ROF / DigitalExpress)' },
     summary: {
-      fr: 'Création de mon entreprise dédiée aux sites web, applications full-stack (.NET 10 / React) et intégrations IA.',
-      en: 'Running my own independent business building websites, full-stack apps (.NET 10 / React), and AI integrations.',
+      fr: 'Développeur web indépendant & entrepreneur : création de sites web, portail national ROF (.NET 10 / Blazor) et intégrations IA.',
+      en: 'Independent web developer & founder: custom websites, ROF national platform (.NET 10 / Blazor), and AI integrations.',
     },
     detail: {
-      fr: "Fonder DigitalExpress m'a appris à dépasser le simple prototype : architecture propre, sécurité, tests automatisés (2 996 tests sur un portail national), relation client et respect d'engagements de production.",
-      en: 'Running DigitalExpress pushed me well past prototypes into clean architecture, security hardening, automated test suites (2,996 tests on a national portal), client management, and production ownership.',
+      fr: "Fonder DigitalExpress EI et livrer la refonte complète du ROF (Registre des Ostéopathes de France) m'a appris à dépasser le prototype : prospection, cadrage client, architecture propre, sécurité, 2 996 tests automatisés et responsabilité de mise en production.",
+      en: 'Founding DigitalExpress and delivering the full ROF national portal pushed me far past prototypes into client discovery, clean architecture, security hardening, 2,996 automated tests, and production ownership.',
     },
   },
   {

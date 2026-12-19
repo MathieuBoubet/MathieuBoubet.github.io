@@ -1,32 +1,32 @@
 # Portfolio — Mathieu Boubet
 
-Portfolio d'ingénierie interactif (Électronique Embarquée, PCB 4 couches, Radiofréquence/SDR, Fiabilité, IA & Développement Web) conçu pour **PC et mobile** et hébergé directement sur **GitHub Pages** (`https://mathieuboubet.github.io/`).
+Portfolio d'ingénierie interactif (**Électronique Embarquée, PCB 4 couches, Radiofréquence/SDR, Fiabilité, IA & Entrepreneuriat Web**) conçu pour **PC et mobile** et hébergé sur **GitHub Pages** (`https://mathieuboubet.github.io/`).
 
-## Stack Technique
-- **React 19 + TypeScript + Vite 7 + React Router** (avec pré-génération statique de toutes les routes pour GitHub Pages sans erreur 404)
-- **Tailwind CSS** — Direction artistique *Precision Hardware Lab* (mode clair papier technique + mode sombre paillasse + scènes 3D obsidienne)
-- **Three.js (Vanilla, lazy-loaded par scène)** — PCB 4 couches éclaté en 3D, banc d'essai rotatif 3D (8 modèles matériels/systèmes procéduraux), signal RF harmonique 3D
-- **Explications interactives** — Schémas d'architecture SVG cliquables (Inspecteur) + 7 simulateurs techniques live
+## Stack & Fonctionnalités
+- **React 19 + TypeScript 5.9 + Vite 7 + React Router 7** — pré-génération statique de toutes les routes (`STATIC_ROUTES` dans `vite.config.ts`) + `404.html` + `.nojekyll` pour GitHub Pages sans erreur 404.
+- **Tailwind CSS 3** — Direction artistique *Precision Hardware Lab*, bilingue **FR / EN** et **mode clair / sombre**.
+- **Three.js 0.187 (procédural PBR, lazy-loaded par vue)** :
+  - **PCB 4 couches éclaté 3D** interactif sur la page d'accueil (`HeroPcbScene.tsx`).
+  - **Hall Atelier 3D officiel** (`ShowroomHallScene.tsx`) avec 4 baies de pôles cliquables, éclairage central avec ombres et 5 objets personnels ouvrant des modales dédiées.
+  - **20 modèles 3D PBR procéduraux** dédiés sur plateau tournant (`ProjectWorkbenchScene.tsx`) : bioélectronique UTokyo, enceinte thermique IMS, PCB CMS JRC_MJ, antenne HB9CV 144 MHz, radar GRAVES / IC-705, radar passif Wi-Fi CSI ESP32, VNA Planar TR1300/1, paillasse micro-soudure & SPI 1,8 V, armoire AquaStat IP67, station STM32 LoRa, robot Sumo, kart à hélice, RTX Founders Edition solaire, flipper Bally WPC, thermomètre LM35, Rafale SLR, réseau neuronal 3D, grille Deep RL, terminal marché API et diorama Full-Stack ROF / DigitalExpress.
+  - **Scène signal RF harmonique 3D** sur la page Contact (`ContactSignalScene.tsx`).
+- **24 études de cas complètes** réparties en 4 pôles, chacune dotée d'un **schéma d'architecture SVG interactif** (Inspecteur cliquable), d'une galerie optimisée WebP et de **8 simulateurs techniques live** (PhotoMOS UTokyo, PTUT Brasures IMS, Diagramme polaire HB9CV, Waterfall GRAVES, Radar Wi-Fi CSI Respiration, Filtre anti-vagues AquaStat, Asservissement solaire Enphase ↔ GPU, Comparateurs LM35).
 
 ## Commandes
 ```bash
 npm install
 npm run dev      # Serveur de développement local
+npm run lint     # Vérification ESLint (0 erreur)
 npm run build    # Vérification TypeScript + build de production + routes statiques GitHub Pages
 npm run preview  # Prévisualisation du build de production
 ```
 
-## Ajouter un nouveau projet en 1 minute
-1. Dépose une image (ou lance `node scripts/optimize-media.mjs`) dans `public/media/`.
-2. Ajoute une entrée typée `ProjectEntry` dans le pôle correspondant sous `src/content/projects/` :
+## Ajouter un nouveau projet
+1. Optimise les médias en `.webp` (ou `.svg`) dans `public/media/` et les éventuels PDF dans `public/docs/<slug>/`.
+2. Ajoute une entrée typée `ProjectEntry` (FR + EN) dans le fichier du pôle correspondant sous `src/content/projects/` :
    - `hardwareAndReliability.ts`
    - `rfAndTelecom.ts`
    - `embeddedAndIot.ts`
    - `aiAndSoftware.ts`
-3. Ajoute le slug dans `STATIC_ROUTES` de `vite.config.ts` pour la pré-génération GitHub Pages.
-4. `git push` → le workflow `.github/workflows/deploy.yml` compile et publie automatiquement sur GitHub Pages.
-
-## Déploiement sur dépôt racine (`https://mathieuboubet.github.io/`)
-1. Crée (ou renomme) ton dépôt GitHub en **`MathieuBoubet.github.io`**.
-2. Pousse ce projet sur `main` ou `master`.
-3. Dans **Settings → Pages → Build and deployment**, sélectionne **Source : GitHub Actions**.
+3. Ajoute `'projets/<slug>'` dans `STATIC_ROUTES` de `vite.config.ts`.
+4. `git push` → `.github/workflows/deploy.yml` compile et publie automatiquement sur `https://mathieuboubet.github.io/`.

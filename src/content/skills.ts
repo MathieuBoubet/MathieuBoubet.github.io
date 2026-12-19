@@ -40,7 +40,8 @@ export const skillPillars: SkillPillar[] = [
     evidence: [
       { slug: 'stage-tokyo-tft', label: { fr: 'PCB 4L UTokyo V3.1', en: 'UTokyo 4L PCB V3.1' } },
       { slug: 'ptut-ims-brasures', label: { fr: 'PTUT Labo IMS (100k MC)', en: 'IMS Lab PTUT (100k MC)' } },
-      { slug: 'digitalexpress-plateforme-ia', label: { fr: 'DigitalExpress .NET 10 + IA', en: 'DigitalExpress .NET 10 + AI' } },
+      { slug: 'digitalexpress-plateforme-ia', label: { fr: 'ROF × DigitalExpress (.NET 10)', en: 'ROF × DigitalExpress (.NET 10)' } },
+      { slug: 'packaging-encres-microelectronique', label: { fr: 'Packaging DuPont / Loctite', en: 'DuPont / Loctite Packaging' } },
     ],
   },
   {
@@ -71,6 +72,7 @@ export const skillPillars: SkillPillar[] = [
     ],
     evidence: [
       { slug: 'radiogoniometre-hb9cv', label: { fr: 'Mesures VNA 143,8 MHz', en: '143.8 MHz VNA Proof' } },
+      { slug: 'vna-modelisation-rf-usimmics', label: { fr: 'VNA 1,3 GHz (.s1p / Smith)', en: '1.3 GHz VNA (.s1p / Smith)' } },
       { slug: 'jrc-mj-pcb-simavr', label: { fr: '21/21 Tests simavr', en: '21/21 simavr Tests' } },
       { slug: 'maif-pipeline-ia-video', label: { fr: 'Benchmark CLIP / YOLO', en: 'CLIP / YOLO Benchmark' } },
     ],
@@ -103,6 +105,7 @@ export const skillPillars: SkillPillar[] = [
     ],
     evidence: [
       { slug: 'aquastat-esp32', label: { fr: 'Armoire IP67 & ESP32', en: 'IP67 Cabinet & ESP32' } },
+      { slug: 'radar-wifi-csi-esp32', label: { fr: 'Radar Wi-Fi CSI ESP32', en: 'ESP32 Wi-Fi CSI Radar' } },
       { slug: 'station-meteo-stm32-lora', label: { fr: 'STM32 + LoRa + MQTT', en: 'STM32 + LoRa + MQTT' } },
       { slug: 'saas-solvia', label: { fr: 'Déploiement VPS OVH', en: 'OVH VPS Deployment' } },
     ],
@@ -134,9 +137,10 @@ export const skillPillars: SkillPillar[] = [
       'Maintenance Systèmes WPC',
     ],
     evidence: [
+      { slug: 'programmateur-spi-esp32-paillasse', label: { fr: 'SPI 1,8 V ESP32 & Paillasse', en: '1.8V SPI ESP32 & Bench' } },
+      { slug: 'maintenance-amdec-fta', label: { fr: 'AMDEC 135 Modes & XFTA', en: '135-Mode FMEA & XFTA' } },
       { slug: 'flipper-addams-family', label: { fr: 'Flipper Bally 1992 (WPC)', en: '1992 Bally Pinball (WPC)' } },
       { slug: 'stage-tokyo-tft', label: { fr: 'Correctif PhotoMOS Tokyo', en: 'UTokyo PhotoMOS Fix' } },
-      { slug: 'sdr-ic705-graves', label: { fr: 'Instrumentation CI-V IC-705', en: 'IC-705 CI-V Tooling' } },
     ],
   },
 ];

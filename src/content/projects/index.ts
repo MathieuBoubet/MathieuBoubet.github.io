@@ -22,8 +22,8 @@ export const projectPoles: PoleMeta[] = [
     label: { fr: 'Recherche, Fiabilité & PCB', en: 'Research, Reliability & PCB' },
     shortLabel: { fr: 'PCB & Fiabilité', en: 'PCB & Reliability' },
     description: {
-      fr: 'Cartes 4 couches KiCad, métrologie bioélectronique, fiabilité aérospatiale, CMS et rétro-ingénierie.',
-      en: '4-layer KiCad PCBs, bioelectronic metrology, aerospace reliability, SMD assembly, and reverse engineering.',
+      fr: 'Cartes 4 couches KiCad, métrologie bioélectronique, fiabilité IMS, AMDEC/FTA, packaging et paillasse micro-soudure.',
+      en: '4-layer KiCad PCBs, bioelectronic metrology, IMS reliability, FMEA/FTA, microelectronic packaging, and repair bench.',
     },
   },
   {
@@ -32,8 +32,8 @@ export const projectPoles: PoleMeta[] = [
     label: { fr: 'Radiofréquence & SDR', en: 'RF & SDR Systems' },
     shortLabel: { fr: 'RF & SDR', en: 'RF & SDR' },
     description: {
-      fr: 'Antennes directives 144 MHz, mesures VNA S11, protocole CI-V et détection Doppler GRAVES.',
-      en: '144 MHz directional antennas, VNA S11 tuning, CI-V SDR drivers, and GRAVES Doppler detection.',
+      fr: 'Antennes 144 MHz HB9CV, VNA 1,3 GHz (.s1p / Smith), radar passif Wi-Fi CSI ESP32 et écoute Doppler GRAVES IC-705.',
+      en: '144 MHz HB9CV antennas, 1.3 GHz VNA (.s1p / Smith), ESP32 Wi-Fi CSI passive radar, and IC-705 GRAVES Doppler SDR.',
     },
   },
   {
@@ -42,18 +42,18 @@ export const projectPoles: PoleMeta[] = [
     label: { fr: 'Embarqué, Robotique & IoT', en: 'Embedded, Robotics & IoT' },
     shortLabel: { fr: 'Embarqué & IoT', en: 'Embedded & IoT' },
     description: {
-      fr: 'STM32 LoRa, ESP32 4–20 mA IP67, robotique autonome ATmega328P et asservissement solaire.',
-      en: 'STM32 LoRa, ESP32 4–20 mA IP67, autonomous ATmega328P robotics, and solar energy regulation.',
+      fr: 'STM32 LoRa, ESP32 4–20 mA IP67, robotique autonome ATmega328P, kart IR 38 kHz et asservissement solaire.',
+      en: 'STM32 LoRa, ESP32 4–20 mA IP67, autonomous ATmega328P robotics, 38 kHz IR kart, and solar energy regulation.',
     },
   },
   {
     id: 'ai-software',
     index: '04',
-    label: { fr: 'IA, Vision & Logiciel Prod', en: 'AI, Vision & Production Software' },
-    shortLabel: { fr: 'IA & Logiciel', en: 'AI & Software' },
+    label: { fr: 'IA, Vision & Web Entrepreneur', en: 'AI, Vision & Production Web' },
+    shortLabel: { fr: 'IA & Web Prod', en: 'AI & Prod Web' },
     description: {
-      fr: 'DigitalExpress (.NET 10 + Gemini SSE), pipelines Vision/VLM (MAIF, YOLO/SAM/RL) et SaaS FastAPI.',
-      en: 'DigitalExpress (.NET 10 + Gemini SSE), Vision/VLM pipelines (MAIF, YOLO/SAM/RL), and FastAPI SaaS.',
+      fr: 'ROF × DigitalExpress (.NET 10 / Blazor + Gemini SSE), pipelines Vision/VLM (MAIF, YOLO/SAM/RL) et SaaS FastAPI.',
+      en: 'ROF × DigitalExpress (.NET 10 / Blazor + Gemini SSE), Vision/VLM pipelines (MAIF, YOLO/SAM/RL), and FastAPI SaaS.',
     },
   },
 ];
