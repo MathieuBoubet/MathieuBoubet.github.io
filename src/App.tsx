@@ -11,6 +11,7 @@ const loadProjectDetail = () => import('./pages/ProjectDetailPage');
 const loadJourney = () => import('./pages/JourneyPage');
 const loadSkills = () => import('./pages/SkillsPage');
 const loadAtelier = () => import('./pages/AtelierPage');
+const loadRepairs = () => import('./pages/RepairsPage');
 const loadContact = () => import('./pages/ContactPage');
 
 const ProjectsPage = lazy(() => loadProjects().then((m) => ({ default: m.ProjectsPage })));
@@ -20,6 +21,7 @@ const ProjectDetailPage = lazy(() =>
 const JourneyPage = lazy(() => loadJourney().then((m) => ({ default: m.JourneyPage })));
 const SkillsPage = lazy(() => loadSkills().then((m) => ({ default: m.SkillsPage })));
 const AtelierPage = lazy(() => loadAtelier().then((m) => ({ default: m.AtelierPage })));
+const RepairsPage = lazy(() => loadRepairs().then((m) => ({ default: m.RepairsPage })));
 const ContactPage = lazy(() => loadContact().then((m) => ({ default: m.ContactPage })));
 
 /** Une fois la première page affichée, les autres sont téléchargées pour naviguer sans attente. */
@@ -28,7 +30,7 @@ function usePrefetchPages() {
     let cancelled = false;
     void waitIdle(3000).then(() => {
       if (cancelled) return;
-      [loadProjects, loadProjectDetail, loadJourney, loadSkills, loadAtelier, loadContact].forEach(
+      [loadProjects, loadProjectDetail, loadJourney, loadSkills, loadAtelier, loadRepairs, loadContact].forEach(
         (load) => load().catch(() => undefined)
       );
     });
@@ -53,6 +55,7 @@ export function App() {
                 <Route path="/parcours" element={<JourneyPage />} />
                 <Route path="/competences" element={<SkillsPage />} />
                 <Route path="/atelier" element={<AtelierPage />} />
+                <Route path="/reparations" element={<RepairsPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

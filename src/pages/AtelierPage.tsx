@@ -5,13 +5,11 @@ import { useLanguage } from '../context/LanguageContext';
 import { interestsList, type InterestItem } from '../content/experience';
 import { profile } from '../content/profile';
 import { benchRepairs } from '../content/repairs';
-import { RepairBenchModal } from '../components/ui/RepairBenchModal';
 
 export const AtelierPage: React.FC = () => {
   const { t, pick } = useLanguage();
   const [interestTab, setInterestTab] = useState<'PRO' | 'PERSO'>('PRO');
   const [selectedInterest, setSelectedInterest] = useState<InterestItem | null>(interestsList[0]);
-  const [repairModalOpen, setRepairModalOpen] = useState(false);
 
   const visibleInterests = interestsList.filter((i) => i.kind === interestTab);
 
@@ -66,14 +64,13 @@ export const AtelierPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-3 gap-2 pt-2">
                 {[
-                  { src: '/media/repair-gtx1050ti.webp', alt: 'GTX 1050 Ti AFOX' },
-                  { src: '/media/repair-ps4-top.webp', alt: 'PS4 Slim FW 9.00' },
-                  { src: '/media/repair-kettle.webp', alt: 'Électroménager / Paillasse' },
+                  { src: '/media/repair-gtx1050ti.webp', id: 'gtx-1050ti', alt: 'GTX 1050 Ti AFOX' },
+                  { src: '/media/repair-ps4-top.webp', id: 'ps4-slim', alt: 'PS4 Slim FW 9.00' },
+                  { src: '/media/repair-kettle.webp', id: 'audio-electromech', alt: 'Électroménager / Paillasse' },
                 ].map((thumb) => (
-                  <button
+                  <Link
                     key={thumb.src}
-                    type="button"
-                    onClick={() => setRepairModalOpen(true)}
+                    to={`/reparations#${thumb.id}`}
                     className="overflow-hidden rounded-lg border border-hairline bg-stage text-left"
                   >
                     <img
@@ -82,27 +79,25 @@ export const AtelierPage: React.FC = () => {
                       loading="lazy"
                       className="h-20 w-full object-cover transition-transform duration-300 hover:scale-105"
                     />
-                  </button>
+                  </Link>
                 ))}
               </div>
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {benchRepairs.map((r) => (
-                  <button
+                  <Link
                     key={r.id}
-                    type="button"
-                    onClick={() => setRepairModalOpen(true)}
+                    to={`/reparations#${r.id}`}
                     className="rounded-md border border-hairline bg-paper px-2 py-1 font-mono text-[10.5px] text-muted transition-colors hover:border-copper/60 hover:text-ink"
                   >
                     {pick(r.category)}
-                  </button>
+                  </Link>
                 ))}
               </div>
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-hairline pt-4">
-              <button
-                type="button"
-                onClick={() => setRepairModalOpen(true)}
+              <Link
+                to="/reparations"
                 className="inline-flex items-center gap-1.5 rounded-full bg-copper/15 px-3.5 py-1.5 font-mono text-xs font-semibold text-copper transition-colors hover:bg-copper hover:text-white"
               >
                 <Flame size={13} />
@@ -111,7 +106,7 @@ export const AtelierPage: React.FC = () => {
                   `Open repair workbench log (${benchRepairs.length})`
                 )}
                 <ArrowRight size={13} />
-              </button>
+              </Link>
               <Link
                 to="/projets/flipper-addams-family"
                 className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-muted hover:text-ink"
@@ -276,13 +271,6 @@ export const AtelierPage: React.FC = () => {
           )}
         </section>
       </div>
-
-      {repairModalOpen && (
-        <RepairBenchModal
-          onClose={() => setRepairModalOpen(false)}
-          closeLabel={{ fr: 'Fermer', en: 'Close' }}
-        />
-      )}
     </div>
   );
 };

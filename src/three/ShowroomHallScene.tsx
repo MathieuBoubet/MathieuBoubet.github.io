@@ -1,13 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
   Award,
   BookOpen,
   Disc3,
-  Flame,
   Footprints,
   LayoutGrid,
   MapPin,
@@ -26,7 +25,7 @@ import { POLE_ACCENT_HEX } from './hall/hallArchKit';
 import { prioritizePoleModels, warmFirstModelOfEachPole } from './preload';
 import { allProjects, projectPoles, type ProjectPole } from '../content/projects';
 import { useLanguage } from '../context/LanguageContext';
-import { RepairBenchModal } from '../components/ui/RepairBenchModal';
+import { benchRepairs } from '../content/repairs';
 import { StageLoader } from '../components/ui/StageLoader';
 
 interface ShowroomHallSceneProps {
@@ -39,8 +38,7 @@ type SecretModalKind =
   | 'radiohead'
   | 'tokyo'
   | 'radio-license'
-  | 'running'
-  | 'soldering';
+  | 'running';
 
 const POLE_TEASER: Record<ProjectPole, { fr: string; en: string }> = {
   'hardware-pcb': {
@@ -93,10 +91,6 @@ const SECRET_HINT: Record<SecretModalKind, { fr: string; en: string }> = {
   tokyo: { fr: 'Mont Fuji · Cliquer pour voir mon stage au Japon', en: 'Mt. Fuji · Click for my Japan internship' },
   'radio-license': { fr: 'VHF 144 MHz · Cliquer pour mon diplôme radioamateur', en: 'VHF 144 MHz · Click for amateur radio license' },
   running: { fr: 'Course à pied · Cliquer pour Marathon & Courses', en: 'Running · Click for Marathon & Races' },
-  soldering: {
-    fr: 'Fer à souder · Cliquer pour mes réparations électroniques',
-    en: 'Soldering Iron · Click for component-level repairs',
-  },
 };
 
 function isSecretKind(val: string | null | undefined): val is SecretModalKind {
@@ -105,8 +99,7 @@ function isSecretKind(val: string | null | undefined): val is SecretModalKind {
     val === 'radiohead' ||
     val === 'tokyo' ||
     val === 'radio-license' ||
-    val === 'running' ||
-    val === 'soldering'
+    val === 'running'
   );
 }
 
@@ -121,6 +114,12 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
   const onSelectPoleRef = useRef(onSelectPole);
   const [hoveredPole, setHoveredPole] = useState<ProjectPole | null>(null);
   const [hoveredSecret, setHoveredSecret] = useState<SecretModalKind | null>(null);
+  /** Appareil survolé sur l'établi de réparation ; '' pour l'établi lui-même. */
+  const hoveredRepairRef = useRef<string | null>(null);
+  const [hoveredRepair, setHoveredRepair] = useState<string | null>(null);
+  const repairLabelRef = useRef<HTMLButtonElement>(null);
+  const navigate = useNavigate();
+  const navigateRef = useRef(navigate);
   const [activeModal, setActiveModal] = useState<SecretModalKind | null>(null);
   const [isReady, setIsReady] = useState<boolean>(() => isAtelierHallWarmed());
   const [webglFailed, setWebglFailed] = useState(false);
@@ -129,6 +128,10 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
   useEffect(() => {
     onSelectPoleRef.current = onSelectPole;
   }, [onSelectPole]);
+
+  useEffect(() => {
+    navigateRef.current = navigate;
+  }, [navigate]);
 
   useEffect(() => {
     hoveredPoleRef.current = hoveredPole;
@@ -198,17 +201,23 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
       updateDistForWidth();
       window.addEventListener('resize', updateDistForWidth);
 
-      // Two-pass raycast: soldering iron, posters, bookshelf & shoes take priority over zone boxes!
-      const pickInteractiveTarget = (): { secret: SecretModalKind | null; pole: ProjectPole | null } => {
+      // Deux passes : établi de réparation, affiches, livres et chaussures passent avant les pôles
+      const pickInteractiveTarget = (): {
+        repair: string | null;
+        secret: SecretModalKind | null;
+        pole: ProjectPole | null;
+      } => {
         raycaster.setFromCamera(pointer, camera);
         const secretHits = raycaster.intersectObjects(secretHitMeshes, false);
-        const secretAction = (secretHits[0]?.object?.userData as { action?: string } | undefined)?.action;
+        const hit = secretHits[0]?.object?.userData as { action?: string; id?: string } | undefined;
+        if (hit?.action === 'repair') return { repair: hit.id ?? '', secret: null, pole: null };
+        const secretAction = hit?.action;
         if (isSecretKind(secretAction)) {
-          return { secret: secretAction, pole: null };
+          return { repair: null, secret: secretAction, pole: null };
         }
         const zoneHits = raycaster.intersectObjects(allHitMeshes, false);
         const zonePole = (zoneHits[0]?.object?.userData as { pole?: ProjectPole } | undefined)?.pole ?? null;
-        return { secret: null, pole: zonePole };
+        return { repair: null, secret: null, pole: zonePole };
       };
 
       const onPointerMove = (e: PointerEvent) => {
@@ -219,8 +228,12 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
         pointerOffsetX = pointer.x * 0.52;
         pointerOffsetY = pointer.y * 0.16;
 
-        const { secret, pole } = pickInteractiveTarget();
+        const { repair, secret, pole } = pickInteractiveTarget();
 
+        if (repair !== hoveredRepairRef.current) {
+          hoveredRepairRef.current = repair;
+          setHoveredRepair(repair);
+        }
         if (secret !== hoveredSecretRef.current) {
           hoveredSecretRef.current = secret;
           setHoveredSecret(secret);
@@ -229,7 +242,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
           hoveredPoleRef.current = pole;
           setHoveredPole(pole);
         }
-        el.style.cursor = pole || secret ? 'pointer' : 'default';
+        el.style.cursor = pole || secret || repair !== null ? 'pointer' : 'default';
       };
 
       const onPointerLeave = () => {
@@ -241,7 +254,11 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
         const rect = el.getBoundingClientRect();
         pointer.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
         pointer.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
-        const { secret, pole } = pickInteractiveTarget();
+        const { repair, secret, pole } = pickInteractiveTarget();
+        if (repair !== null) {
+          navigateRef.current(`/reparations${repair ? `#${repair}` : ''}`);
+          return;
+        }
         if (secret) {
           setActiveModal(secret);
           return;
@@ -281,10 +298,19 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
           camera.lookAt(currentLook);
 
           built.updateAmbient?.(dt, elapsed, isReducedMotion);
-          built.onSecretHover?.(hoveredSecretRef.current, dt);
+          const repair = hoveredRepairRef.current;
+          built.onSecretHover?.(repair !== null ? `repair:${repair}` : hoveredSecretRef.current, dt);
 
           const cw = container.clientWidth;
           const ch = container.clientHeight;
+
+          const repairLabel = repairLabelRef.current;
+          if (repairLabel && built.repairLabelAnchor && cw >= 1024) {
+            projVec.copy(built.repairLabelAnchor).project(camera);
+            const sx = (projVec.x * 0.5 + 0.5) * cw;
+            const sy = Math.min((-projVec.y * 0.5 + 0.5) * ch, ch - 40);
+            repairLabel.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+          }
 
           built.zones.forEach((zone) => {
             const isHovered = hoveredPoleRef.current === zone.pole;
@@ -333,6 +359,8 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
     };
   }, []);
 
+  const hoveredRepairEntry = benchRepairs.find((r) => r.id === hoveredRepair);
+
   const renderSecretIcon = (kind: SecretModalKind) => {
     switch (kind) {
       case 'bookshelf':
@@ -345,8 +373,6 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
         return <Radio size={13} className="text-amber-600" />;
       case 'running':
         return <Footprints size={13} className="text-orange-600" />;
-      case 'soldering':
-        return <Flame size={13} className="text-orange-500" />;
     }
   };
 
@@ -453,6 +479,32 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
             </button>
           );
         })}
+
+        <button
+          ref={repairLabelRef}
+          type="button"
+          onClick={() => navigate('/reparations')}
+          style={{ left: 0, top: 0, transform: 'translate3d(-9999px, -9999px, 0)' }}
+          className={`pointer-events-auto absolute min-w-[11rem] rounded-xl border px-3.5 py-2 text-center shadow-md backdrop-blur-md transition-colors duration-300 ${
+            hoveredRepair !== null
+              ? 'border-slate-900/15 bg-white/95 text-slate-900'
+              : 'border-white/15 bg-[#151210]/80 text-[#F4F3EE] hover:border-white/30 hover:bg-[#151210]/90'
+          }`}
+        >
+          <span className="flex items-center justify-center gap-1.5 font-display text-sm font-bold tracking-tight">
+            <span className="h-2 w-2 rounded-full bg-orange-500" />
+            {hoveredRepairEntry ? pick(hoveredRepairEntry.short) : t('Réparations', 'Repairs')}
+          </span>
+          <span
+            className={`mt-0.5 block font-mono text-[10px] font-medium uppercase tracking-widest ${
+              hoveredRepair !== null ? 'text-slate-600' : 'text-slate-300'
+            }`}
+          >
+            {hoveredRepairEntry
+              ? t('Voir la panne', 'See the fault')
+              : t(`${benchRepairs.length} APPAREILS`, `${benchRepairs.length} DEVICES`)}
+          </span>
+        </button>
       </div>
 
       {/* Quiet Bottom-Right Hover Hint for Interactive Personal Items */}
@@ -464,13 +516,9 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
       )}
 
       {/* =====================================================================
-       * PERSONAL INTERACTIVE MODALS (6 items: Bookshelf, Radiohead, Tokyo, Radio, Running, Soldering Iron)
+       * PERSONAL INTERACTIVE MODALS (5 items: Bookshelf, Radiohead, Tokyo, Radio, Running)
        * =================================================================== */}
-      {activeModal === 'soldering' && (
-        <RepairBenchModal onClose={() => setActiveModal(null)} />
-      )}
-
-      {activeModal && activeModal !== 'soldering' && (
+      {activeModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm"
           onClick={() => setActiveModal(null)}
@@ -833,6 +881,16 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
               </button>
             );
           })}
+          <Link
+            to="/reparations"
+            className="col-span-2 flex items-center justify-between rounded-xl border border-white/25 bg-white/90 px-3 py-2.5 shadow-sm backdrop-blur-md active:scale-[0.98]"
+          >
+            <span className="flex items-center gap-1.5 font-display text-xs font-bold text-slate-900">
+              <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
+              {t(`Réparations · ${benchRepairs.length} appareils`, `Repairs · ${benchRepairs.length} devices`)}
+            </span>
+            <ArrowRight size={14} className="shrink-0 text-slate-600" />
+          </Link>
         </div>
       </div>
     </div>

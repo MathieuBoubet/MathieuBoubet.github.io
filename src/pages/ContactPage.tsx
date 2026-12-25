@@ -1,10 +1,7 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { useState } from 'react';
 import { Check, Copy, FileDown, Github, Linkedin, Mail, MapPin } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { profile } from '../content/profile';
-import { StageLoader } from '../components/ui/StageLoader';
-
-const ContactSignalScene = lazy(() => import('../three/ContactSignalScene'));
 
 export const ContactPage: React.FC = () => {
   const { t, pick } = useLanguage();
@@ -23,9 +20,9 @@ export const ContactPage: React.FC = () => {
   return (
     <div className="lab-grid-bg bg-paper py-12 sm:py-16">
       <div className="mx-auto max-w-editorial px-4 sm:px-6">
-        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        <div className="mx-auto max-w-3xl space-y-6">
           {/* High-contrast Dark Obsidian Contact Card */}
-          <div className="flex flex-col justify-between rounded-2xl border border-stage-border bg-stage p-7 text-[#F4F3EE] sm:p-10 lg:col-span-7">
+          <div className="flex flex-col justify-between rounded-2xl border border-stage-border bg-stage p-7 text-[#F4F3EE] sm:p-10">
             <div className="space-y-6">
               <div className="flex items-center gap-4">
                 <img
@@ -122,35 +119,14 @@ export const ContactPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right 3D Harmonic RF / Lissajous Chamber */}
-          <div className="flex flex-col justify-between gap-4 lg:col-span-5">
-            <Suspense
-              fallback={
-                <div className="stage-grid-bg relative h-[300px] w-full overflow-hidden rounded-xl border border-stage-border sm:h-[360px]">
-                  <StageLoader
-                    visible
-                    tone="dark"
-                    accentHex="#10B981"
-                    titleFr="Initialisation scène RF 3D…"
-                    titleEn="Initializing 3D RF scene…"
-                    subtitleFr="Analyseur vectoriel 144 MHz"
-                    subtitleEn="144 MHz Vector RF Analyzer"
-                  />
-                </div>
-              }
-            >
-              <ContactSignalScene />
-            </Suspense>
-
-            <div className="rounded-xl border border-hairline bg-surface p-5 font-mono text-xs">
-              <div className="text-pcb">{t('Sujets privilégiés', 'Focus Areas')}</div>
-              <p className="mt-1.5 leading-relaxed text-muted">
-                {t(
-                  'Systèmes embarqués · Conception PCB KiCad · Radiofréquence / SDR · Instrumentation & Fiabilité · Vision / IA embarquée · Développement Web Full-Stack.',
-                  'Embedded Systems · Multilayer KiCad PCB · RF / SDR · Instrumentation & Reliability · Applied AI / Vision · Full-Stack Web Engineering.'
-                )}
-              </p>
-            </div>
+          <div className="rounded-xl border border-hairline bg-surface p-5 font-mono text-xs">
+            <div className="text-pcb">{t('Sujets privilégiés', 'Focus Areas')}</div>
+            <p className="mt-1.5 leading-relaxed text-muted">
+              {t(
+                'Systèmes embarqués · Conception PCB KiCad · Radiofréquence / SDR · Instrumentation & Fiabilité · Vision / IA embarquée · Développement Web Full-Stack.',
+                'Embedded Systems · Multilayer KiCad PCB · RF / SDR · Instrumentation & Reliability · Applied AI / Vision · Full-Stack Web Engineering.'
+              )}
+            </p>
           </div>
         </div>
       </div>

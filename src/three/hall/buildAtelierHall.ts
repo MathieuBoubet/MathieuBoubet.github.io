@@ -34,6 +34,8 @@ import {
   makeSoftRadialHaloTexture,
 } from './workshopPropsKit';
 import { bakeStaticSteps } from '../core/staticBake';
+import { buildRepairBench } from './repairBench';
+import { benchRepairs } from '../../content/repairs';
 import type { ProjectPole } from '../../content/projects';
 
 /* ============================================================================
@@ -283,7 +285,6 @@ export function* buildAtelierHallSteps(scene: THREE.Scene): Generator<void, Buil
 
   const secretHitMeshes: THREE.Object3D[] = [];
   let solderingGlowMat: THREE.MeshStandardMaterial | null = null;
-  let solderingHoverLight: THREE.PointLight | null = null;
 
   // =========================================================================
   // ZONE 01 (Rooted cleanly on Left Wing Wall from exact Corner CL!):
@@ -388,21 +389,16 @@ export function* buildAtelierHallSteps(scene: THREE.Scene): Generator<void, Buil
     leftWing.add(reworkTools);
     yield;
 
-    // Clickable 3D Soldering Iron & Rework Station Hitbox -> Opens Component-Level Repairs Modal!
+    // Le poste à souder mène aussi au carnet de réparations
     const solderingHit = new THREE.Mesh(
       new THREE.BoxGeometry(0.84, 0.46, 0.88),
       new THREE.MeshBasicMaterial({ visible: false })
     );
     solderingHit.position.set(bx - 0.88, h + 0.24, bz + 0.02);
-    solderingHit.userData = { action: 'soldering' };
+    solderingHit.userData = { action: 'repair', id: '' };
     leftWing.add(solderingHit);
     yield;
     secretHitMeshes.push(solderingHit);
-
-    solderingHoverLight = new THREE.PointLight(0xf97316, 0.0, 2.1);
-    solderingHoverLight.position.set(bx - 0.92, h + 0.34, bz + 0.06);
-    leftWing.add(solderingHoverLight);
-    yield;
 
     oscilloscope.position.set(bx - 0.1, h + 0.045, bz - 0.36);
     enableModelShadows(oscilloscope);
@@ -913,6 +909,13 @@ export function* buildAtelierHallSteps(scene: THREE.Scene): Generator<void, Buil
     });
   }
 
+  // --- ÉTABLI DE RÉPARATION, au premier plan ---
+  const repairBench = buildRepairBench(arch, studioMat);
+  repairBench.group.position.set(0.06, 0, 6.2);
+  scene.add(repairBench.group);
+  secretHitMeshes.push(...repairBench.hitMeshes);
+  yield;
+
   // --- 3. SUBTLE FLOATING GOLDEN DUST MOTES DRIFTING IN THE WARM CENTRAL LIGHT ---
   const moteCount = 46;
   const motePositions = new Float32Array(moteCount * 3);
@@ -947,19 +950,19 @@ export function* buildAtelierHallSteps(scene: THREE.Scene): Generator<void, Buil
     defaultCameraPos: new THREE.Vector3(0.06, 2.38, 11.45),
     defaultLookAt: new THREE.Vector3(0.06, 1.56, -1.05),
     secretHitMeshes,
+    repairLabelAnchor: new THREE.Vector3(0.06, 0.42, 6.62),
     onSecretHover: (action, dt) => {
       const shelfTarget = action === 'bookshelf' ? 1 : 0;
       shelfHoverBlend += (shelfTarget - shelfHoverBlend) * Math.min(1, dt * 7);
       bookshelf.lampGlowMat.emissiveIntensity = 0.65 + shelfHoverBlend * 1.45;
       shelfLampLight.intensity = 3.2 + shelfHoverBlend * 3.5;
 
-      const solderTarget = action === 'soldering' ? 1 : 0;
+      const repairId = action?.startsWith('repair:') ? action.slice(7) : null;
+      repairBench.setHover(repairId, dt);
+      const solderTarget = repairId === '' ? 1 : 0;
       solderingHoverBlend += (solderTarget - solderingHoverBlend) * Math.min(1, dt * 8);
       if (solderingGlowMat) {
         solderingGlowMat.emissiveIntensity = 0.65 + solderingHoverBlend * 2.4;
-      }
-      if (solderingHoverLight) {
-        solderingHoverLight.intensity = solderingHoverBlend * 2.8;
       }
     },
     updateAmbient: (_dt, elapsed, reducedMotion) => {
@@ -997,7 +1000,8 @@ export function* buildAtelierHallSteps(scene: THREE.Scene): Generator<void, Buil
     const resting = t === 0;
     built.zones.forEach((z) => z.onUpdate(0.016, t, resting ? 0 : t % 1, false));
     built.updateAmbient?.(0.016, t, false);
-    built.onSecretHover?.(resting ? null : 'soldering', resting ? 1 : 0.1);
+    benchRepairs.forEach((r) => built.onSecretHover?.(resting ? null : `repair:${r.id}`, resting ? 1 : 0.1));
+    built.onSecretHover?.(resting ? null : 'repair:', resting ? 1 : 0.1);
     built.onSecretHover?.(resting ? null : 'bookshelf', resting ? 1 : 0.1);
   });
   return built;

@@ -44,6 +44,8 @@ export interface BuiltHallScene {
   secretHitMeshes?: THREE.Object3D[];
   onSecretHover?: (action: string | null, dt: number) => void;
   updateAmbient?: (dt: number, elapsed: number, reducedMotion: boolean) => void;
+  /** Où accrocher l'étiquette de l'établi de réparation */
+  repairLabelAnchor?: THREE.Vector3;
 }
 
 export const POLE_ACCENT_HEX: Record<ProjectPole, number> = {

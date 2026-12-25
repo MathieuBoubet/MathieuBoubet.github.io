@@ -18,6 +18,7 @@ import {
   projectPoles,
   type ProjectPole,
 } from '../content/projects';
+import { benchRepairs } from '../content/repairs';
 import { ProjectTabs } from '../components/ui/ProjectTabs';
 import { StageLoader } from '../components/ui/StageLoader';
 import {
@@ -386,6 +387,13 @@ export const ProjectsPage: React.FC = () => {
                 </button>
               );
             })}
+            <Link
+              to="/reparations"
+              className="inline-flex items-center gap-1.5 rounded-full border border-copper/50 px-3.5 py-1.5 font-mono text-xs font-medium text-copper transition-colors hover:bg-copper hover:text-white"
+            >
+              {t(`Réparations (${benchRepairs.length})`, `Repairs (${benchRepairs.length})`)}
+              <ArrowRight size={12} />
+            </Link>
           </div>
         </div>
       </section>

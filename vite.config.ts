@@ -8,6 +8,7 @@ const STATIC_ROUTES = [
   'parcours',
   'competences',
   'atelier',
+  'reparations',
   'contact',
   'projets/stage-tokyo-tft',
   'projets/ptut-ims-brasures',

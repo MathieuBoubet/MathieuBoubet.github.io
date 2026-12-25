@@ -2,12 +2,14 @@ import type { LocalizedText } from '../context/LanguageContext';
 
 export interface RepairLogEntry {
   id: string;
+  /** Nom court, pour l'établi 3D et le sommaire */
+  short: LocalizedText;
   category: LocalizedText;
   title: LocalizedText;
   device: string;
   fault: LocalizedText;
   fix: LocalizedText;
-  tools: string[];
+  tools: LocalizedText[];
   photos?: { src: string; caption: LocalizedText }[];
 }
 
@@ -17,24 +19,19 @@ export const benchRepairsSummary = {
     en: 'Home Workbench · Component-Level Repair',
   },
   title: {
-    fr: 'Réparation Électronique & Diagnostics Hardware',
-    en: 'Component-Level Electronics Repair & Bench Diagnostics',
+    fr: 'Carnet de réparations',
+    en: 'Repair log',
   },
   intro: {
     fr: "J'achète du matériel en panne, je mesure jusqu'à isoler le composant fautif, je répare et je teste. Quand l'outil n'existe pas, je le fabrique : par exemple un programmateur SPI 1,8 V pour relire la mémoire d'une carte graphique.",
     en: "I buy broken hardware, measure until I isolate the faulty component, repair it and test. When the tool does not exist, I build it: for instance a 1.8 V SPI programmer to read a graphics card's memory.",
   },
-  metrics: [
-    { value: 'Air Chaud', label: { fr: 'Rework CMS & micro-soudure', en: 'SMD & hot-air rework' } },
-    { value: '1,80 V SPI', label: { fr: 'Outillage ESP32 sur mesure', en: 'Custom ESP32 1.8V jig' } },
-    { value: 'LGA 1718', label: { fr: 'Pinout carte mère AM5', en: 'AM5 pinout tracing' } },
-    { value: 'SMART', label: { fr: 'Diagnostic des disques', en: 'Drive diagnostics' } },
-  ],
 };
 
 export const benchRepairs: RepairLogEntry[] = [
   {
     id: 'gtx-1650s-spi',
+    short: { fr: 'Programmateur SPI', en: 'SPI programmer' },
     category: { fr: 'GPU · Outillage SPI 1,8 V', en: 'GPU · Custom 1.8V SPI Tool' },
     title: {
       fr: 'Programmateur SPI 1,8 V (ESP32) — VBIOS GTX 1650 SUPER',
@@ -42,17 +39,23 @@ export const benchRepairs: RepairLogEntry[] = [
     },
     device: 'ASUS GTX 1650 SUPER · EEPROM SOIC-8 1,8 V',
     fault: {
-      fr: 'Panne VBIOS sur EEPROM SOIC-8 alimentée en 1,8 V strict (détruite sous 3,3 V direct).',
-      en: 'Corrupted 1.8V SOIC-8 VBIOS EEPROM (destroyed by standard 3.3V programmers).',
+      fr: 'VBIOS en panne. Sa mémoire SOIC-8 fonctionne en 1,8 V strict : un programmateur classique, en 3,3 V, la détruirait.',
+      en: 'Faulty VBIOS. Its SOIC-8 memory runs at strictly 1.8 V: a standard 3.3 V programmer would destroy it.',
     },
     fix: {
       fr: 'Montage d’un programmateur SPI ESP32 avec ponts diviseurs 1 kΩ / 1,2 kΩ (1,80 V exact sur CS#/CLK/MOSI), pince SOIC-8 et vérification bit-à-bit du dump ROM 1 Mo (croisé CH341B).',
       en: 'Built an ESP32 VSPI programmer with exact 1 kΩ / 1.2 kΩ 1.80V level-shifting dividers, SOIC-8 clip, and 1 MB ROM dump verification.',
     },
-    tools: ['ESP32 VSPI', 'Ponts 1,80 V', 'Pince SOIC-8', 'Dump 1 Mo'],
+    tools: [
+      { fr: 'ESP32 VSPI', en: 'ESP32 VSPI' },
+      { fr: 'Ponts 1,80 V', en: '1.80 V dividers' },
+      { fr: 'Pince SOIC-8', en: 'SOIC-8 clip' },
+      { fr: 'Dump 1 Mo', en: '1 MB dump' },
+    ],
   },
   {
     id: 'gtx-1050ti',
+    short: { fr: 'GTX 1050 Ti', en: 'GTX 1050 Ti' },
     category: { fr: 'Carte Graphique', en: 'Graphics Card' },
     title: {
       fr: 'Diagnostic & remise en service GTX 1050 Ti AFOX',
@@ -60,14 +63,18 @@ export const benchRepairs: RepairLogEntry[] = [
     },
     device: 'AFOX GTX 1050 Ti · GP107 4 Go GDDR5',
     fault: {
-      fr: 'Carte graphique récupérée HS : contrôle des rails d’alimentation, inspection PCB et remise en état thermique/composants.',
-      en: 'Acquired non-working GPU: power-rail probing, PCB inspection, and component/thermal refurbishment.',
+      fr: 'Carte graphique récupérée hors service.',
+      en: 'Graphics card acquired in non-working condition.',
     },
     fix: {
-      fr: 'Remise en service complète et validation sous charge & GPU-Z (GP107 4 Go GDDR5, horloges nominales 1 392 MHz Boost).',
-      en: 'Full bench refurbishment verified under load & GPU-Z (GP107 4 GB GDDR5, nominal 1,392 MHz Boost).',
+      fr: 'Contrôle des rails d’alimentation, inspection du PCB, remise en état des composants et du refroidissement. Validation sous charge et avec GPU-Z : GP107, 4 Go GDDR5, 1 392 MHz en Boost.',
+      en: 'Probed the power rails, inspected the PCB, refurbished components and cooling. Verified under load and with GPU-Z: GP107, 4 GB GDDR5, 1,392 MHz boost.',
     },
-    tools: ['Multimètre', 'Inspection PCB', 'Validation GPU-Z'],
+    tools: [
+      { fr: 'Multimètre', en: 'Multimeter' },
+      { fr: 'Inspection PCB', en: 'PCB inspection' },
+      { fr: 'Validation GPU-Z', en: 'GPU-Z check' },
+    ],
     photos: [
       {
         src: '/media/repair-gtx1050ti.webp',
@@ -81,6 +88,7 @@ export const benchRepairs: RepairLogEntry[] = [
   },
   {
     id: 'am5-socket',
+    short: { fr: 'Socket AM5', en: 'AM5 socket' },
     category: { fr: 'Carte Mère · Micro-mécanique', en: 'Motherboard · Micro-Rework' },
     title: {
       fr: 'Cartographie & diagnostic Socket AMD AM5 (LGA 1718)',
@@ -95,10 +103,15 @@ export const benchRepairs: RepairLogEntry[] = [
       fr: 'Cartographie pin-à-pin avant intervention : isolation de 3 pins VSS redondants vs ligne DDR5 critique MBA_DATA[14] (Canal A), redressement à l’aiguille 30G sous loupe et validation Single-Channel DIMMB2.',
       en: 'Full LGA 1718 pinmap lookup identifying 3 redundant VSS pins vs critical DDR5 MBA_DATA[14], micro-realignment under magnification, and safe DIMMB2 validation.',
     },
-    tools: ['Pinmap LGA 1718', 'Loupe', 'Aiguille 30G'],
+    tools: [
+      { fr: 'Pinmap LGA 1718', en: 'LGA 1718 pinmap' },
+      { fr: 'Loupe', en: 'Magnifier' },
+      { fr: 'Aiguille 30G', en: '30G needle' },
+    ],
   },
   {
     id: 'ps4-slim',
+    short: { fr: 'PS4 Slim', en: 'PS4 Slim' },
     category: { fr: 'Console · Stockage & Firmware', en: 'Console · Storage & Firmware' },
     title: {
       fr: 'PS4 Slim (CUH-2216b) — Écran noir & réinstallation FW 9.00',
@@ -113,7 +126,11 @@ export const benchRepairs: RepairLogEntry[] = [
       fr: 'Analyse SMART confirmant 17 160 secteurs réalloués sur le Seagate 1 To d’origine, démontage/nettoyage complet, remplacement par disque sain et réinstallation officielle du firmware 9.00.',
       en: 'SMART diagnostics confirmed 17,160 reallocated sectors on stock 1 TB drive; full teardown/cleaning, drive swap, and clean FW 9.00 reinstallation.',
     },
-    tools: ['Analyse SMART', 'Démontage complet', 'Recovery FW 9.00'],
+    tools: [
+      { fr: 'Analyse SMART', en: 'SMART analysis' },
+      { fr: 'Démontage complet', en: 'Full teardown' },
+      { fr: 'Recovery FW 9.00', en: 'Recovery FW 9.00' },
+    ],
     photos: [
       {
         src: '/media/repair-ps4-top.webp',
@@ -127,12 +144,13 @@ export const benchRepairs: RepairLogEntry[] = [
   },
   {
     id: 'audio-electromech',
+    short: { fr: 'Ampli et bouilloire', en: 'Amp and kettle' },
     category: { fr: 'Hi-Fi Vintage & Électroménager', en: 'Vintage Hi-Fi & Appliances' },
     title: {
       fr: 'Ampli Technics SU-V2 & dépannages électromécaniques',
       en: 'Technics SU-V2 Vintage Amp & Electromechanical Repairs',
     },
-    device: 'Technics SU-V2 · Petit électroménager',
+    device: 'Technics SU-V2 · Brandt',
     fault: {
       fr: 'Pannes d’alimentation, contacts oxydés, soudures sèches et thermostats/sécurités défectueux sur appareils grand public.',
       en: 'Power rail faults, oxidized contacts, cold solder joints, and failed thermal switches on consumer hardware.',
@@ -141,7 +159,11 @@ export const benchRepairs: RepairLogEntry[] = [
       fr: 'Tests de continuité, lecture de schémas de service, réfection des soudures, remplacement de composants discrets et mise sous tension sécurisée.',
       en: 'Continuity tracing, service-manual analysis, solder reflow, discrete component swaps, and safe power-up testing.',
     },
-    tools: ['Station air chaud', 'Fer 350 °C', 'Continuité & Schémas'],
+    tools: [
+      { fr: 'Station air chaud', en: 'Hot-air station' },
+      { fr: 'Fer 350 °C', en: '350 °C iron' },
+      { fr: 'Continuité & Schémas', en: 'Continuity & schematics' },
+    ],
     photos: [
       {
         src: '/media/repair-kettle.webp',
