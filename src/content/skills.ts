@@ -21,11 +21,11 @@ export const skillPillars: SkillPillar[] = [
     },
     coreBullets: {
       fr: [
-        'Routage PCB 2 à 4 couches et CMS (KiCad, Proteus), plans de masse et adaptation RF 50 Ω.',
+        'Routage PCB 2 à 4 couches et CMS (KiCad, Proteus), plans de masse et adaptation RF 50 Ω.',
         'Modélisation SPICE (uSimmics), Monte-Carlo, applications .NET 10 / FastAPI et pipelines IA.',
       ],
       en: [
-        '2- to 4-layer SMD PCB layout (KiCad, Proteus), ground planes, and 50 Ω RF matching.',
+        '2- to 4-layer SMD PCB layout (KiCad, Proteus), ground planes, and 50 Ω RF matching.',
         'SPICE modeling (uSimmics), Monte-Carlo runs, .NET 10 / FastAPI apps, and AI pipelines.',
       ],
     },
@@ -53,11 +53,11 @@ export const skillPillars: SkillPillar[] = [
     },
     coreBullets: {
       fr: [
-        'Bancs de mesure : Agilent 4294A, VNA (Planar TR1300/1, S11 < -10 dB), Keysight 34970A/34980A et PyVISA.',
-        'Validation logicielle : simulation AVR sous simavr, 2 996 tests xUnit et benchmarks F1 / précision IA.',
+        'Bancs de mesure : Agilent 4294A, VNA Planar TR1300/1, Keysight 34970A/34980A et PyVISA.',
+        'Validation logicielle : simulation AVR sous simavr, 2 996 tests xUnit et benchmarks F1 / précision IA.',
       ],
       en: [
-        'Bench instrumentation: Agilent 4294A, VNA (Planar TR1300/1, S11 < -10 dB), Keysight 34970A/34980A, and PyVISA.',
+        'Bench instrumentation: Agilent 4294A, VNA Planar TR1300/1, Keysight 34970A/34980A, and PyVISA.',
         'Software validation: cycle-accurate simavr tests, 2,996 xUnit tests, and AI F1/precision benchmarks.',
       ],
     },
@@ -70,8 +70,8 @@ export const skillPillars: SkillPillar[] = [
       'Oscilloscope & Analyseur Logique',
     ],
     evidence: [
-      { slug: 'radiogoniometre-hb9cv', label: { fr: 'Mesures VNA 143,8 MHz', en: '143.8 MHz VNA Proof' } },
-      { slug: 'vna-modelisation-rf-usimmics', label: { fr: 'VNA 1,3 GHz (.s1p / Smith)', en: '1.3 GHz VNA (.s1p / Smith)' } },
+      { slug: 'radiogoniometre-hb9cv', label: { fr: 'Mesures VNA 143,8 MHz', en: '143.8 MHz VNA Proof' } },
+      { slug: 'vna-modelisation-rf-usimmics', label: { fr: 'VNA 1,3 GHz (.s1p / Smith)', en: '1.3 GHz VNA (.s1p / Smith)' } },
       { slug: 'jrc-mj-pcb-simavr', label: { fr: '21/21 Tests simavr', en: '21/21 simavr Tests' } },
       { slug: 'maif-pipeline-ia-video', label: { fr: 'Benchmark CLIP / YOLO', en: 'CLIP / YOLO Benchmark' } },
     ],
@@ -86,12 +86,12 @@ export const skillPillars: SkillPillar[] = [
     },
     coreBullets: {
       fr: [
-        'Soudure CMS et traversant, câblage armoire IP67 (4–20 mA / 230 V), connectique coaxiale SMA.',
-        'Firmware embarqué (STM32 Cortex-M0, ESP32, ATmega328P, LoRa 434 MHz) et mise en ligne VPS Linux / systemd.',
+        'Soudure CMS et traversant, câblage armoire IP67 (4–20 mA / 230 V), connectique coaxiale SMA.',
+        'Firmware embarqué (STM32 Cortex-M0, ESP32, ATmega328P, LoRa 434 MHz) et mise en ligne VPS Linux / systemd.',
       ],
       en: [
-        'SMD/THT soldering, IP67 cabinet wiring (4–20 mA / 230 V), and coaxial SMA RF cabling.',
-        'Embedded firmware (STM32 Cortex-M0, ESP32, ATmega328P, 434 MHz LoRa) and Linux VPS systemd rollout.',
+        'SMD/THT soldering, IP67 cabinet wiring (4–20 mA / 230 V), and coaxial SMA RF cabling.',
+        'Embedded firmware (STM32 Cortex-M0, ESP32, ATmega328P, 434 MHz LoRa) and Linux VPS systemd rollout.',
       ],
     },
     fullStack: [
@@ -120,11 +120,11 @@ export const skillPillars: SkillPillar[] = [
     coreBullets: {
       fr: [
         'Paillasse personnelle (air chaud, fer à souder, multimètre) : diagnostic et réparation de GPU, cartes mères AM5, consoles, Hi-Fi.',
-        'Protections matérielles contre les pannes (PhotoMOS AQY212EH à Tokyo, détection rupture câble 4–20 mA) et restauration flipper WPC.',
+        'Protections matérielles contre les pannes (PhotoMOS AQY212EH à Tokyo, contrôle de montée du niveau sur la piscine) et restauration flipper WPC.',
       ],
       en: [
         'Home repair bench (hot-air station, soldering iron, multimeter): fixing GPUs, AM5 motherboards, consoles, and vintage Hi-Fi.',
-        'Hardware fault protection (UTokyo PhotoMOS AQY212EH, 4–20 mA cable-break check) and 1992 WPC pinball restoration.',
+        'Hardware fault protection (UTokyo PhotoMOS AQY212EH, rising-level check on the pool controller) and 1992 WPC pinball restoration.',
       ],
     },
     fullStack: [
@@ -182,7 +182,7 @@ export const dailyTools: DailyToolItem[] = [
   { id: 'fastapi', name: 'FastAPI', tag: { fr: 'API Python · VPS', en: 'Python API · VPS' } },
   { id: 'pytorch', name: 'PyTorch', tag: { fr: 'CNN · Deep RL', en: 'CNN · Deep RL' } },
   { id: 'opencv', name: 'OpenCV / YOLO', tag: { fr: 'Vision · CLIP', en: 'Vision · CLIP' } },
-  { id: 'gnuradio', name: 'GNU Radio', tag: { fr: 'SDR · 144 MHz', en: 'SDR · 144 MHz' } },
+  { id: 'gnuradio', name: 'GNU Radio', tag: { fr: 'SDR · 144 MHz', en: 'SDR · 144 MHz' } },
   { id: 'vna', name: 'VNA / uSimmics', tag: { fr: 'S11 · Smith · SPICE', en: 'S11 · Smith · SPICE' } },
   { id: 'proteus', name: 'Proteus', tag: { fr: 'ISIS · ARES', en: 'ISIS · ARES' } },
   { id: 'matlab', name: 'MATLAB', tag: { fr: 'Signal · Calcul', en: 'Signal · Math' } },
@@ -195,8 +195,8 @@ export const labProofs = [
     code: 'RF-01',
     title: { fr: 'Certificat Opérateur Radioamateur (ANFR)', en: 'Amateur Radio Operator License (ANFR)' },
     detail: {
-      fr: 'Obtenu en décembre 2026 : réglementation radio, bilans de liaison, adaptation 50 Ω et écoute VHF/UHF (IC-705, GRAVES 143,050 MHz, HB9CV 144 MHz).',
-      en: 'Passed in December 2026: RF regulations, link budgets, 50 Ω matching, and VHF/UHF operation (IC-705, 143.050 MHz GRAVES, 144 MHz HB9CV).',
+      fr: 'Obtenu en décembre 2026 : réglementation radio, bilans de liaison, adaptation 50 Ω et écoute VHF/UHF (IC-705, GRAVES 143,050 MHz, HB9CV 144 MHz).',
+      en: 'Passed in December 2026: RF regulations, link budgets, 50 Ω matching, and VHF/UHF operation (IC-705, 143.050 MHz GRAVES, 144 MHz HB9CV).',
     },
   },
   {

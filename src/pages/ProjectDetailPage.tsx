@@ -10,9 +10,11 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { localizeLabel } from '../content/dates';
 import { allProjects, getPoleMeta, getProjectBySlug } from '../content/projects';
 import { InteractiveArchDiagram } from '../components/diagrams/InteractiveArchDiagram';
 import { ProjectSimulator } from '../components/simulators/ProjectSimulator';
+import { ProjectTabs } from '../components/ui/ProjectTabs';
 import { StageLoader } from '../components/ui/StageLoader';
 import {
   prioritizeAtelierHall,
@@ -118,6 +120,12 @@ export const ProjectDetailPage: React.FC = () => {
             </a>
           </div>
 
+          <ProjectTabs
+            projects={allProjects.filter((p) => p.pole === project.pole)}
+            activeSlug={project.slug}
+            className="mb-4 w-fit max-w-full"
+          />
+
           <Suspense
             fallback={
               <div className="relative h-[340px] w-full overflow-hidden rounded-xl border border-stage-border bg-[#0B0F14] sm:h-[420px]">
@@ -186,7 +194,7 @@ export const ProjectDetailPage: React.FC = () => {
               {pick(pole.label)}
             </span>
             <span className="rounded border border-hairline bg-surface px-2.5 py-1 text-muted">
-              {project.period}
+              {localizeLabel(project.period, lang)}
             </span>
             {project.isFlagship && (
               <span className="rounded bg-copper-soft px-2.5 py-1 font-semibold text-copper">
@@ -251,7 +259,7 @@ export const ProjectDetailPage: React.FC = () => {
           {project.tradeoffs.length > 0 && (
             <div className="space-y-4">
               <h2 className="font-display text-2xl font-bold text-ink">
-                {t('Arbitrages Techniques & Résultats Validés', 'Engineering Trade-Offs & Validated Outcomes')}
+                {t('Choix techniques et résultats', 'Technical choices and results')}
               </h2>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {project.tradeoffs.map((item, idx) => (
@@ -269,7 +277,7 @@ export const ProjectDetailPage: React.FC = () => {
                     </div>
                     <div className="border-t border-hairline pt-3">
                       <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-pcb">
-                        {t('Résultat mesuré', 'Validated Outcome')}
+                        {t('Résultat', 'Outcome')}
                       </div>
                       <p className="mt-1 text-sm leading-relaxed text-muted">
                         {pick(item.outcome)}

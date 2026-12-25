@@ -33,6 +33,7 @@ import {
   makeComponentHopperBin,
   makeSoftRadialHaloTexture,
 } from './workshopPropsKit';
+import { bakeStaticSteps } from '../core/staticBake';
 import type { ProjectPole } from '../../content/projects';
 
 /* ============================================================================
@@ -88,7 +89,7 @@ function makeCozyAtelierRug(): THREE.Mesh {
  *   (no flat full-bright whitewash, no industrial ceiling pipes, no jiggle!)
  * - Soft organic radial halo on hover
  * ========================================================================== */
-export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
+export function* buildAtelierHallSteps(scene: THREE.Scene): Generator<void, BuiltHallScene> {
   const arch = createArchMaterials();
   const studioMat = createStudioMaterials(0x10b981);
   setupCozyAtelierLightingRig(scene);
@@ -307,12 +308,14 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     top.castShadow = true;
     top.receiveShadow = true;
     leftWing.add(top);
+    yield;
 
     const lowShelf = new THREE.Mesh(new RoundedBoxGeometry(w - 0.16, 0.045, d - 0.2, 2, 0.01), arch.oakWood);
     lowShelf.position.set(bx, 0.25, bz - 0.04);
     lowShelf.castShadow = true;
     lowShelf.receiveShadow = true;
     leftWing.add(lowShelf);
+    yield;
 
     [-w / 2 + 0.12, w / 2 - 0.12].forEach((lx) => {
       [-d / 2 + 0.1, d / 2 - 0.1].forEach((lz) => {
@@ -330,6 +333,7 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     ebayBox.rotation.y = 0.16;
     enableModelShadows(ebayBox);
     leftWing.add(ebayBox);
+    yield;
 
     [
       { dx: 0.04, col: 0xdc2626, lbl: 'TRANSFO' },
@@ -348,35 +352,41 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     toolCab.rotation.y = 0.12;
     enableModelShadows(toolCab);
     leftWing.add(toolCab);
+    yield;
 
     const leftSideDecor = buildLeftSideWallDecor(arch, studioMat);
     leftSideDecor.position.set(bx - 2.02, 0, 0.03);
     enableModelShadows(leftSideDecor);
     leftWing.add(leftSideDecor);
+    yield;
 
     // Swivel Workshop Stool
     const stool = buildWorkshopStool(arch, studioMat);
     stool.position.set(bx - 0.8, 0, bz + 0.86);
     enableModelShadows(stool);
     leftWing.add(stool);
+    yield;
 
     // ESD Mat + Detailed Soldering/Rework Station + 3ème main + Scope + Multimeter
     const esdMat = new THREE.Mesh(new RoundedBoxGeometry(1.64, 0.014, 0.84, 2, 0.005), arch.esdGreen);
     esdMat.position.set(bx - 0.04, h + 0.05, bz + 0.12);
     esdMat.receiveShadow = true;
     leftWing.add(esdMat);
+    yield;
 
     const { reworkStation, oscilloscope, multimeter, ironGlowMat } = buildBenchInstruments(studioMat);
     reworkStation.position.set(bx - 0.9, h + 0.045, bz - 0.24);
     reworkStation.rotation.y = 0.22;
     enableModelShadows(reworkStation);
     leftWing.add(reworkStation);
+    yield;
     solderingGlowMat = ironGlowMat;
 
     const reworkTools = buildDetailedReworkTools(studioMat);
     reworkTools.position.set(bx - 0.5, h + 0.055, bz + 0.24);
     enableModelShadows(reworkTools);
     leftWing.add(reworkTools);
+    yield;
 
     // Clickable 3D Soldering Iron & Rework Station Hitbox -> Opens Component-Level Repairs Modal!
     const solderingHit = new THREE.Mesh(
@@ -386,43 +396,51 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     solderingHit.position.set(bx - 0.88, h + 0.24, bz + 0.02);
     solderingHit.userData = { action: 'soldering' };
     leftWing.add(solderingHit);
+    yield;
     secretHitMeshes.push(solderingHit);
 
     solderingHoverLight = new THREE.PointLight(0xf97316, 0.0, 2.1);
     solderingHoverLight.position.set(bx - 0.92, h + 0.34, bz + 0.06);
     leftWing.add(solderingHoverLight);
+    yield;
 
     oscilloscope.position.set(bx - 0.1, h + 0.045, bz - 0.36);
     enableModelShadows(oscilloscope);
     leftWing.add(oscilloscope);
+    yield;
 
     multimeter.position.set(bx + 0.94, h + 0.045, bz + 0.24);
     multimeter.rotation.y = -0.25;
     enableModelShadows(multimeter);
     leftWing.add(multimeter);
+    yield;
 
     const pcb = buildMiniatureArtifact('pcb-bio', POLE_ACCENT_HEX['hardware-pcb'], 0.42);
     pcb.group.position.set(bx + 0.16, h + 0.06, bz + 0.16);
     pcb.group.rotation.y = -0.18;
     enableModelShadows(pcb.group);
     leftWing.add(pcb.group);
+    yield;
 
     const rafale = buildMiniatureArtifact('rafale', 0xd97706, 0.36);
     rafale.group.position.set(bx + 0.78, h + 0.05, bz - 0.18);
     rafale.group.rotation.y = 0.18;
     enableModelShadows(rafale.group);
     leftWing.add(rafale.group);
+    yield;
 
     // FLUSH WALL-MOUNTED TOOL PEGBOARD + 12 STACKING HOPPER BINS (z = 0.04 right on Left Wall!)
     const pegboard = buildToolPegboard(arch, studioMat);
     pegboard.position.set(bx - 0.56, 1.84, 0.04);
     enableModelShadows(pegboard);
     leftWing.add(pegboard);
+    yield;
 
     const binRack = buildWallBinRack(arch);
     binRack.position.set(bx + 0.66, 1.84, 0.04);
     enableModelShadows(binRack);
     leftWing.add(binRack);
+    yield;
 
     // Upper Oak Wall Shelf + Warm Under-Shelf Bench LED Task Strip!
     const upperShelf = new THREE.Mesh(new RoundedBoxGeometry(2.44, 0.052, 0.44, 2, 0.01), arch.oakWood);
@@ -430,6 +448,7 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     upperShelf.castShadow = true;
     upperShelf.receiveShadow = true;
     leftWing.add(upperShelf);
+    yield;
 
     const benchLedStrip = new THREE.Mesh(
       new THREE.BoxGeometry(2.14, 0.02, 0.025),
@@ -437,31 +456,37 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     );
     benchLedStrip.position.set(bx, 2.505, 0.2);
     leftWing.add(benchLedStrip);
+    yield;
 
     const benchTaskLight = new THREE.PointLight(0xffd296, 3.6, 4.2, 1.5);
     benchTaskLight.position.set(bx, 2.34, 0.52);
     leftWing.add(benchTaskLight);
+    yield;
 
     const pinball = buildMiniatureArtifact('pinball', 0xd97706, 0.34);
     pinball.group.position.set(bx - 0.72, 2.58, 0.24);
     pinball.group.rotation.y = 0.14;
     enableModelShadows(pinball.group);
     leftWing.add(pinball.group);
+    yield;
 
     const bath = buildMiniatureArtifact('bath', 0x10b981, 0.34);
     bath.group.position.set(bx + 0.04, 2.58, 0.24);
     bath.group.rotation.y = -0.14;
     enableModelShadows(bath.group);
     leftWing.add(bath.group);
+    yield;
 
     // Posters cleanly mounted flush on the Left Wall with full margins!
     const resistorPoster = buildPersonalPoster('resistor-chart', arch, 0.68, 0.88);
     resistorPoster.position.set(bx - 1.98, 2.56, 0.04);
     leftWing.add(resistorPoster);
+    yield;
 
     const rafalePoster = buildPersonalPoster('rafale-blueprint', arch, 0.58, 0.74);
     rafalePoster.position.set(bx + 0.84, 3.0, 0.04);
     leftWing.add(rafalePoster);
+    yield;
 
     leftWing.updateMatrixWorld(true);
     const label1World = new THREE.Vector3(bx + 0.1, 0.14, bz + 1.48).applyMatrix4(leftWing.matrixWorld);
@@ -501,11 +526,13 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     const anechoicWall = buildAnechoicFoamWall(2.02, 1.66, 13, 10);
     anechoicWall.position.set(0, 1.98, 0.04);
     z2.add(anechoicWall);
+    yield;
 
     // Subtle cool cyan SDR screen glow illuminating the RF shack desk
     const rfGlow = new THREE.PointLight(0x38bdf8, 1.8, 3.2, 1.6);
     rfGlow.position.set(0.32, 1.42, bz + 0.48);
     z2.add(rfGlow);
+    yield;
 
     // Oak RF Shack Desk + Lower Storage Shelf
     const top = new THREE.Mesh(new RoundedBoxGeometry(2.02, 0.08, 1.08, 2, 0.015), arch.oakWood);
@@ -513,12 +540,14 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     top.castShadow = true;
     top.receiveShadow = true;
     z2.add(top);
+    yield;
 
     const lowShelf = new THREE.Mesh(new RoundedBoxGeometry(1.88, 0.045, 0.88, 2, 0.01), arch.oakWood);
     lowShelf.position.set(0, 0.24, bz - 0.04);
     lowShelf.castShadow = true;
     lowShelf.receiveShadow = true;
     z2.add(lowShelf);
+    yield;
 
     [-0.91, 0.91].forEach((lx) => {
       [-0.43, 0.43].forEach((lz) => {
@@ -536,11 +565,13 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     coaxReel.scale.setScalar(1.04);
     enableModelShadows(coaxReel);
     z2.add(coaxReel);
+    yield;
 
     const rfGear = buildRfShackGearProps(arch, studioMat);
     rfGear.position.set(-0.04, 0.265, bz);
     enableModelShadows(rfGear);
     z2.add(rfGear);
+    yield;
 
     // 3-Leg Black Tripod holding HB9CV Antenna
     const triX = -0.45;
@@ -549,6 +580,7 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     triCol.position.set(triX, 1.38, triZ);
     triCol.castShadow = true;
     z2.add(triCol);
+    yield;
     for (let l = 0; l < 3; l++) {
       const a = (l / 3) * Math.PI * 2 + 0.3;
       const tLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.011, 0.42, 8), arch.blackSteel);
@@ -564,6 +596,7 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     hb9cv.group.rotation.y = 0.08;
     enableModelShadows(hb9cv.group);
     z2.add(hb9cv.group);
+    yield;
 
     // Icom IC-705 SDR with fixed 90° BNC elbow + live scrolling waterfall!
     const sdr = buildMiniatureArtifact('sdr', POLE_ACCENT_HEX['rf-sdr'], 0.48);
@@ -571,6 +604,7 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     sdr.group.rotation.y = -0.18;
     enableModelShadows(sdr.group);
     z2.add(sdr.group);
+    yield;
 
     z2.add(
       makeCable(
@@ -589,10 +623,12 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     hamPoster.position.set(-0.52, 3.24, 0.04);
     secretHitMeshes.push(attachPosterHitbox(hamPoster, 'radio-license', 0.62, 0.78));
     z2.add(hamPoster);
+    yield;
 
     const corkPoster = buildPersonalPoster('corkboard', arch, 0.62, 0.78);
     corkPoster.position.set(0.52, 3.24, 0.04);
     z2.add(corkPoster);
+    yield;
 
     registerZone({
       pole: 'rf-sdr',
@@ -656,42 +692,49 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     const rackLight = new THREE.PointLight(0xffd296, 2.8, 3.8, 1.5);
     rackLight.position.set(0, 2.15, bz + 0.25);
     z3.add(rackLight);
+    yield;
 
     // Bottom shelf: LiPo Smart Charger + 3S Pack, 24V DIN PSU, Breadboard w/ ESP32 & LoRa Gateway!
     const iotBottom = buildIotBottomShelfGear(arch, studioMat);
     iotBottom.position.set(0, 0.17, bz);
     enableModelShadows(iotBottom);
     z3.add(iotBottom);
+    yield;
 
     const sumo = buildMiniatureArtifact('sumo', 0x10b981, 0.42);
     sumo.group.position.set(-0.56, 0.78, bz + 0.08);
     sumo.group.rotation.y = 0.26;
     enableModelShadows(sumo.group);
     z3.add(sumo.group);
+    yield;
 
     const kart = buildMiniatureArtifact('kart', 0xd97706, 0.4);
     kart.group.position.set(0.45, 0.78, bz + 0.06);
     kart.group.rotation.y = -0.22;
     enableModelShadows(kart.group);
     z3.add(kart.group);
+    yield;
 
     const aquastat = buildMiniatureArtifact('aquastat', 0x0284c7, 0.44);
     aquastat.group.position.set(-0.52, 1.72, bz + 0.04);
     aquastat.group.rotation.y = 0.14;
     enableModelShadows(aquastat.group);
     z3.add(aquastat.group);
+    yield;
 
     const solarGpu = buildMiniatureArtifact('solar-gpu', 0x76b900, 0.42);
     solarGpu.group.position.set(0.5, 1.72, bz + 0.04);
     solarGpu.group.rotation.y = -0.18;
     enableModelShadows(solarGpu.group);
     z3.add(solarGpu.group);
+    yield;
 
     // Top crown shelf: Miniature STM32 LoRa Weather Station + OLED Dev Box + Twin Filament Spools!
     const iotTop = buildIotTopShelfGear(arch, studioMat);
     iotTop.group.position.set(0, 2.71, bz);
     enableModelShadows(iotTop.group);
     z3.add(iotTop.group);
+    yield;
     updateWeatherStation = iotTop.update;
 
     [0xef4444, 0xf59e0b, 0x10b981, 0x3b82f6].forEach((col, i) => {
@@ -735,6 +778,7 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
   bookshelf.group.position.set(2.5, 0, WALL_Z + 0.36);
   enableModelShadows(bookshelf.group);
   scene.add(bookshelf.group);
+  yield;
   secretHitMeshes.push(bookshelf.hitMesh);
 
   // Real warm amber glow radiating from the cozy mushroom lamp atop the oak bookshelf!
@@ -769,6 +813,7 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     top.castShadow = true;
     top.receiveShadow = true;
     rightWing.add(top);
+    yield;
 
     [-w / 2 + 0.12, w / 2 - 0.12].forEach((lx) => {
       [-d / 2 + 0.1, d / 2 - 0.1].forEach((lz) => {
@@ -784,54 +829,64 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
     monitors.position.set(bx + 0.28, h + 0.04, bz - 0.24);
     enableModelShadows(monitors);
     rightWing.add(monitors);
+    yield;
 
     keyboardAndMug.position.set(bx + 0.24, h + 0.04, bz + 0.18);
     enableModelShadows(keyboardAndMug);
     rightWing.add(keyboardAndMug);
+    yield;
 
     pcTower.position.set(bx + 1.38, 0, bz - 0.06);
     pcTower.rotation.y = -0.16;
     enableModelShadows(pcTower);
     rightWing.add(pcTower);
+    yield;
 
     // Subtle cool emerald/cyan monitor & PC glow bringing the right desk corner to life!
     const deskGlow = new THREE.PointLight(0x34d399, 2.2, 3.6, 1.5);
     deskGlow.position.set(bx + 0.42, 1.48, bz + 0.3);
     rightWing.add(deskGlow);
+    yield;
 
     const devStool = buildWorkshopStool(arch, studioMat);
     devStool.position.set(bx + 0.36, 0, bz + 0.84);
     enableModelShadows(devStool);
     rightWing.add(devStool);
+    yield;
 
     const cloud = buildMiniatureArtifact('cloud-stack', POLE_ACCENT_HEX['ai-software'], 0.35);
     cloud.group.position.set(bx - 0.72, h + 0.06, bz + 0.14);
     cloud.group.rotation.y = -0.18;
     enableModelShadows(cloud.group);
     rightWing.add(cloud.group);
+    yield;
 
     const aiNet = buildMiniatureArtifact('ai-neurons', 0x10b981, 0.36);
     aiNet.group.position.set(bx + 0.04, 2.02, bz - 0.24);
     aiNet.group.rotation.y = -0.14;
     enableModelShadows(aiNet.group);
     rightWing.add(aiNet.group);
+    yield;
 
     // Personal Posters flush on Right Wall (100% clear of corner!)
     const pinballPoster = buildPersonalPoster('pinball-wpc', arch, 0.64, 0.84);
     pinballPoster.position.set(bx - 0.7, 2.78, 0.04);
     rightWing.add(pinballPoster);
+    yield;
 
     // Mt. Fuji TOKYO LAB Poster (CLICKABLE -> Stage au Japon modal!)
     const tokyoPoster = buildPersonalPoster('tokyo-lab', arch, 0.7, 0.9);
     tokyoPoster.position.set(bx + 0.96, 2.78, 0.04);
     secretHitMeshes.push(attachPosterHitbox(tokyoPoster, 'tokyo', 0.7, 0.9));
     rightWing.add(tokyoPoster);
+    yield;
 
     // --- OUTER-RIGHT SIDE WALL: CLICKABLE 3D RUNNING SHOES & MARATHON MEDALS/BIB CORNER! ---
     const runningCorner = buildRunningCornerProps(arch);
     runningCorner.group.position.set(bx + 2.26, 0, 0.05);
     enableModelShadows(runningCorner.group);
     rightWing.add(runningCorner.group);
+    yield;
     secretHitMeshes.push(runningCorner.hitMesh);
 
     rightWing.updateMatrixWorld(true);
@@ -886,7 +941,7 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
   let shelfHoverBlend = 0;
   let solderingHoverBlend = 0;
 
-  return {
+  const built: BuiltHallScene = {
     zones,
     // Symmetrically centered wide cozy perspective framing ALL 4 zones + Bookshelf + Red Cabinet + Running Shoes!
     defaultCameraPos: new THREE.Vector3(0.06, 2.38, 11.45),
@@ -936,4 +991,14 @@ export function buildAtelierHall(scene: THREE.Scene): BuiltHallScene {
       attr.needsUpdate = true;
     },
   };
+
+  // Toutes les pièces immobiles de l'atelier sont fusionnées par matériau
+  yield* bakeStaticSteps(scene, (t) => {
+    const resting = t === 0;
+    built.zones.forEach((z) => z.onUpdate(0.016, t, resting ? 0 : t % 1, false));
+    built.updateAmbient?.(0.016, t, false);
+    built.onSecretHover?.(resting ? null : 'soldering', resting ? 1 : 0.1);
+    built.onSecretHover?.(resting ? null : 'bookshelf', resting ? 1 : 0.1);
+  });
+  return built;
 }

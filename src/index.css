@@ -130,16 +130,17 @@
   -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
 }
 
+/* 60 pas par seconde : même mouvement à l'œil, sans recalcul à chaque image sur un écran 144 ou 240 Hz */
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: logoMarqueeLtr 26s linear infinite;
+  animation: logoMarqueeLtr 26s steps(1560) infinite;
 }
 
 .marquee-track-slow {
   display: flex;
   width: max-content;
-  animation: logoMarqueeLtr 38s linear infinite;
+  animation: logoMarqueeLtr 38s steps(2280) infinite;
 }
 
 .marquee-mask:hover .marquee-track,
@@ -147,6 +148,11 @@
 .marquee-mask:hover .marquee-track-slow,
 .marquee-mask:focus-within .marquee-track-slow {
   animation-play-state: paused;
+}
+
+/* Posé par pauseOffscreen() : rien ne s'anime hors de l'écran */
+[data-offscreen] * {
+  animation-play-state: paused !important;
 }
 
 /* SVG live signal dash flow */

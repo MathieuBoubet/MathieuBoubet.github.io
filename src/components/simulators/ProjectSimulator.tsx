@@ -321,7 +321,7 @@ const PtutBrasuresSim: React.FC = () => {
               {config === 'optimal' ? '0.000 %' : '~9.4 %'}
             </div>
             <div className="text-[10px] text-[#9CA8B6]">
-              {config === 'optimal' ? 'Auto-cal t=0 : 100 %' : t('Couplage fort', 'High coupling')}
+              {config === 'optimal' ? t('Simulé, après calibration', 'Simulated, after calibration') : t('Couplage fort', 'High coupling')}
             </div>
           </div>
         </div>
@@ -508,8 +508,8 @@ const Hb9cvPolarSim: React.FC = () => {
               </div>
             </div>
             <div className="rounded-lg border border-hairline bg-paper p-3">
-              <div className="text-[10px] text-muted">S11 (VNA)</div>
-              <div className="tabular-nums mt-0.5 text-base font-bold text-ink">-14.2 dB</div>
+              <div className="text-[10px] text-muted">{t('RÉSONANCE', 'RESONANCE')}</div>
+              <div className="tabular-nums mt-0.5 text-base font-bold text-ink">143,8 MHz</div>
             </div>
             <div className="rounded-lg border border-hairline bg-paper p-3">
               <div className="text-[10px] text-muted">VERROUILLAGE</div>
@@ -605,8 +605,8 @@ const GravesCivSim: React.FC = () => {
           {onGraves && (
             <div className="mt-3 rounded border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
               {t(
-                '✓ Accordé sur le radar spatial français GRAVES (143,050 MHz CW-R, span 2,5 kHz) — prêt pour la capture Waterfall 25 FPS des échos Doppler de météores.',
-                '✓ Tuned to French GRAVES Space Surveillance Radar (143.050 MHz CW-R, 2.5 kHz span) — ready for 25 FPS Waterfall meteor Doppler capture.'
+                '✓ Accordé sur le radar français GRAVES (143,050 MHz) : la radio est prête à écouter les échos sur les météores.',
+                '✓ Tuned to the French GRAVES radar (143.050 MHz): the radio is ready to listen for meteor echoes.'
               )}
             </div>
           )}
@@ -617,133 +617,129 @@ const GravesCivSim: React.FC = () => {
 };
 
 /* ============================================================================
- * 5. AQUASTAT ESP32 — Boucle 4–20 mA & Filtrage Variance Vagues (< 1.5 cm)
+ * 5. AQUASTAT ESP32 — Médiane sur 3 mesures & contrôle de montée
  * ========================================================================== */
 const AquaStatSim: React.FC = () => {
   const { t } = useLanguage();
-  const [levelCm, setLevelCm] = useState(64);
-  const [waveAmpCm, setWaveAmpCm] = useState(0.8);
-  const [cableBreak, setCableBreak] = useState(false);
+  const [level, setLevel] = useState(24);
+  const [glitch, setGlitch] = useState(false);
+  const [supplyClosed, setSupplyClosed] = useState(false);
 
-  const setpointCm = 70;
-  // Calibrated HW-685 equation matching main.cpp:214: courant_ma = (tension_v / 3.3) * 16.11 + 3.89
-  const adcVolt = cableBreak ? 0.04 : (levelCm / 100) * 3.3;
-  const loopMa = cableBreak ? 0 : (adcVolt / 3.3) * 16.11 + 3.89;
-  const adcFault = cableBreak || adcVolt < 0.1 || adcVolt > 3.25;
-  const isCalm = waveAmpCm < 1.5;
+  // Mêmes règles que le firmware : médiane des 3 dernières mesures, seuils 30 % / 85 %, critique 15 %
+  const readings = [level, glitch ? 4 : level, level];
+  const median = [...readings].sort((x, y) => x - y)[1];
+  const mean = readings.reduce((sum, r) => sum + r, 0) / readings.length;
+  const loopMa = 3.85 + (level / 100) * 7.34;
 
-  let fsmState: { label: string; color: string; valve: boolean };
-  if (adcFault) {
-    fsmState = {
+  let state: { label: string; color: string; valve: boolean };
+  if (median < 15) {
+    state = {
       label: t(
-        'SECURITE_VERROUILLEE (Défaut sonde < 0.10 V ou > 3.25 V)',
-        'SAFETY_LOCKED (Probe fault < 0.10 V or > 3.25 V)'
+        'Niveau critique : pompe et vanne coupées après 30 min',
+        'Critical level: pump and valve cut after 30 min'
       ),
       color: 'text-rose-400',
       valve: false,
     };
-  } else if (levelCm >= setpointCm) {
-    fsmState = {
-      label: t('AUTO · Niveau nominal atteint', 'AUTO · Target level reached'),
-      color: 'text-[#34D399]',
-      valve: false,
-    };
-  } else if (!isCalm) {
-    fsmState = {
-      label: t('AUTO · Attente calme (vagues ≥ 1.5 cm)', 'AUTO · Waiting calm water (waves ≥ 1.5 cm)'),
+  } else if (median < 30 && supplyClosed) {
+    state = {
+      label: t(
+        'L’eau ne monte pas de 2 cm en 15 min : vanne bloquée 1 h',
+        'Water did not rise 2 cm in 15 min: valve locked for 1 h'
+      ),
       color: 'text-[#FBBF24]',
       valve: false,
     };
-  } else {
-    fsmState = {
-      label: t('AUTO · Remplissage actif (timeout 15 min)', 'AUTO · Filling active (15 min timeout)'),
+  } else if (median < 30) {
+    state = {
+      label: t('Sous 30 % : remplissage jusqu’à 85 %', 'Below 30%: filling up to 85%'),
       color: 'text-sky-400',
       valve: true,
     };
+  } else {
+    state = {
+      label: t('Niveau correct : vanne fermée', 'Level fine: valve closed'),
+      color: 'text-[#34D399]',
+      valve: false,
+    };
   }
+
+  const toggles = [
+    {
+      on: glitch,
+      flip: () => setGlitch((p) => !p),
+      label: t('Mesure aberrante à 4 %', 'Bad reading at 4%'),
+    },
+    {
+      on: supplyClosed,
+      flip: () => setSupplyClosed((p) => !p),
+      label: t('Arrivée d’eau fermée', 'Water supply closed'),
+    },
+  ];
+  const cells = [
+    { label: t('SONDE', 'PROBE'), value: `${loopMa.toFixed(1)} mA`, color: 'text-[#F4F3EE]' },
+    { label: t('MÉDIANE', 'MEDIAN'), value: `${median} %`, color: 'text-[#34D399]' },
+    { label: t('MOYENNE', 'MEAN'), value: `${mean.toFixed(0)} %`, color: 'text-[#9CA8B6]' },
+    {
+      label: t('VANNE', 'VALVE'),
+      value: state.valve ? t('Ouverte', 'Open') : t('Fermée', 'Closed'),
+      color: state.valve ? 'text-sky-400' : 'text-[#9CA8B6]',
+    },
+  ];
 
   return (
     <div className="rounded-xl border border-hairline bg-surface p-5 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Waves size={16} className="text-pcb" />
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
-            {t(
-              'Simulateur · Boucle 4–20 mA TL-136 & Filtre Anti-Vagues ESP32',
-              'Interactive Demo · 4–20 mA TL-136 Loop & ESP32 Wave Filter'
-            )}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setCableBreak((p) => !p)}
-          className={`rounded-md px-3 py-1 font-mono text-xs font-semibold transition-colors ${
-            cableBreak
-              ? 'bg-rose-600 text-white'
-              : 'border border-hairline bg-paper text-ink hover:border-rose-500/60'
-          }`}
-        >
-          {cableBreak ? t('Réarmer REAZ', 'Manual REAZ Reset') : t('Simuler rupture câble', 'Simulate cable break')}
-        </button>
+      <div className="mb-4 flex items-center gap-2">
+        <Waves size={16} className="text-pcb" />
+        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
+          {t('Simulateur · Décision de remplissage', 'Interactive demo · Filling decision')}
+        </span>
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="space-y-4">
-          <div>
-            <div className="mb-1 flex justify-between font-mono text-xs">
-              <span className="text-muted">{t('Niveau d’eau réel (Consigne 70 cm)', 'Water level (Setpoint 70 cm)')}</span>
-              <span className="tabular-nums font-bold text-ink">{levelCm} cm</span>
-            </div>
+          <label className="block">
+            <span className="mb-1 flex justify-between font-mono text-xs">
+              <span className="text-muted">{t('Niveau du bac', 'Tank level')}</span>
+              <span className="tabular-nums font-bold text-ink">{level} %</span>
+            </span>
             <input
               type="range"
-              min={30}
+              min={5}
               max={95}
-              value={levelCm}
-              onChange={(e) => setLevelCm(Number(e.target.value))}
+              value={level}
+              onChange={(e) => setLevel(Number(e.target.value))}
               className="w-full accent-emerald-600"
             />
-          </div>
-
-          <div>
-            <div className="mb-1 flex justify-between font-mono text-xs">
-              <span className="text-muted">{t('Agitation / Baigneurs (Seuil 1.5 cm)', 'Swimmer waves (Threshold 1.5 cm)')}</span>
-              <span className="tabular-nums font-bold text-copper">±{waveAmpCm.toFixed(1)} cm</span>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={4}
-              step={0.1}
-              value={waveAmpCm}
-              onChange={(e) => setWaveAmpCm(Number(e.target.value))}
-              className="w-full accent-amber-600"
-            />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {toggles.map(({ on, flip, label }) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={on}
+                onClick={flip}
+                className={`rounded-md border px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
+                  on
+                    ? 'border-copper bg-copper/10 text-copper'
+                    : 'border-hairline bg-paper text-ink hover:border-copper/60'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
 
         <div className="space-y-3 rounded-lg border border-stage-border bg-stage p-4 font-mono text-[#F4F3EE]">
-          <div className="text-[11px] font-semibold">
-            <span className={fsmState.color}>{fsmState.label}</span>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            <div className="rounded bg-white/5 p-2.5">
-              <div className="text-[9.5px] text-[#9CA8B6]">BOUCLE TL-136</div>
-              <div className="tabular-nums mt-0.5 text-base font-bold text-[#34D399]">
-                {loopMa.toFixed(1)} mA
+          <div className={`text-xs font-semibold ${state.color}`}>{state.label}</div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {cells.map(({ label, value, color }) => (
+              <div key={label} className="rounded bg-white/5 p-2.5">
+                <div className="text-[10px] text-[#9CA8B6]">{label}</div>
+                <div className={`tabular-nums mt-0.5 text-sm font-bold ${color}`}>{value}</div>
               </div>
-            </div>
-            <div className="rounded bg-white/5 p-2.5">
-              <div className="text-[9.5px] text-[#9CA8B6]">ADC GPIO34</div>
-              <div className="tabular-nums mt-0.5 text-base font-bold text-[#FBBF24]">
-                {adcVolt.toFixed(2)} V
-              </div>
-            </div>
-            <div className="rounded bg-white/5 p-2.5">
-              <div className="text-[9.5px] text-[#9CA8B6]">VANNE 230V</div>
-              <div className={`mt-0.5 text-base font-bold ${fsmState.valve ? 'text-sky-400' : 'text-[#9CA8B6]'}`}>
-                {fsmState.valve ? 'OPEN' : 'CLOSED'}
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>

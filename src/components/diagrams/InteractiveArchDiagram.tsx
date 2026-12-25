@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Info } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { pauseOffscreen } from '../ui/pauseOffscreen';
 import type { ArchDiagramSpec, ArchNodeLayer } from '../../content/projects/schema';
 
 interface InteractiveArchDiagramProps {
@@ -73,7 +74,10 @@ export const InteractiveArchDiagram: React.FC<InteractiveArchDiagramProps> = ({ 
   };
 
   return (
-    <div className="relative z-0 isolate rounded-xl border border-hairline bg-surface p-4 sm:p-6">
+    <div
+      ref={pauseOffscreen}
+      className="relative z-0 isolate rounded-xl border border-hairline bg-surface p-4 sm:p-6"
+    >
       {/* Header */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">

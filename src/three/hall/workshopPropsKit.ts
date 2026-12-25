@@ -669,11 +669,11 @@ function makeDevMonitorTexture(kind: 'ide' | 'terminal'): THREE.CanvasTexture {
 
     ctx.fillStyle = '#38BDF8';
     ctx.font = 'bold 14px "JetBrains Mono", monospace';
-    ctx.fillText('$ python train_yolo_clip.py --fp16', 20, 198);
+    ctx.fillText('$ python extraction.py videos/', 20, 198);
     ctx.fillStyle = '#34D399';
-    ctx.fillText('[OK] CLIP -98.48% | 11.8 ms CPU | mAP 96%', 20, 226);
+    ctx.fillText('[OK] 11640 -> 174 images | 11.8 ms', 20, 226);
     ctx.fillStyle = '#FBBF24';
-    ctx.fillText('[LIVE] .NET 10 Blazor · 2 996 tests PASS', 20, 254);
+    ctx.fillText('[OK] .NET 10 Blazor · 2 996 tests', 20, 254);
   }
 
   const tex = new THREE.CanvasTexture(c);
@@ -903,7 +903,7 @@ export function buildPersonalPoster(
     ctx.fillText('GRAVES 143.050 MHz', 36, 356);
     ctx.fillStyle = '#34D399';
     ctx.font = '14px "JetBrains Mono", monospace';
-    ctx.fillText('S11 < -15 dB · 50 Ω', 36, 384);
+    ctx.fillText('IC-705 · CI-V', 36, 384);
   } else if (kind === 'tokyo-lab') {
     // Minimalist Graphic Japanese Print (Stage Tokyo Bioelectronics!)
     ctx.fillStyle = '#F5F0E6';
@@ -1083,7 +1083,7 @@ export function buildPersonalPoster(
     const notes: [number, number, number, number, string, string][] = [
       [24, 28, 110, 100, '#FEF08A', 'STAGE 2026'],
       [162, 36, 128, 118, '#F8FAFC', 'PCB REV 3'],
-      [34, 158, 120, 108, '#BAE6FD', 'HB9CV S11'],
+      [34, 158, 120, 108, '#BAE6FD', 'HB9CV VNA'],
       [174, 184, 114, 100, '#FBCFE8', 'DU IA RL'],
       [42, 294, 224, 92, '#DCFCE7', 'AQUASTAT 4-20mA'],
     ];

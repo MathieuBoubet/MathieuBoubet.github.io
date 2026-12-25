@@ -24,12 +24,12 @@ export const SkillsPage: React.FC = () => {
               {t('4 Piliers GEII · Stack Hardware/Software · Certification', '4 GEII Pillars · Hardware/Software Stack · Certification')}
             </div>
             <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">
-              {t('Compétences & Preuves de Laboratoire', 'Engineering Skills & Lab Evidence')}
+              {t('Compétences', 'Skills')}
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
               {t(
-                'Pas de barres de pourcentage arbitraires : chaque bloc de compétences renvoie directement vers des réalisations vérifiées, des mesures instrumentales et des preuves de laboratoire.',
-                'No arbitrary percentage bars: every engineering pillar links directly to verified projects, lab instrumentation proofs, and bench evidence.'
+                'Pas de jauge en pourcentage : chaque compétence renvoie aux projets où je l’ai utilisée.',
+                'No percentage bars: each skill links to the projects where I used it.'
               )}
             </p>
           </div>

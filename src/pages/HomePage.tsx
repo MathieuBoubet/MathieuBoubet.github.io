@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, FileDown, Github, Linkedin, Mail } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -6,17 +6,12 @@ import { profile } from '../content/profile';
 import { allProjects } from '../content/projects';
 import { StageLoader } from '../components/ui/StageLoader';
 import { InstitutionLogoMarquee } from '../components/ui/InstitutionLogoMarquee';
-import { prioritizeAtelierHall, startBackground3DPrewarm } from '../three/preload';
+import { prioritizeAtelierHall } from '../three/preload';
 
 const HeroPcbScene = lazy(() => import('../three/HeroPcbScene'));
 
 export const HomePage: React.FC = () => {
   const { lang, t, pick } = useLanguage();
-
-  useEffect(() => {
-    // Fallback timer if HeroPcbScene doesn't mount WebGL (HeroPcbScene normally starts prewarm in ~180ms)
-    startBackground3DPrewarm({ delayMs: 1200 });
-  }, []);
 
   const simCount = allProjects.filter((p) => p.simulator).length;
 
@@ -79,7 +74,7 @@ export const HomePage: React.FC = () => {
               <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-pcb/30 bg-pcb-soft px-3 py-1 font-mono text-[11px] font-medium text-pcb">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-pcb" />
                 <span className="sm:hidden">
-                  {t('Recherche stage ingénieur · Embarqué, RF & IA', 'Open for Internship · Embedded, RF & AI')}
+                  {t('Stage de fin d’études · dès février 2027', 'Final-year internship · from February 2027')}
                 </span>
                 <span className="hidden sm:inline">{pick(profile.statusBadge)}</span>
               </div>

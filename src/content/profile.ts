@@ -8,8 +8,8 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/mathieu-boubet/',
   portrait: '/media/portrait.webp',
   statusBadge: {
-    fr: 'Recherche stage ingénieur · Systèmes Embarqués, RF & IA',
-    en: 'Looking for Engineering Internship · Embedded Systems, RF & AI',
+    fr: 'Stage de fin d’études dès le 12 février 2027 · 14 à 16 semaines',
+    en: 'Seeking a final-year internship from February 12, 2027 · 14 to 16 weeks',
   } as LocalizedText,
   heroEyebrow: {
     fr: 'BUT3 GEII (ESE) · DU IA · Stage UTokyo · DigitalExpress EI',
@@ -24,36 +24,36 @@ export const profile = {
     en: 'RF, AI & Web.',
   } as LocalizedText,
   heroPitch: {
-    fr: "Étudiant en BUT3 GEII à Bordeaux et diplômé du DU IA. Ce portfolio regroupe mes cartes PCB sous KiCad, mes projets RF et embarqués, mes travaux en laboratoire (UTokyo, IMS), mes projets IA et mes développements web (ROF, Prospect'iA).",
-    en: "3rd-year Electrical Engineering (GEII) student in Bordeaux with a University Diploma in AI. This portfolio documents my KiCad PCBs, RF and embedded builds, lab work (UTokyo, IMS), AI projects, and web platforms (ROF, Prospect'iA).",
+    fr: "Étudiant en 3e année de BUT GEII à Bordeaux et diplômé d'un DU en intelligence artificielle, je conçois des cartes électroniques, j'écris le code qui les anime et je mesure si ça marche. Vous trouverez ici mes projets, avec les schémas, les essais et ce qui n'a pas fonctionné du premier coup.",
+    en: 'I am a third-year electronics student (BUT GEII) in Bordeaux with a university diploma in artificial intelligence. I design circuit boards, write the code that runs them and measure whether they work. Here are my projects, with the schematics, the tests and what did not work the first time.',
   } as LocalizedText,
   credentials: [
     {
       value: 'UTokyo IIS',
-      label: { fr: 'Stage labo LIMMS · PCB 4L & PhotoMOS (Avr–Juin 2026)', en: 'LIMMS Lab Intern · 4L PCB & PhotoMOS (Apr–Jun 2026)' },
+      label: { fr: 'Stage au Japon · carte 4 couches (avril–juin 2026)', en: 'Internship in Japan · 4-layer board (April–June 2026)' },
     },
     {
       value: 'Labo IMS',
-      label: { fr: 'PTUT Fiabilité Brasures · 100k Monte-Carlo & PyVISA', en: 'Solder Reliability PTUT · 100k Monte-Carlo & PyVISA' },
+      label: { fr: 'Fiabilité de brasures · mesures et simulation', en: 'Solder joint reliability · measurement and simulation' },
     },
     {
       value: 'DigitalExpress EI',
-      label: { fr: 'Refonte web du ROF (.NET 10 / Blazor · 2 996 tests)', en: 'ROF Web Platform Rebuild (.NET 10 / Blazor · 2,996 Tests)' },
+      label: { fr: 'Site national du ROF · C#, Blazor, 2 996 tests', en: 'ROF national website · C#, Blazor, 2,996 tests' },
     },
     {
       value: "Prospect'iA",
-      label: { fr: 'Développeur SaaS Full-Stack · FastAPI, React & CRM', en: 'SaaS Full-Stack Developer · FastAPI, React & CRM' },
+      label: { fr: 'Application immobilière · FastAPI et React', en: 'Real estate application · FastAPI and React' },
     },
   ],
   workbenchHighlight: {
     eyebrow: { fr: 'Paillasse Personnelle & Réparation', en: 'Home Hardware Workbench & Repair' },
     title: {
-      fr: 'Micro-soudure, diagnostic matériel et réparation au composant',
-      en: 'Micro-soldering, hardware diagnostics & component-level repair',
+      fr: 'Chercher la panne, changer le bon composant',
+      en: 'Find the fault, replace the right component',
     },
     description: {
-      fr: "Chez moi, j'ai monté une paillasse électronique (fer à souder thermorégulé, station à air chaud, pinces fines, alimentation de labo, multimètre et stock de composants). J'achète régulièrement du matériel en panne (cartes graphiques, cartes mères, consoles, Hi-Fi, électroménager), je cherche la panne au composant, je répare et je teste avant remise en service.",
-      en: 'At home, I run an electronics repair bench (soldering iron, hot-air rework station, fine tweezers, lab power supply, multimeter, and spare components). I regularly source faulty hardware (GPUs, motherboards, consoles, Hi-Fi, appliances), trace faults to component level, repair, and test each unit.',
+      fr: "J'ai monté chez moi un poste de réparation : fer à souder, air chaud, alimentation de laboratoire et multimètre. J'achète du matériel en panne (cartes graphiques, cartes mères, consoles, hi-fi), je mesure jusqu'à trouver le composant fautif, je le remplace et je teste.",
+      en: 'I set up a repair bench at home: soldering iron, hot air, lab power supply and multimeter. I buy broken hardware (graphics cards, motherboards, consoles, hi-fi), measure until I find the faulty component, replace it and test.',
     },
     equipment: [
       { fr: 'Station à air chaud (rework CMS)', en: 'Hot-air SMD rework station' },

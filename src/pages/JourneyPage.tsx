@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { localizeLabel } from '../content/dates';
 import { journeyItems } from '../content/experience';
 
 export const JourneyPage: React.FC = () => {
@@ -50,12 +51,12 @@ export const JourneyPage: React.FC = () => {
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs">
-                    <span className="font-semibold text-pcb">{item.period}</span>
+                    <span className="font-semibold text-pcb">{localizeLabel(item.period, lang)}</span>
                     <span className="text-muted/50">·</span>
                     <span className="text-muted">{pick(item.location)}</span>
                     {item.badge && (
                       <span className="rounded-md bg-copper-soft px-2 py-0.5 text-[10px] font-semibold text-copper">
-                        {item.badge}
+                        {localizeLabel(item.badge, lang)}
                       </span>
                     )}
                   </div>
@@ -116,8 +117,8 @@ export const JourneyPage: React.FC = () => {
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
               {t(
-                'Vue chronologique épurée : clique sur une ligne pour consulter les détails techniques et accéder aux études de cas associées.',
-                'Clean chronological overview: expand any entry to inspect technical details and jump directly to its verified case study.'
+                'Du plus récent au plus ancien. Cliquez sur une ligne pour voir le détail et le projet associé.',
+                'Most recent first. Click a line to see the details and the related project.'
               )}
             </p>
           </div>

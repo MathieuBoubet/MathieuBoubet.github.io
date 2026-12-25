@@ -10,6 +10,7 @@ import {
   LayoutGrid,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { localizeLabel } from '../content/dates';
 import {
   allProjects,
   flagshipProjects,
@@ -17,6 +18,7 @@ import {
   projectPoles,
   type ProjectPole,
 } from '../content/projects';
+import { ProjectTabs } from '../components/ui/ProjectTabs';
 import { StageLoader } from '../components/ui/StageLoader';
 import {
   prioritizeAtelierHall,
@@ -30,7 +32,7 @@ const ProjectWorkbenchScene = lazy(() => import('../three/ProjectWorkbenchScene'
 type GridFilter = 'ALL' | 'FLAGSHIP' | ProjectPole;
 
 export const ProjectsPage: React.FC = () => {
-  const { t, pick } = useLanguage();
+  const { t, pick, lang } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const poleParam = searchParams.get('pole') as ProjectPole | null;
@@ -205,24 +207,12 @@ export const ProjectsPage: React.FC = () => {
           </button>
 
           {/* Clean Scrollable Tabs for ONLY the projects in this pole */}
-          <div className="no-scrollbar pointer-events-auto order-3 flex w-full items-center gap-1 overflow-x-auto rounded-full border border-white/12 bg-[#0B0F14]/85 p-1 backdrop-blur-md lg:order-2 lg:w-auto lg:max-w-[68%]">
-            {roomProjects.map((p, idx) => (
-              <button
-                key={p.slug}
-                type="button"
-                onClick={() => setRoomIndex(idx)}
-                onMouseEnter={() => prioritizeProjectModel(p.modelKind, p.accentHex)}
-                onFocus={() => prioritizeProjectModel(p.modelKind, p.accentHex)}
-                className={`shrink-0 rounded-full px-3 py-1 font-mono text-[11px] transition-colors ${
-                  idx === safeRoomIdx
-                    ? 'bg-[#F4F3EE] font-semibold text-[#0B0F14]'
-                    : 'text-[#9CA8B6] hover:text-white'
-                }`}
-              >
-                0{idx + 1} · {pick(p.title).split('—')[0].trim().slice(0, 18)}
-              </button>
-            ))}
-          </div>
+          <ProjectTabs
+            projects={roomProjects}
+            activeSlug={currentRoomProject.slug}
+            onSelect={setRoomIndex}
+            className="pointer-events-auto order-3 w-full min-w-0 lg:order-2 lg:w-auto lg:max-w-[68%]"
+          />
 
           <button
             type="button"
@@ -281,7 +271,7 @@ export const ProjectsPage: React.FC = () => {
                   {poleMeta.index} · {pick(poleMeta.label)}
                 </span>
                 <span>·</span>
-                <span>{currentRoomProject.period}</span>
+                <span>{localizeLabel(currentRoomProject.period, lang)}</span>
                 {currentRoomProject.simulator && (
                   <span className="rounded bg-[#10B981]/20 px-2 py-0.5 text-[10px] font-semibold text-[#34D399]">
                     {t('Simulateur Live', 'Live Simulator')}
@@ -301,7 +291,7 @@ export const ProjectsPage: React.FC = () => {
                 {currentRoomProject.kpis.slice(0, 2).map((kpi, idx) => (
                   <div
                     key={idx}
-                    className="rounded-lg border border-white/12 bg-white/5 px-3 py-2 backdrop-blur-sm"
+                    className="rounded-lg border border-white/[0.12] bg-white/5 px-3 py-2 backdrop-blur-sm"
                   >
                     <div className="tabular-nums font-bold text-[#F4F3EE]">{kpi.value}</div>
                     <div className="text-[10px] text-[#9CA8B6]">{pick(kpi.label)}</div>
@@ -450,7 +440,7 @@ export const ProjectsPage: React.FC = () => {
 
                 <div className="flex flex-1 flex-col p-5">
                   <div className="mb-1 flex items-center justify-between font-mono text-[11px] text-muted">
-                    <span>{project.period}</span>
+                    <span>{localizeLabel(project.period, lang)}</span>
                     <span className="tabular-nums font-semibold text-pcb">
                       {project.kpis[0]?.value}
                     </span>

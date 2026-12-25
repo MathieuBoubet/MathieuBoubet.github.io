@@ -5,7 +5,6 @@ import {
   type StudioMaterials,
 } from '../core/proceduralKit';
 import {
-  buildBioelectronicPcbModel,
   buildPinballBenchModel,
   buildThermalChamberModel,
 } from '../models/hardwareModels';
@@ -13,15 +12,15 @@ import {
   buildAquaStatCabinetModel,
   buildHb9cvAntennaModel,
   buildSdrGravesModel,
-  buildSumoRobotModel,
 } from '../models/rfAndIotModels';
 import { buildAiVisionPipelineModel, buildCloudStackModel } from '../models/aiAndCloudModels';
 import {
   buildBathThermometerModel,
-  buildPropellerKartModel,
   buildRafaleSlrModel,
   buildSolarGpuControlModel,
 } from '../models/specialtyModels';
+import { buildBioelectronicPcbModel } from '../models/boardModels';
+import { buildPropellerKartModel, buildSumoRobotModel } from '../models/raceModels';
 import type { ProjectPole } from '../../content/projects';
 
 export type HallVariant = 'atelier' | 'shelf' | 'salon' | 'hybrid';
@@ -835,6 +834,12 @@ export function buildMiniatureArtifact(
       built = buildCloudStackModel(m);
       break;
   }
+  // L'atelier a son propre éclairage : une lampe de plus par maquette alourdirait tous ses shaders
+  const lights: THREE.Light[] = [];
+  built.group.traverse((o) => {
+    if (o instanceof THREE.Light) lights.push(o);
+  });
+  lights.forEach((l) => l.removeFromParent());
   built.group.scale.setScalar(scale);
   return built;
 }

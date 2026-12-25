@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { MIN_FRAME_MS } from './scheduling';
 
 export interface SceneRuntimeOptions {
   container: HTMLElement;
@@ -42,7 +43,7 @@ export function createManagedRuntime(opts: SceneRuntimeOptions): ManagedRuntime 
   const width = Math.max(container.clientWidth, 1);
   const height = Math.max(container.clientHeight, 1);
 
-  const camera = new THREE.PerspectiveCamera(fov, width / height, 0.08, 120);
+  const camera = new THREE.PerspectiveCamera(fov, width / height, 0.3, 120);
   camera.position.set(...cameraPosition);
   camera.lookAt(...lookAt);
 
@@ -60,7 +61,7 @@ export function createManagedRuntime(opts: SceneRuntimeOptions): ManagedRuntime 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   if (enableShadows && !isMobile) {
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
   }
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
@@ -114,6 +115,7 @@ export function createManagedRuntime(opts: SceneRuntimeOptions): ManagedRuntime 
         lastTime = now;
         return;
       }
+      if (now - lastTime < MIN_FRAME_MS) return;
       const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
       lastTime = now;
       const elapsed = Math.max(0, (now - startTime) / 1000);

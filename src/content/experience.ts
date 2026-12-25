@@ -29,21 +29,21 @@ export const journeyItems: JourneyItem[] = [
     },
     badge: 'En cours',
     summary: {
-      fr: "Entreprise individuelle immatriculée fin décembre 2025 (RCS Bordeaux) pour concevoir des sites web et applications métier. Mission principale : refonte complète du portail national du ROF (août à décembre 2026).",
-      en: 'Sole proprietorship registered in late December 2025 (Bordeaux) focused on custom websites and business web apps. Main contract: full national web portal rebuild for ROF (August–December 2026).',
+      fr: 'Entreprise créée fin décembre 2025 pour développer des sites et des applications métier. Mission principale : refaire le site national du ROF, d’août à décembre 2026.',
+      en: 'Business started in late December 2025 to build websites and business applications. Main job: rebuilding the ROF national website, from August to December 2026.',
     },
     details: {
       fr: [
-        'Refonte du site national du ROF (487 praticiens, 31 institutions) en .NET 10 / C# / Blazor Server (août — déc. 2026).',
-        'Reprise des bases historiques Microsoft Access (.mdb) vers SQL Server, paiement Stripe fractionné, éditeur de blocs riches et carte interactive Leaflet.',
-        'Assistant back-office IA Gemini SSE sans envoi de données personnelles (RGPD) et suite de 2 996 tests automatisés.',
-        'Gestion complète du contrat : devis, échanges client, développement, sécurité (bcrypt, anti-XSS, HSTS) et mise en ligne.',
+        'Site public, espace adhérent et administration dans une seule application C# / Blazor (.NET 10).',
+        'Anciennes bases Access reprises dans SQL Server ; paiement Stripe en plusieurs fois et annuaire sur carte.',
+        'Assistant IA pour l’administration, sans envoi de données personnelles ; 2 996 tests automatisés.',
+        'Tout le contrat : devis, échanges avec le client, développement et mise en ligne.',
       ],
       en: [
-        'Rebuilt the national ROF portal (487 practitioners, 31 institutions) in .NET 10 / C# / Blazor Server (Aug–Dec 2026).',
-        'Migrated legacy Microsoft Access (.mdb) data to SQL Server, added Stripe installment billing, rich block editor, and interactive Leaflet map.',
-        'Added a back-office Gemini SSE AI assistant with PII redaction (GDPR) and 2,996 automated tests.',
-        'Handled the contract end-to-end: quotes, client meetings, full-stack coding, security checks (bcrypt, anti-XSS, HSTS), and rollout.',
+        'Public site, member area and administration in a single C# / Blazor application (.NET 10).',
+        'Legacy Access databases moved to SQL Server; Stripe instalments and a map directory.',
+        'AI assistant for administrators, with no personal data sent; 2,996 automated tests.',
+        'The whole contract: quote, client discussions, development and launch.',
       ],
     },
     proofSlug: 'digitalexpress-plateforme-ia',
@@ -60,21 +60,21 @@ export const journeyItems: JourneyItem[] = [
     org: { fr: 'Laboratoire IMS (Équipe Fiabilité)', en: 'IMS Laboratory (Reliability Team)' },
     badge: 'Terminé',
     summary: {
-      fr: 'Modélisation électrique, simulation Monte-Carlo (100 000 cartes) et logiciel PyVISA portable pour le suivi en continu de joints de brasure en enceinte thermique (−55 °C à +180 °C).',
-      en: 'Electrical modeling, 100,000-board Monte-Carlo simulation, and portable PyVISA software for in-situ solder joint monitoring (−55 °C to +180 °C).',
+      fr: 'Surveiller des brasures qui vieillissent entre −55 et +180 °C : modèle électrique, simulation de 100 000 cartes et logiciel de mesure.',
+      en: 'Monitoring solder joints that age between −55 and +180 °C: electrical model, simulation of 100,000 boards and measurement software.',
     },
     details: {
       fr: [
-        'Mise en évidence par calcul et simulation de la chute du bus GBF (42 %) sur la configuration historique 1 612 Hz / 2 kΩ.',
-        'Détermination du point optimal 75 Hz / 22 kΩ sous uSimmics SPICE : tension bus à 94,3 %, marge courant 5,5× et 0,000 % de diaphonie ratiométrique.',
-        'Auto-calibration analytique à t = 0 vérifiée à 100 % sur 1,5 million d’états simulés.',
-        'Application Windows 64 bits portable (Python 3.13 + PyVISA) utilisable sans installation ni droits administrateur.',
+        'Le réglage d’origine (1 612 Hz / 2 kΩ) surchargeait le générateur : la tension de bus tombait à 42 %.',
+        'Nouveau point de mesure trouvé en simulation, 75 Hz / 22 kΩ : la tension remonte à 94,3 %.',
+        'Calibration automatique au démarrage, correcte sur les 1,5 million d’états simulés.',
+        'Application Windows portable (Python et PyVISA), sans installation ni droits administrateur.',
       ],
       en: [
-        'Identified a 42% signal-generator bus collapse on the legacy 1,612 Hz / 2 kΩ setup.',
-        'Found the 75 Hz / 22 kΩ operating point via uSimmics SPICE: 94.3% bus stability, 5.5× current margin, and 0.000% ratiometric crosstalk.',
-        'Verified analytical t = 0 auto-calibration across 1.5M simulated fault states.',
-        'Packaged a zero-install Windows 64-bit PyVISA acquisition app with fsync CSV logging.',
+        'The original setting (1,612 Hz / 2 kΩ) overloaded the generator: bus voltage fell to 42%.',
+        'New measurement point found in simulation, 75 Hz / 22 kΩ: voltage climbs back to 94.3%.',
+        'Automatic calibration at start-up, correct on all 1.5 million simulated states.',
+        'Portable Windows application (Python and PyVISA), no installation or admin rights.',
       ],
     },
     proofSlug: 'ptut-ims-brasures',
@@ -88,24 +88,24 @@ export const journeyItems: JourneyItem[] = [
       fr: 'Stagiaire Recherche — Électronique & Instrumentation Bioélectronique',
       en: 'Research Intern — Bioelectronic Hardware & Instrumentation',
     },
-    org: { fr: 'IIS / LIMMS · Encadrement Dr. Agnès Tixier-Mita', en: 'IIS / LIMMS · Supervised by Dr. Agnès Tixier-Mita' },
+    org: { fr: 'IIS / LIMMS · Encadrement : Pr Agnès Tixier-Mita', en: 'IIS / LIMMS · Supervised by Prof. Agnès Tixier-Mita' },
     badge: '16,08 / 20',
     summary: {
-      fr: 'Stage de 10 semaines (8 avril au 12 juin 2026) : refonte PCB 4 couches sous KiCad (V3.1), firmware Arduino, interface Python bilingue EN/JP et mesures d’impédance pour une matrice de transistors TFT.',
-      en: '10-week lab internship (Apr 8 – Jun 12, 2026): 4-layer KiCad PCB redesign (V3.1), Arduino firmware, bilingual EN/JP Python GUI, and impedance sweeps on a TFT array.',
+      fr: 'Dix semaines en laboratoire (8 avril au 12 juin 2026) sur la carte qui adresse une matrice de 32 × 32 transistors, destinée à l’étude de cellules cardiaques.',
+      en: 'Ten weeks in the lab (April 8 to June 12, 2026) on the board that addresses a 32 × 32 transistor array built to study heart cells.',
     },
     details: {
       fr: [
-        'Routage d’un PCB 4 couches sous KiCad adapté aux mesures différentielles sur cultures cellulaires.',
-        'Diagnostic de la destruction d’un multiplexeur (TMUX6209PWR) et ajout d’un relais statique opto-isolé PhotoMOS (AQY212EH) + lecture de 3 boutons sur 2 broches par diodes BAV70.',
-        'Mesures en milieu salin sur impédancemètre Agilent 4294A mettant en évidence la dérive 1 MΩ → 700 kΩ en 30 min sous signal AC.',
-        'Interface Python/Tkinter bilingue EN/JP avec commutation break-before-make (0,4 s) et sauvegarde continue anti-perte.',
+        'Version 3.1 de la carte conçue et routée sous KiCad, en 4 couches.',
+        'Panne expliquée (multiplexeur détruit par une erreur de mise sous tension), puis protection par relais PhotoMOS.',
+        'Mesures à l’impédancemètre Agilent 4294A : l’impédance passe de 1 MΩ à 700 kΩ en 30 minutes en milieu salin.',
+        'Interface de mesure en Python, en anglais et en japonais.',
       ],
       en: [
-        'Routed a 4-layer KiCad PCB adapted for differential bioelectronic cell-culture measurements.',
-        'Diagnosed a TMUX6209PWR multiplexer failure and added an opto-isolated PhotoMOS relay (AQY212EH) with BAV70 diodes reading 3 buttons on 2 pins.',
-        'Ran Agilent 4294A saline impedance sweeps revealing a 1 MΩ → 700 kΩ AC ionization drift over 30 min.',
-        'Built a bilingual EN/JP Python/Tkinter interface with 0.4 s break-before-make switching and crash-safe logging.',
+        'Version 3.1 of the board designed and routed in KiCad, on 4 layers.',
+        'Failure explained (multiplexer destroyed by a power-up mistake), then protection with a PhotoMOS relay.',
+        'Measurements on an Agilent 4294A impedance analyser: impedance falls from 1 MΩ to 700 kΩ over 30 minutes in saline.',
+        'Measurement interface in Python, in English and Japanese.',
       ],
     },
     proofSlug: 'stage-tokyo-tft',
@@ -122,19 +122,19 @@ export const journeyItems: JourneyItem[] = [
     org: { fr: "Prospect'iA / Solvia — SaaS de prospection immobilière", en: "Prospect'iA / Solvia — Real Estate Lead-Gen SaaS" },
     badge: 'Full-Stack',
     summary: {
-      fr: "Développement full-stack d'une application SaaS de prospection immobilière (distincte du projet ROF) : gestion des comptes clients, campagnes automatisées, backend Python FastAPI sur VPS OVH, front React et extension Chrome.",
-      en: 'Full-stack development of a real estate lead-generation SaaS (separate from ROF): client account management, automated campaigns, Python FastAPI backend on OVH VPS, React dashboard, and Chrome extension.',
+      fr: 'Application de prospection immobilière : comptes clients, campagnes automatiques et suivi des réponses.',
+      en: 'Real estate prospecting application: customer accounts, automated campaigns and reply tracking.',
     },
     details: {
       fr: [
-        'Remplacement d’un workflow n8n instable par une API Python FastAPI + SQLModel + APScheduler tournant sous systemd sur VPS OVH.',
-        'Gestion des utilisateurs, abonnements et campagnes via Supabase (PostgreSQL + Auth), Stripe, OpenAI, Gmail API et quotas Lobstr.io.',
-        'Interface web React / TypeScript / Tailwind et extension Chrome dédiée pour récupérer les annonces et suivre les réponses clients.',
+        'Enchaînement n8n fragile remplacé par une API Python FastAPI, sur un serveur Linux.',
+        'Comptes et abonnements avec Supabase (PostgreSQL) et Stripe.',
+        'Interface React et extension Chrome.',
       ],
       en: [
-        'Replaced fragile n8n workflows with a Python FastAPI + SQLModel + APScheduler service managed by systemd on an OVH VPS.',
-        'Handled client accounts, billing, and campaigns with Supabase (PostgreSQL + Auth), Stripe, OpenAI, Gmail API, and Lobstr.io quotas.',
-        'Built the React / TypeScript / Tailwind dashboard and a companion Chrome extension to capture listings and track replies.',
+        'Fragile n8n workflow replaced by a Python FastAPI service, on a Linux server.',
+        'Accounts and subscriptions with Supabase (PostgreSQL) and Stripe.',
+        'React interface and Chrome extension.',
       ],
     },
     proofSlug: 'saas-solvia',
@@ -184,12 +184,12 @@ export const journeyItems: JourneyItem[] = [
     },
     details: {
       fr: [
-        'Résultats clés : Stage Tokyo 16,08/20 · SAE4 Radiogoniomètre 17,00/20 · Portfolio 17,00/20 · S1 classé 12/93.',
-        'Projets majeurs : PTUT Labo IMS, carte CMS JRC_MJ + simavr, Station Météo STM32/LoRa, SDR IC-705/GRAVES, VNA .s1p, HB9CV 144 MHz, Robot Sumo, Kart à Hélice.',
+        'Notes : stage à Tokyo 16,08/20, radiogoniomètre 17/20, portfolio 17/20 ; 12e sur 93 au premier semestre.',
+        'Projets : fiabilité de brasures à l’IMS, jeu USB JRC, station météo LoRa, récepteur IC-705, antenne HB9CV, robot sumo, kart à hélice.',
       ],
       en: [
-        'Key grades: UTokyo Internship 16.08/20 · S4 RF Direction Finder 17.00/20 · Portfolio 17.00/20 · S1 rank 12/93.',
-        'Main builds: IMS Lab PTUT, JRC_MJ SMD PCB + simavr, STM32 LoRa Weather Station, IC-705/GRAVES SDR, VNA .s1p, 144 MHz HB9CV, Sumo Robot, Propeller Kart.',
+        'Grades: Tokyo internship 16.08/20, direction finder 17/20, portfolio 17/20; 12th of 93 in the first semester.',
+        'Projects: solder reliability at IMS, JRC USB game, LoRa weather station, IC-705 receiver, HB9CV antenna, sumo robot, propeller kart.',
       ],
     },
   },
@@ -210,12 +210,12 @@ export const journeyItems: JourneyItem[] = [
     },
     details: {
       fr: [
-        'Exercice final DU IA — cas type sinistres MAIF (mars–avr. 2026) : extraction OpenCV + CLIP Zero-Shot réduisant de 98,48 % les images avant YOLOv8m et Gemma 4 en local.',
-        'Projet Mille Sabords (oct.–déc. 2025) : 1 000 scènes synthétiques via SAM, CNN PyTorch, Imitation Learning et agents DQN/MPPO.',
+        'Sinistres MAIF (étude de cas) : 174 images utiles gardées sur 11 640 avant l’analyse par YOLOv8m et Gemma 4.',
+        'Mille Sabords : 1 000 plateaux de dés artificiels pour entraîner la vision, puis des agents qui apprennent à jouer.',
       ],
       en: [
-        'AI Diploma final exercise — MAIF-style claims case (Mar–Apr 2026): OpenCV + Zero-Shot CLIP frame extractor cutting video frames by 98.48% ahead of YOLOv8m and local Gemma 4.',
-        'Mille Sabords project (Oct–Dec 2025): 1,000 synthetic scenes via SAM, PyTorch CNNs, Imitation Learning, and DQN/MPPO agents.',
+        'MAIF claims (case study): 174 useful frames kept out of 11,640 before analysis by YOLOv8m and Gemma 4.',
+        'Mille Sabords: 1,000 artificial dice boards to train the vision, then agents that learn to play.',
       ],
     },
     proofSlug: 'maif-pipeline-ia-video',
@@ -237,10 +237,10 @@ export const journeyItems: JourneyItem[] = [
     },
     details: {
       fr: [
-        'Examen radioamateur ANFR réussi en décembre 2026 : propagation, bilans de liaison, adaptation 50 Ω, antennes et sécurité RF.',
+        'Examen radioamateur ANFR réussi en décembre 2026 : propagation, bilans de liaison, adaptation 50 Ω, antennes et sécurité RF.',
       ],
       en: [
-        'Passed the ANFR amateur radio exam in Dec 2026: wave propagation, link budgets, 50 Ω matching, antennas, and RF safety.',
+        'Passed the ANFR amateur radio exam in Dec 2026: wave propagation, link budgets, 50 Ω matching, antennas, and RF safety.',
       ],
     },
     proofSlug: 'sdr-ic705-graves',
@@ -305,8 +305,8 @@ export const interestsList: InterestItem[] = [
       en: "DigitalExpress (ROF national rebuild in .NET 10) and Prospect'iA / Solvia (FastAPI / React SaaS).",
     },
     detail: {
-      fr: "Deux expériences web bien distinctes : d'un côté le SaaS immobilier Prospect'iA / Solvia (gestion clients, FastAPI, React, scraping), et de l'autre mon entreprise individuelle DigitalExpress avec la refonte complète du portail du ROF en .NET 10 / Blazor.",
-      en: "Two distinct web builds: the Prospect'iA / Solvia real-estate SaaS (client management, FastAPI, React, automation), and my sole proprietorship DigitalExpress delivering the full ROF portal rebuild in .NET 10 / Blazor.",
+      fr: "D'un côté Prospect'iA, une application immobilière développée en équipe (FastAPI, React). De l'autre DigitalExpress, mon entreprise individuelle, avec la refonte du site du ROF (.NET 10, Blazor).",
+      en: "On one side Prospect'iA, a real estate application built as a team (FastAPI, React). On the other DigitalExpress, my own business, with the ROF website rebuild (.NET 10, Blazor).",
     },
   },
   {
@@ -315,12 +315,12 @@ export const interestsList: InterestItem[] = [
     image: '/media/kicad-schema.webp',
     title: { fr: 'PCB Multicouches & Radioamateur', en: 'Multilayer PCBs & Amateur Radio' },
     summary: {
-      fr: 'Routage KiCad 2 à 4 couches, adaptation 50 Ω au VNA et réception SDR 144 MHz.',
-      en: '2- to 4-layer KiCad PCB routing, 50 Ω VNA matching, and 144 MHz SDR reception.',
+      fr: 'Routage KiCad 2 à 4 couches, adaptation 50 Ω au VNA et réception SDR 144 MHz.',
+      en: '2- to 4-layer KiCad PCB routing, 50 Ω VNA matching, and 144 MHz SDR reception.',
     },
     detail: {
-      fr: "Routage de cartes 2 à 4 couches sous KiCad (UTokyo V3.1, JRC_MJ CMS), mesures S11 au VNA, fabrication d'antennes 144 MHz et certificat d'opérateur radioamateur obtenu en décembre 2026.",
-      en: 'Routing 2- to 4-layer KiCad boards (UTokyo V3.1, JRC_MJ SMD), VNA S11 sweeps, building 144 MHz antennas, and passing the amateur radio license exam in Dec 2026.',
+      fr: "Cartes de 2 à 4 couches sous KiCad, antennes 144 MHz accordées à l'analyseur de réseau, et certificat d'opérateur radioamateur obtenu en décembre 2026.",
+      en: '2- to 4-layer boards in KiCad, 144 MHz antennas tuned on a network analyser, and an amateur radio operator certificate earned in December 2026.',
     },
   },
   {
@@ -361,8 +361,8 @@ export const interestsList: InterestItem[] = [
       en: '10-week internship living and working independently on the Komaba campus (UTokyo).',
     },
     detail: {
-      fr: "Partir trois mois travailler en anglais dans un laboratoire japonais (IIS / LIMMS) m'a appris à me débrouiller seul aussi bien sur le banc de mesure que dans la vie quotidienne à Tokyo.",
-      en: 'Spending three months working in English at a Japanese lab (IIS / LIMMS) meant managing both lab hardware and day-to-day life in Tokyo independently.',
+      fr: "Dix semaines à travailler en anglais dans un laboratoire japonais m'ont appris à me débrouiller seul, au banc de mesure comme dans la vie quotidienne à Tokyo.",
+      en: 'Ten weeks working in English in a Japanese laboratory taught me to manage on my own, at the measurement bench and in daily life in Tokyo.',
     },
   },
   {

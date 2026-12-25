@@ -1,9 +1,8 @@
 import * as THREE from 'three';
 import { createPersistentStage, type PersistentStage } from './stageCache';
 import { createStudioMaterials } from './proceduralKit';
+import { bakeStatic } from './staticBake';
 import {
-  buildBioelectronicPcbModel,
-  buildJrcBoardModel,
   buildPinballBenchModel,
   buildThermalChamberModel,
   type ProceduralArtifact,
@@ -13,21 +12,25 @@ import {
   buildHb9cvAntennaModel,
   buildLoRaStationModel,
   buildSdrGravesModel,
-  buildSumoRobotModel,
 } from '../models/rfAndIotModels';
 import { buildAiVisionPipelineModel, buildCloudStackModel } from '../models/aiAndCloudModels';
 import {
   buildBathThermometerModel,
-  buildPropellerKartModel,
   buildRafaleSlrModel,
   buildSolarGpuControlModel,
 } from '../models/specialtyModels';
 import {
   buildMarketTickerModel,
-  buildRlGridModel,
   buildVnaAnalyzerModel,
   buildWifiCsiRadarModel,
 } from '../models/expansionModels';
+import { buildBioelectronicPcbModel, buildJrcBoardModel } from '../models/boardModels';
+import { buildPropellerKartModel, buildSumoRobotModel } from '../models/raceModels';
+import {
+  buildGameAgentsModel,
+  buildPirateDiceModel,
+  buildRealEstateModel,
+} from '../models/softwareModels';
 import type { Model3DKind } from '../../content/projects/schema';
 
 export interface CachedWorkbench {
@@ -66,6 +69,12 @@ export function isWorkbenchModelCompiled(kind: Model3DKind, accentHex: string): 
   return Boolean(cachedWorkbench && cachedWorkbench.compiledKeys.has(modelCacheKey(kind, accentHex)));
 }
 
+/** L'antenne est longue et fine : agrandie ici seulement, sa taille dans l'atelier ne change pas. */
+function enlarge(artifact: ProceduralArtifact, factor: number): ProceduralArtifact {
+  artifact.group.scale.setScalar(factor);
+  return artifact;
+}
+
 function buildDetailedArtifact(kind: Model3DKind, accentNum: number): ProceduralArtifact {
   const m = createStudioMaterials(accentNum);
   switch (kind) {
@@ -76,7 +85,7 @@ function buildDetailedArtifact(kind: Model3DKind, accentNum: number): Procedural
     case 'pcb-jrc':
       return buildJrcBoardModel(m);
     case 'antenna-rf':
-      return buildHb9cvAntennaModel(m);
+      return enlarge(buildHb9cvAntennaModel(m), 1.2);
     case 'sdr-radar':
       return buildSdrGravesModel(m);
     case 'wifi-csi':
@@ -101,8 +110,12 @@ function buildDetailedArtifact(kind: Model3DKind, accentNum: number): Procedural
       return buildRafaleSlrModel(m);
     case 'ai-vision':
       return buildAiVisionPipelineModel(m);
-    case 'rl-grid':
-      return buildRlGridModel(m);
+    case 'pirate-dice':
+      return buildPirateDiceModel(m);
+    case 'game-agents':
+      return buildGameAgentsModel(m);
+    case 'real-estate':
+      return buildRealEstateModel(m);
     case 'market-ticker':
       return buildMarketTickerModel(m);
     case 'cloud-fullstack':
@@ -132,9 +145,11 @@ export function getOrCreateWorkbench(): CachedWorkbench {
   const { scene } = stage;
 
   // 3-Point Studio Photography Lighting + Real Soft Shadows
-  scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x090d14, 0.85));
+  // Ambiance modérée : au-delà, les teintes claires (bois, plastique, papier) virent au blanc
+  scene.environmentIntensity = 0.5;
+  scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x090d14, 0.4));
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+  const keyLight = new THREE.DirectionalLight(0xfff6ea, 1.9);
   keyLight.position.set(4.5, 8.0, 5.2);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
@@ -145,9 +160,10 @@ export function getOrCreateWorkbench(): CachedWorkbench {
   keyLight.shadow.camera.top = 3.2;
   keyLight.shadow.camera.bottom = -3.2;
   keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.normalBias = 0.02;
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.75);
+  const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.6);
   fillLight.position.set(-5, 3.2, 3.5);
   scene.add(fillLight);
 
@@ -227,6 +243,7 @@ export function getOrBuildArtifact(
 
   const accentNum = new THREE.Color(accentHex).getHex();
   const built = buildDetailedArtifact(kind, accentNum);
+  bakeStatic(built.group, built.update);
   wb.models.set(key, built);
   return built;
 }

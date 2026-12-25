@@ -15,16 +15,15 @@ import {
   X,
 } from 'lucide-react';
 import {
-  getOrCreateAtelierHall,
-  isAtelierHallCached,
+  ensureAtelierHall,
+  getCachedAtelierHall,
+  hurryAtelierHall,
+  isAtelierHallWarmed,
   type CachedAtelierHall,
 } from './hall/atelierHallCache';
+import { afterPaint } from './core/scheduling';
 import { POLE_ACCENT_HEX } from './hall/hallArchKit';
-import {
-  markAtelierHallReady,
-  prioritizePoleModels,
-  startBackground3DPrewarm,
-} from './preload';
+import { prioritizePoleModels, warmFirstModelOfEachPole } from './preload';
 import { allProjects, projectPoles, type ProjectPole } from '../content/projects';
 import { useLanguage } from '../context/LanguageContext';
 import { RepairBenchModal } from '../components/ui/RepairBenchModal';
@@ -123,7 +122,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
   const [hoveredPole, setHoveredPole] = useState<ProjectPole | null>(null);
   const [hoveredSecret, setHoveredSecret] = useState<SecretModalKind | null>(null);
   const [activeModal, setActiveModal] = useState<SecretModalKind | null>(null);
-  const [isReady, setIsReady] = useState<boolean>(() => isAtelierHallCached());
+  const [isReady, setIsReady] = useState<boolean>(() => isAtelierHallWarmed());
   const [webglFailed, setWebglFailed] = useState(false);
   const { t, pick } = useLanguage();
 
@@ -157,23 +156,13 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
     if (!container) return;
 
     let cancelled = false;
-    let bootRafId: number | null = null;
+    let cancelBoot: (() => void) | null = null;
     let detachStage: (() => void) | null = null;
     let removeListeners: (() => void) | null = null;
 
-    const mountHall = () => {
+    const mountHall = ({ stage, built }: CachedAtelierHall) => {
       if (cancelled) return;
 
-      let cached: CachedAtelierHall;
-      try {
-        cached = getOrCreateAtelierHall();
-      } catch {
-        setWebglFailed(true);
-        setIsReady(true);
-        return;
-      }
-
-      const { stage, built } = cached;
       const { camera, renderer, isReducedMotion } = stage;
 
       const allHitMeshes = built.zones.flatMap((z) => z.hitMeshes);
@@ -313,8 +302,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
           });
         },
         () => {
-          markAtelierHallReady();
-          startBackground3DPrewarm({ delayMs: 120 });
+          warmFirstModelOfEachPole();
           if (!cancelled) {
             queueMicrotask(() => setIsReady(true));
           }
@@ -322,17 +310,24 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
       );
     };
 
-    if (isAtelierHallCached()) {
-      // Warm cache hit: re-attach immediately (<5ms)
-      mountHall();
+    hurryAtelierHall();
+    const ready = getCachedAtelierHall();
+    if (ready) {
+      mountHall(ready);
     } else {
-      // Cold first visit: let the browser paint StageLoader first so there is never an empty brown screen
-      bootRafId = requestAnimationFrame(mountHall);
+      // Première visite : le voile de chargement s'affiche, puis l'atelier se construit par tranches
+      cancelBoot = afterPaint(() => {
+        ensureAtelierHall().then(mountHall, () => {
+          if (cancelled) return;
+          setWebglFailed(true);
+          setIsReady(true);
+        });
+      });
     }
 
     return () => {
       cancelled = true;
-      if (bootRafId !== null) cancelAnimationFrame(bootRafId);
+      cancelBoot?.();
       removeListeners?.();
       detachStage?.();
     };
@@ -645,8 +640,8 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                 {t(
-                  'Immersion de 3 mois en laboratoire sur le campus de Komaba (supervision Dr. Agnès Tixier-Mita, note 16,08/20) : refonte d’un PCB 4 couches KiCad V3.1 pour matrice bioélectronique TFT, protection galvanique PhotoMOS AQY212EH, IHM Python bilingue EN/JP et campagne d’impédance Agilent 4294A.',
-                  '3-month lab immersion at Komaba Campus (supervised by Dr. Agnès Tixier-Mita, 16.08/20): full 4-layer KiCad PCB V3.1 redesign for a bioelectronic TFT array, AQY212EH PhotoMOS galvanic protection, bilingual EN/JP Python GUI, and Agilent 4294A impedance sweeps.'
+                  'Dix semaines dans un laboratoire du campus de Komaba, encadré par la Pr Agnès Tixier-Mita (note : 16,08/20). J’y ai conçu une carte 4 couches qui adresse une matrice de 32 × 32 transistors, protégé son entrée après une panne et écrit l’interface de mesure en anglais et en japonais.',
+                  'Ten weeks in a laboratory on the Komaba campus, supervised by Prof. Agnès Tixier-Mita (grade: 16.08/20). I designed a 4-layer board that addresses a 32 × 32 transistor array, protected its input after a failure and wrote the measurement interface in English and Japanese.'
                 )}
               </p>
 
@@ -707,7 +702,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
                 {t('ANFR · Certification Officielle', 'ANFR · Official Certification')}
               </div>
               <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-slate-900">
-                {t('Diplôme & Habilitation Radioamateur', 'Amateur Radio Operator License')}
+                {t('Certificat d’opérateur radioamateur', 'Amateur Radio Operator License')}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 {t(
@@ -720,13 +715,13 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
                 <div className="rounded-xl border border-slate-900/10 bg-white p-3">
                   <div className="font-bold text-slate-900">HB9CV · 144 MHz</div>
                   <div className="mt-0.5 text-[11px] text-slate-500">
-                    {t('Radiogoniométrie & VNA S11', 'RF Direction Finding & VNA S11')}
+                    {t('Antenne directive accordée au VNA', 'Directional antenna tuned on a VNA')}
                   </div>
                 </div>
                 <div className="rounded-xl border border-slate-900/10 bg-white p-3">
                   <div className="font-bold text-slate-900">IC-705 · 143,050 MHz</div>
                   <div className="mt-0.5 text-[11px] text-slate-500">
-                    {t('Échos météores radar GRAVES', 'GRAVES radar meteor echoes')}
+                    {t('Écoute du radar GRAVES', 'Listening to the GRAVES radar')}
                   </div>
                 </div>
               </div>

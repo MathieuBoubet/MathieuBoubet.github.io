@@ -13,7 +13,9 @@ import {
 } from './core/proceduralKit';
 import { useLanguage } from '../context/LanguageContext';
 import { StageLoader } from '../components/ui/StageLoader';
-import { startBackground3DPrewarm } from './preload';
+import { bakeStatic } from './core/staticBake';
+import { afterPaint, yieldToMain } from './core/scheduling';
+import { warmAtelierHallWhenCalm } from './preload';
 
 interface PulseSpec {
   mesh: THREE.Mesh;
@@ -35,10 +37,17 @@ interface CachedHeroPcb {
 }
 
 let cachedHeroPcb: CachedHeroPcb | null = null;
+let buildingHero: Promise<CachedHeroPcb> | null = null;
 
-function getOrCreateHeroPcb(): CachedHeroPcb {
-  if (cachedHeroPcb) return cachedHeroPcb;
+function ensureHeroPcb(): Promise<CachedHeroPcb> {
+  if (cachedHeroPcb) return Promise.resolve(cachedHeroPcb);
+  buildingHero ??= buildHeroPcb().finally(() => {
+    buildingHero = null;
+  });
+  return buildingHero;
+}
 
+async function buildHeroPcb(): Promise<CachedHeroPcb> {
   const stage = createPersistentStage({
     alpha: true,
     fov: 33,
@@ -52,6 +61,7 @@ function getOrCreateHeroPcb(): CachedHeroPcb {
   });
 
   const { scene } = stage;
+  await yieldToMain();
   const m = createStudioMaterials(0x10b981);
 
     // 3-Point Studio Lighting
@@ -348,6 +358,20 @@ function getOrCreateHeroPcb(): CachedHeroPcb {
       pillars.push(p);
     });
 
+  await yieldToMain();
+  // Seuls les quatre étages, les colonnes et les impulsions bougent : le reste est fusionné
+  bakeStatic(root, (t) => {
+    [layer1, layer2, layer3, layer4].forEach((layer, i) => {
+      layer.position.y = t * (1 + i);
+    });
+    pillars.forEach((p) => {
+      p.scale.y = 1 + t;
+    });
+    pulses.forEach((p) => {
+      p.mesh.position.x = t;
+    });
+  });
+
   cachedHeroPcb = {
     stage,
     root,
@@ -380,21 +404,12 @@ const HeroPcbScene: React.FC = () => {
     if (!container) return;
 
     let cancelled = false;
-    let bootRafId: number | null = null;
+    let cancelBoot: (() => void) | null = null;
     let detachStage: (() => void) | null = null;
     let removeListeners: (() => void) | null = null;
 
-    const mountHero = () => {
+    const mountHero = (cached: CachedHeroPcb) => {
       if (cancelled) return;
-
-      let cached: CachedHeroPcb;
-      try {
-        cached = getOrCreateHeroPcb();
-      } catch {
-        setWebglFailed(true);
-        setIsReady(true);
-        return;
-      }
 
       const { stage, root, layer1, layer2, layer3, layer4, pillarMat, pillars, pulses } = cached;
       const { renderer, isReducedMotion } = stage;
@@ -498,9 +513,7 @@ const HeroPcbScene: React.FC = () => {
           });
         },
         () => {
-          // Immediately begin silent progressive prewarming of the 3D Atelier & Workbench models
-          // right after the Hero 4-layer PCB completes its first visible render!
-          startBackground3DPrewarm({ delayMs: 180 });
+          warmAtelierHallWhenCalm();
           if (!cancelled) {
             queueMicrotask(() => setIsReady(true));
           }
@@ -509,14 +522,20 @@ const HeroPcbScene: React.FC = () => {
     };
 
     if (cachedHeroPcb) {
-      mountHero();
+      mountHero(cachedHeroPcb);
     } else {
-      bootRafId = requestAnimationFrame(mountHero);
+      cancelBoot = afterPaint(() => {
+        ensureHeroPcb().then(mountHero, () => {
+          if (cancelled) return;
+          setWebglFailed(true);
+          setIsReady(true);
+        });
+      });
     }
 
     return () => {
       cancelled = true;
-      if (bootRafId !== null) cancelAnimationFrame(bootRafId);
+      cancelBoot?.();
       removeListeners?.();
       detachStage?.();
     };

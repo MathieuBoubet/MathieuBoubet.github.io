@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { pauseOffscreen } from './pauseOffscreen';
 
 interface LogoBadgeEntry {
   id: string;
@@ -121,7 +122,7 @@ export const InstitutionLogoMarquee: React.FC = () => {
           key={key}
           to={item.to}
           title={label}
-          className="inline-flex shrink-0 items-center gap-2 rounded-md bg-[#040911] px-3 py-1.5 opacity-95 shadow-sm ring-1 ring-white/10 transition-all duration-200 hover:-translate-y-0.5 hover:opacity-100"
+          className="inline-flex shrink-0 items-center gap-2 rounded-md bg-[#040911] px-3 py-1.5 opacity-95 shadow-sm ring-1 ring-white/10 transition-[transform,opacity] duration-200 hover:-translate-y-0.5 hover:opacity-100"
         >
           <img src={item.src} alt={item.name} className={item.imgClass} loading="eager" />
           {item.wordmark && <span className={item.wordmark.className}>{item.wordmark.text}</span>}
@@ -134,7 +135,7 @@ export const InstitutionLogoMarquee: React.FC = () => {
         key={key}
         to={item.to}
         title={label}
-        className={`inline-flex shrink-0 items-center gap-2 opacity-90 transition-all duration-200 hover:-translate-y-0.5 hover:opacity-100 ${
+        className={`inline-flex shrink-0 items-center gap-2 opacity-90 transition-[transform,opacity] duration-200 hover:-translate-y-0.5 hover:opacity-100 ${
           item.needsLightPillInDark
             ? 'dark:rounded-lg dark:bg-[#F4F3EE]/95 dark:px-3 dark:py-1.5 dark:shadow-sm'
             : ''
@@ -152,7 +153,7 @@ export const InstitutionLogoMarquee: React.FC = () => {
         {t('Universités, Laboratoires & Projets', 'Universities, Labs & Companies')}
       </div>
 
-      <div className="marquee-mask overflow-hidden py-2">
+      <div ref={pauseOffscreen} className="marquee-mask overflow-hidden py-2">
         <div className="marquee-track items-center gap-12 sm:gap-16">
           {INSTITUTION_LOGOS.map((item) => renderLogo(item, `a-${item.id}`))}
           {INSTITUTION_LOGOS.map((item) => renderLogo(item, `b-${item.id}`))}

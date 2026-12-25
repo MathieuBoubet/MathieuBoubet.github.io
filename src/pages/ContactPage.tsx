@@ -36,7 +36,7 @@ export const ContactPage: React.FC = () => {
                 <div>
                   <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#34D399]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
-                    {t('Recherche de stage ingénieur', 'Open for Engineering Internship')}
+                    {t('Stage dès le 12 février 2027', 'Internship from February 12, 2027')}
                   </div>
                   <h1 className="font-display text-2xl font-bold text-[#F4F3EE] sm:text-3xl">
                     {t('Échanger autour d’un projet ou d’un stage', 'Connect on an Internship or Engineering Build')}
@@ -46,8 +46,8 @@ export const ContactPage: React.FC = () => {
 
               <p className="max-w-xl text-sm leading-relaxed text-[#B2B7BF] sm:text-base">
                 {t(
-                  "Ce site rassemble mes projets hardware, PCB, RF, IA et web avec leurs schémas, mesures et rapports. N'hésitez pas à m'écrire directement pour un stage ou un échange technique.",
-                  'This site collects my hardware, PCB, RF, AI, and web builds with schematics, lab measurements, and reports. Feel free to email me directly about an internship or technical project.'
+                  "Je cherche un stage de fin d'études de 14 à 16 semaines en électronique embarquée, radiofréquence ou instrumentation. Pour en parler, ou pour une question sur un projet, le plus simple est de m'écrire.",
+                  'I am looking for a 14 to 16 week final-year internship in embedded electronics, RF or instrumentation. To talk about it, or to ask about a project, the easiest way is to e-mail me.'
                 )}
               </p>
 

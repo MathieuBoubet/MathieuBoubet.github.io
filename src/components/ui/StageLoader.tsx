@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Box } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -29,6 +29,8 @@ export const StageLoader: React.FC<StageLoaderProps> = ({
   className = '',
 }) => {
   const { t } = useLanguage();
+  // Retiré après son fondu : ses animations, même invisibles, occuperaient le navigateur en continu
+  const [faded, setFaded] = useState(!visible);
 
   const bgClass =
     tone === 'atelier'
@@ -37,8 +39,13 @@ export const StageLoader: React.FC<StageLoaderProps> = ({
         ? 'bg-stage/85 backdrop-blur-sm'
         : 'bg-[#0B0F14]/95';
 
+  if (!visible && faded) return null;
+
   return (
     <div
+      onTransitionEnd={(e) => {
+        if (e.target === e.currentTarget) setFaded(!visible);
+      }}
       aria-live="polite"
       aria-busy={visible}
       className={`pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center p-6 transition-opacity duration-300 ${bgClass} ${
@@ -51,7 +58,7 @@ export const StageLoader: React.FC<StageLoaderProps> = ({
         style={{ backgroundColor: accentHex }}
       />
 
-      <div className="relative flex flex-col items-center gap-4 rounded-2xl border border-white/12 bg-[#12161E]/90 px-7 py-6 text-center shadow-2xl backdrop-blur-md">
+      <div className="relative flex flex-col items-center gap-4 rounded-2xl border border-white/[0.12] bg-[#12161E]/90 px-7 py-6 text-center shadow-2xl backdrop-blur-md">
         {/* Dual precision orbital rings + center 3D icon */}
         <div className="relative flex h-12 w-12 items-center justify-center">
           <span

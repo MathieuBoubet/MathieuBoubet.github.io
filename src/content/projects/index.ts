@@ -32,8 +32,8 @@ export const projectPoles: PoleMeta[] = [
     label: { fr: 'Radiofréquence & SDR', en: 'RF & SDR Systems' },
     shortLabel: { fr: 'RF & SDR', en: 'RF & SDR' },
     description: {
-      fr: 'Antennes 144 MHz HB9CV, VNA 1,3 GHz (.s1p / Smith), radar passif Wi-Fi CSI ESP32 et écoute Doppler GRAVES IC-705.',
-      en: '144 MHz HB9CV antennas, 1.3 GHz VNA (.s1p / Smith), ESP32 Wi-Fi CSI passive radar, and IC-705 GRAVES Doppler SDR.',
+      fr: 'Antennes 144 MHz HB9CV, VNA 1,3 GHz (.s1p / Smith), radar passif Wi-Fi CSI ESP32 et écoute Doppler GRAVES IC-705.',
+      en: '144 MHz HB9CV antennas, 1.3 GHz VNA (.s1p / Smith), ESP32 Wi-Fi CSI passive radar, and IC-705 GRAVES Doppler SDR.',
     },
   },
   {
@@ -42,8 +42,8 @@ export const projectPoles: PoleMeta[] = [
     label: { fr: 'Embarqué, Robotique & IoT', en: 'Embedded, Robotics & IoT' },
     shortLabel: { fr: 'Embarqué & IoT', en: 'Embedded & IoT' },
     description: {
-      fr: 'STM32 LoRa, ESP32 4–20 mA IP67, robotique autonome ATmega328P, kart IR 38 kHz et asservissement solaire.',
-      en: 'STM32 LoRa, ESP32 4–20 mA IP67, autonomous ATmega328P robotics, 38 kHz IR kart, and solar energy regulation.',
+      fr: 'STM32 LoRa, ESP32 4–20 mA IP67, robotique autonome ATmega328P, kart IR 38 kHz et asservissement solaire.',
+      en: 'STM32 LoRa, ESP32 4–20 mA IP67, autonomous ATmega328P robotics, 38 kHz IR kart, and solar energy regulation.',
     },
   },
   {

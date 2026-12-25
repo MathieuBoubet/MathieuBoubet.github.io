@@ -21,7 +21,9 @@ export type Model3DKind =
   | 'bath-thermometer'
   | 'rafale-slr'
   | 'ai-vision'
-  | 'rl-grid'
+  | 'pirate-dice'
+  | 'game-agents'
+  | 'real-estate'
   | 'market-ticker'
   | 'cloud-fullstack';
 

@@ -395,7 +395,7 @@ export function makeInstrumentScreenTexture(
     ctx.font = 'bold 20px monospace';
     ctx.fillText('GNU RADIO · HB9CV 143.8 MHz', 18, 32);
     ctx.fillStyle = '#FBBF24';
-    ctx.fillText('S11: -14.2 dB  GAIN: +4.57 dBi', 18, 60);
+    ctx.fillText('GAIN SIMULE: +4.57 dBi', 18, 60);
     ctx.strokeStyle = '#10B981';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -424,7 +424,7 @@ export function makeInstrumentScreenTexture(
     ctx.fillRect(72, 42, 185, 26);
     ctx.fillStyle = '#051014';
     ctx.font = 'bold 15px monospace';
-    ctx.fillText('YOLOv8m · CONF 0.96', 80, 60);
+    ctx.fillText('YOLOv8m · DEGAT', 80, 60);
 
     ctx.strokeStyle = '#F59E0B';
     ctx.lineWidth = 3;
@@ -432,7 +432,7 @@ export function makeInstrumentScreenTexture(
     ctx.fillStyle = '#F59E0B';
     ctx.fillRect(320, 86, 140, 24);
     ctx.fillStyle = '#0B0F14';
-    ctx.fillText('CLIP -98.48%', 328, 103);
+    ctx.fillText('CLIP · AUTO', 328, 103);
 
     ctx.fillStyle = '#94A3B8';
     ctx.font = '15px monospace';

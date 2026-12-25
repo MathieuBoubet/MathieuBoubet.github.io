@@ -29,7 +29,7 @@ export const AtelierPage: React.FC = () => {
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
               {t(
-                'Ce que je construis, répare et pratique au quotidien en parallèle des projets académiques.',
+                'Ce que je construis, répare et pratique en dehors des cours.',
                 'What I build, repair, and practice outside academic coursework.'
               )}
             </p>
@@ -137,8 +137,8 @@ export const AtelierPage: React.FC = () => {
               </h2>
               <p className="text-sm leading-relaxed text-muted">
                 {t(
-                  "Deux projets web bien distincts menés en parallèle du BUT GEII : d'un côté DigitalExpress EI (créée fin déc. 2025) pour la refonte complète du portail du ROF (.NET 10 / Blazor, 487 praticiens), et de l'autre le SaaS immobilier Prospect'iA / Solvia (Nov. 2025 – Fév. 2026) axé full-stack web, gestion clients et automatisation (FastAPI, React, VPS OVH).",
-                  "Two separate web builds completed alongside my GEII degree: DigitalExpress (registered Dec 2025) for the ROF national portal rebuild (.NET 10 / Blazor, 487 practitioners), and Prospect'iA / Solvia (Nov 2025 – Feb 2026), a full-stack real-estate SaaS with client management and automation (FastAPI, React, OVH VPS)."
+                  "Deux projets web menés pendant le BUT : la refonte du site du ROF avec mon entreprise DigitalExpress (.NET 10, Blazor, 487 praticiens dans l'annuaire), et Prospect'iA / Solvia, une application immobilière développée en équipe (FastAPI, React).",
+                  "Two web projects built during my degree: the ROF website rebuild with my own business DigitalExpress (.NET 10, Blazor, 487 practitioners in the directory), and Prospect'iA / Solvia, a real estate application built as a team (FastAPI, React)."
                 )}
               </p>
               <div className="grid grid-cols-3 gap-2 pt-1 font-mono">

@@ -4,8 +4,8 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
   {
     slug: 'digitalexpress-plateforme-ia',
     title: {
-      fr: 'ROF — Plateforme Web Nationale & Assistant IA (DigitalExpress)',
-      en: 'ROF — National Web Platform & AI Assistant (DigitalExpress)',
+      fr: 'ROF — Refonte du site national (DigitalExpress)',
+      en: 'ROF — National website rebuild (DigitalExpress)',
     },
     subtitle: {
       fr: 'DigitalExpress EI · Client : Registre des Ostéopathes de France (ROF)',
@@ -18,48 +18,48 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
     cover: '/media/digitalexpress-editor.webp',
     accentHex: '#10B981',
     modelKind: 'cloud-fullstack',
-    stageLabel: 'ROF × DIGITALEXPRESS · .NET 10 BLAZOR · 2 996 TESTS',
+    stageLabel: 'ROF × DIGITALEXPRESS · .NET 10 BLAZOR · 2 996 TESTS',
     summary: {
-      fr: "Refonte complète du portail national du ROF (Registre des Ostéopathes de France, 487 praticiens) réalisée via mon entreprise individuelle DigitalExpress en .NET 10 / C# / Blazor Server : migration Access (.mdb) → SQL Server, carte Leaflet, éditeur de blocs riches, paiement Stripe fractionné, assistant IA Gemini SSE sans PII et 2 996 tests automatisés.",
-      en: 'Full rebuild of the national ROF portal (Registre des Ostéopathes de France, 487 practitioners) delivered through DigitalExpress in .NET 10 / C# / Blazor Server: Access (.mdb) to SQL Server migration, Leaflet map, rich block editor, Stripe installment billing, GDPR-safe Gemini SSE assistant, and 2,996 automated tests.',
+      fr: "Refonte complète du site du Registre des Ostéopathes de France : annuaire de 487 praticiens sur une carte, espace adhérent, paiement en ligne et outils pour l'équipe du registre.",
+      en: "A complete rebuild of the website of the French osteopaths' register: a map directory of 487 practitioners, a member area, online payment and tools for the register's staff.",
     },
     context: {
-      fr: "Contrat réalisé de bout en bout via mon entreprise individuelle DigitalExpress (immatriculée fin décembre 2025, distincte du projet SaaS Prospect'iA) pour le ROF — Registre des Ostéopathes de France (487 praticiens, 31 institutions). J'ai géré le devis, les échanges client, l'architecture 5 couches (.NET 10 / Blazor Server unifiant site public, espace adhérent et back-office), la reprise des bases Access (.mdb), le paiement Stripe et la suite de 2 996 tests xUnit (0 warning, 0 vulnérabilité NuGet).",
-      en: "End-to-end client contract delivered via my sole proprietorship DigitalExpress (registered Dec 2025, separate from the Prospect'iA SaaS) for ROF — Registre des Ostéopathes de France (487 practitioners, 31 institutions). I handled quotes, client meetings, the 5-layer .NET 10 / Blazor Server codebase (public site, member area, back-office), Microsoft Access (.mdb) migration, Stripe billing, and 2,996 passing xUnit tests (0 warnings, 0 vulnerable packages).",
+      fr: "Un contrat mené de bout en bout avec mon entreprise individuelle, DigitalExpress : devis, échanges avec le client, développement et mise en ligne. L'ancien site reposait sur des bases Access, que j'ai reprises dans SQL Server. Le nouveau réunit site public, espace adhérent et administration dans une seule application Blazor (.NET 10), couverte par 2 996 tests automatisés.",
+      en: 'A contract I carried from start to finish with my own business, DigitalExpress: quote, client discussions, development and launch. The old site ran on Access databases, which I moved to SQL Server. The new one brings the public site, member area and administration into a single Blazor application (.NET 10), covered by 2,996 automated tests.',
     },
     kpis: [
-      { value: '2 996', label: { fr: 'Tests automatisés verts', en: 'Passing Automated Tests' } },
-      { value: '.NET 10', label: { fr: 'C# · Blazor Clean Arch', en: 'C# · Blazor Clean Arch' } },
-      { value: '487', label: { fr: 'Praticiens & carte Leaflet', en: 'Practitioners & Map' } },
-      { value: '0 Vuln.', label: { fr: 'Audit sécurité & RGPD', en: 'Security & GDPR Audit' } },
+      { value: '2 996', label: { fr: 'Tests automatisés', en: 'Automated tests' } },
+      { value: '.NET 10', label: { fr: 'C# et Blazor Server', en: 'C# and Blazor Server' } },
+      { value: '487', label: { fr: 'Praticiens dans l’annuaire', en: 'Practitioners in the directory' } },
+      { value: 'Access → SQL', label: { fr: 'Reprise des anciennes données', en: 'Legacy data moved over' } },
     ],
-    tags: ['.NET 10 / C#', 'Blazor Server', 'SQL Server', 'Gemini SSE IA', 'Stripe', 'xUnit (2 996 tests)'],
+    tags: ['.NET 10 / C#', 'Blazor Server', 'SQL Server', 'Gemini SSE IA', 'Stripe', 'xUnit (2 996 tests)'],
     tradeoffs: [
       {
         decision: {
-          fr: 'Client C# Gemini streaming SSE sur mesure avec chaîne de repli multi-modèles et masquage strict des PII avant tout envoi API.',
-          en: 'Custom C# Gemini SSE streaming client with multi-model fallback chain and strict PII redaction before API calls.',
+          fr: 'Écrire mon propre client Gemini, avec un modèle de secours, et retirer les données personnelles avant tout envoi.',
+          en: 'Write my own Gemini client, with a fallback model, and strip personal data before anything is sent.',
         },
         outcome: {
-          fr: 'Résilience face aux quotas/pannes de modèles, conformité RGPD Art. 28 stricte et couverture anti-dérive du guide back-office par tests unitaires.',
-          en: 'Resilient against model rate limits, strict GDPR compliance, and unit-tested protection against back-office guide drift.',
+          fr: 'L’assistant de l’administration continue de répondre si un modèle est indisponible, et des tests vérifient qu’aucune donnée personnelle ne part.',
+          en: 'The admin assistant keeps answering if a model is unavailable, and tests check that no personal data leaves the server.',
         },
       },
       {
         decision: {
-          fr: 'Durcissement sécurité complet : bcrypt temps constant, validation octets magiques, 20 sondes anti-XSS, empreinte de session et HSTS.',
-          en: 'Full security hardening: constant-time bcrypt, magic-byte file checks, 20 XSS probe tests, session fingerprinting, and HSTS.',
+          fr: 'Mots de passe hachés avec bcrypt, contrôle réel des fichiers envoyés, protection contre l’injection de scripts et HSTS.',
+          en: 'Passwords hashed with bcrypt, real checks on uploaded files, script-injection protection and HSTS.',
         },
         outcome: {
-          fr: 'Aucune vulnérabilité connue sur toute la chaîne, paiements Stripe idempotents et migration propre des historiques Access (.mdb).',
-          en: 'Zero known vulnerabilities across dependencies, idempotent Stripe billing, and clean migration from legacy Access (.mdb).',
+          fr: 'Ces règles sont vérifiées par les tests à chaque modification, et un paiement Stripe reçu deux fois n’est compté qu’une seule.',
+          en: 'Tests check these rules on every change, and a Stripe payment received twice is only counted once.',
         },
       },
     ],
     geii: [
       {
         key: 'concevoir',
-        summary: { fr: 'Clean Architecture 5 couches (.NET 10) et migration de données legacy.', en: '5-layer Clean Architecture (.NET 10) and legacy data migration.' },
+        summary: { fr: 'Application en couches séparées et reprise des données Access.', en: 'Layered application and migration of the Access data.' },
         bullets: {
           fr: ['Découplage strict Domain → Infrastructure → Application → Web + Tests (SQLite in-memory).', 'Annuaire géocodé Leaflet, mini-sites SEO à blocs riches, e-boutique et Stripe fractionné.'],
           en: ['Strict Domain → Infrastructure → Application → Web + xUnit isolation.', 'Geocoded Leaflet directory, rich block-editor mini-sites, e-shop, and Stripe installments.'],
@@ -67,10 +67,16 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
       },
       {
         key: 'verifier',
-        summary: { fr: '2 996 tests automatisés (fonctionnels, sécurité XSS, architecture).', en: '2,996 automated tests (functional, XSS probes, architecture).' },
+        summary: { fr: '2 996 tests : fonctions, sécurité et architecture.', en: '2,996 tests: features, security and architecture.' },
         bullets: {
-          fr: ['Audit complet : 0 erreur, 0 warning de compilation et 0 dépendance vulnérable.', 'Tests unitaires vérifiant l’absence de PII dans l’outil d’audit IA chercher_journal.'],
-          en: ['Full audit: 0 build warnings and 0 vulnerable NuGet packages.', 'Automated tests enforcing zero PII leakage inside the AI log-audit tool.'],
+          fr: [
+            'Compilation sans avertissement et dépendances contrôlées.',
+            'Tests dédiés à l’assistant IA, dont l’absence de données personnelles dans ses recherches.',
+          ],
+          en: [
+            'Builds without warnings, dependencies checked.',
+            'Dedicated tests for the AI assistant, including the absence of personal data in its searches.',
+          ],
         },
       },
     ],
@@ -97,7 +103,7 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
           id: 'app',
           eyebrow: 'CLEAN CORE',
           title: { fr: 'Application & Domain', en: 'Application & Domain' },
-          spec: '2 996 Tests xUnit',
+          spec: '2 996 Tests xUnit',
           inspector: {
             fr: 'Logique métier isolée : calcul prix serveur, sécurité anti-XSS (20 sondes), bcrypt temps constant et empreinte session.',
             en: 'Isolated domain logic: server-side pricing, 20-vector XSS sanitizer, constant-time bcrypt, and session fingerprinting.',
@@ -113,8 +119,8 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
           title: { fr: 'ClientGemini SSE', en: 'ClientGemini SSE' },
           spec: 'Multi-modèles · 0 PII',
           inspector: {
-            fr: 'Chaîne de repli multi-modèles avec cooldown adaptatif, triage d’alertes serveur et masquage RGPD strict avant tout appel externe.',
-            en: 'Multi-model fallback chain with adaptive cooldown, server alert triage, and strict GDPR PII redaction.',
+            fr: 'Modèle de secours si le premier ne répond pas, tri des alertes du serveur et données personnelles masquées avant tout appel.',
+            en: 'Fallback model if the first does not answer, server alert triage and personal data masked before any call.',
           },
           layer: 'ai',
           x: 462,
@@ -167,14 +173,14 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
       { src: '/media/logo-digitalexpress.webp', caption: { fr: 'Identité DigitalExpress — Entreprise individuelle dédiée au développement web & IA', en: 'DigitalExpress identity — Independent Web & AI Engineering Venture' } },
     ],
     reflection: {
-      fr: "Un vrai projet client de bout en bout avec DigitalExpress : devis, reprise d'une ancienne base Access, développement complet en .NET 10 / Blazor, tests de sécurité et suivi direct avec le ROF.",
-      en: 'A complete end-to-end client build through DigitalExpress: quotes, migrating a legacy Access database, full .NET 10 / Blazor development, security testing, and direct delivery with ROF.',
+      fr: "Mon premier contrat complet. Le code n'en est qu'une partie : il faut aussi chiffrer, expliquer et tenir compte de gens qui utiliseront l'outil tous les jours.",
+      en: 'My first full contract. Code is only part of it: you also have to quote, explain and think about the people who will use the tool every day.',
     },
   },
   {
     slug: 'maif-pipeline-ia-video',
-    title: { fr: 'DU IA — Pipeline Vidéo Multi-Modèles de Sinistres (Cas MAIF)', en: 'AI Diploma — Multi-Model Insurance Video Pipeline (MAIF Case Study)' },
-    subtitle: { fr: "Exercice Projet Final DU IA (cas d'étude assurance) · OpenCV, CLIP (-98,48 %), YOLOv8m & Gemma 4", en: 'AI Diploma Final Exercise (Insurance Case Study) · OpenCV, CLIP (-98.48%), YOLOv8m & Gemma 4' },
+    title: { fr: 'Trier des vidéos de sinistres par IA (cas MAIF)', en: 'Sorting insurance claim videos with AI (MAIF case)' },
+    subtitle: { fr: 'Projet final du DU IA · OpenCV, CLIP, YOLOv8m et Gemma 4', en: 'AI diploma final project · OpenCV, CLIP, YOLOv8m and Gemma 4' },
     pole: 'ai-software',
     origin: 'DU_IA',
     period: 'Mars — Avr. 2026',
@@ -184,29 +190,29 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
     modelKind: 'ai-vision',
     stageLabel: 'OPENCV + CLIP -98.48% · YOLOV8M · GEMMA 4 VLM',
     summary: {
-      fr: "Exercice de projet final du DU IA basé sur un cas type sinistres assurance (sujet MAIF) : module d'extraction de keyframes (OpenCV + CLIP Zero-Shot) réduisant de 98,48 % le nombre d'images sur CPU (11 640 → 174 images, 11,8 ms/frame) avant un pipeline CNN + YOLOv8m + VLM local Gemma 4.",
-      en: 'AI Diploma final capstone exercise modeled on a real-world insurance claims case (MAIF brief): CPU keyframe extractor (OpenCV + Zero-Shot CLIP) cutting video frames by 98.48% (11,640 → 174 frames, 11.8 ms/frame) ahead of CNN + YOLOv8m + local Gemma 4 VLM.',
+      fr: "Une vidéo de sinistre contient des centaines d'images presque identiques. J'ai écrit l'étape qui ne garde que les plus utiles : 174 sur 11 640, sans carte graphique, avant l'analyse par des modèles plus lourds.",
+      en: 'A claim video holds hundreds of nearly identical frames. I wrote the step that keeps only the useful ones, 174 out of 11,640, without a graphics card, before heavier models analyse them.',
     },
     context: {
-      fr: "Exercice de projet final du DU Intelligence Artificielle (IUT de Bordeaux, équipe de projet sur un cas d'étude inspiré des sinistres MAIF). Sur un jeu de 13 vidéos de sinistres (388 s à 30 FPS = 11 640 frames), j'ai développé l'étage d'entrée : échantillonnage 1 FPS, filtrage d'exposition, netteté par variance du Laplacien sur fenêtre de 2 s, déduplication perceptuelle 64×64 et pré-classification CLIP Zero-Shot.",
-      en: 'Final capstone exercise of the University AI Diploma (IUT of Bordeaux, team build on an insurance claims case study inspired by MAIF). Across 13 claim videos (388 s @ 30 FPS = 11,640 frames), I built the ingestion stage: 1 FPS sampling, exposure gating, 2 s sliding-window Laplacian sharpness, 64×64 perceptual deduplication, and Zero-Shot CLIP pre-classification.',
+      fr: "Projet final du DU Intelligence Artificielle, en équipe, sur un cas d'étude proposé autour des sinistres MAIF. Sur 13 vidéos (388 secondes), mon étape garde une image par seconde, écarte celles qui sont trop sombres ou trop claires, choisit la plus nette de chaque fenêtre de 2 secondes, retire les doublons, puis laisse CLIP proposer une catégorie. Le reste de l'équipe enchaîne avec un CNN, YOLOv8m et le modèle Gemma 4 en local.",
+      en: 'The final project of my AI diploma, done as a team on a case study about MAIF insurance claims. Over 13 videos (388 seconds), my step keeps one frame per second, drops those too dark or too bright, picks the sharpest in each 2-second window, removes duplicates, then lets CLIP suggest a category. The rest of the team follows with a CNN, YOLOv8m and a local Gemma 4 model.',
     },
     kpis: [
-      { value: '-98,48 %', label: { fr: 'Réduction volume vidéo', en: 'Video Volume Reduction' } },
-      { value: '11,8 ms', label: { fr: 'Décodage CPU / frame', en: 'CPU Decode / Frame' } },
-      { value: '100 %', label: { fr: 'Précision auto extérieure', en: 'Exterior Car Precision' } },
-      { value: '0,72 F1', label: { fr: 'Zero-shot dégâts eaux', en: 'Zero-Shot Water F1' } },
+      { value: '11 640 → 174', label: { fr: 'Images gardées', en: 'Frames kept' } },
+      { value: '11,8 ms', label: { fr: 'Par image, sur processeur', en: 'Per frame, on CPU' } },
+      { value: '13', label: { fr: 'Vidéos de test', en: 'Test videos' } },
+      { value: '0,72', label: { fr: 'Score F1, dégâts des eaux', en: 'F1 score, water damage' } },
     ],
     tags: ['OpenCV', 'CLIP Zero-Shot', 'YOLOv8m', 'PyTorch CNN', 'Gemma 4 VLM', 'Python Web'],
     tradeoffs: [
       {
         decision: {
-          fr: 'Filtrage multi-étages sur CPU (Laplacien + hash perceptuel 64×64 + CLIP Zero-Shot) avant d’invoquer YOLOv8m et Gemma 4 VLM.',
-          en: 'Multi-stage CPU filtering (Laplacian + 64×64 perceptual dedup + Zero-Shot CLIP) ahead of YOLOv8m and Gemma 4 VLM.',
+          fr: 'Trier d’abord avec des calculs simples (netteté, exposition, doublons), puis seulement appeler les gros modèles.',
+          en: 'Sort first with simple computations (sharpness, exposure, duplicates), and only then call the large models.',
         },
         outcome: {
-          fr: 'Rend l’exécution locale envisageable sans GPU serveur coûteux (~4 Go RAM pour Gemma 4 sur 6 keyframes retenues) tout en corrigeant le biais « habitacle fermé » (100 % auto extérieure).',
-          en: 'Enables fully local execution (~4 GB RAM for Gemma 4 on 6 selected keyframes) while fixing closed-cabin bias (100% exterior vehicle accuracy).',
+          fr: 'Six images par sinistre suffisent à Gemma 4, qui tient alors dans environ 4 Go de mémoire. Une règle évite aussi de confondre l’intérieur d’une voiture avec une pièce.',
+          en: 'Six frames per claim are enough for Gemma 4, which then fits in about 4 GB of memory. A rule also avoids mistaking a car interior for a room.',
         },
       },
     ],
@@ -221,25 +227,31 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
       },
       {
         key: 'verifier',
-        summary: { fr: 'Évaluation chiffrée sur 13 vidéos réelles MAIF (11 640 frames).', en: 'Quantitative benchmark across 13 real MAIF videos (11,640 frames).' },
+        summary: { fr: 'Évaluation sur 13 vidéos (11 640 images).', en: 'Evaluation on 13 videos (11,640 frames).' },
         bullets: {
-          fr: ['11 640 → 174 keyframes (~240 Ko/JPEG), 11,8 ms/frame CPU, 100 % classification auto extérieure, F1 0,72 dégâts des eaux.'],
-          en: ['11,640 → 174 keyframes (~240 KB/JPEG), 11.8 ms/frame CPU, 100% exterior auto accuracy, 0.72 water-damage F1.'],
+          fr: [
+            '174 images gardées sur 11 640, en 11,8 ms par image sur processeur.',
+            'Les voitures vues de l’extérieur sont toutes reconnues sur ce petit jeu ; les dégâts des eaux restent plus difficiles (F1 de 0,72).',
+          ],
+          en: [
+            '174 frames kept out of 11,640, at 11.8 ms per frame on CPU.',
+            'Cars seen from outside are all recognised on this small set; water damage remains harder (F1 of 0.72).',
+          ],
         },
       },
     ],
     diagram: {
       width: 780,
       height: 210,
-      subtitle: { fr: 'PIPELINE IA SINISTRES MAIF · 11 640 FRAMES → RAPPORT EXPERTISE', en: 'MAIF CLAIMS AI PIPELINE · 11,640 FRAMES → EXPERT REPORT' },
+      subtitle: { fr: 'PIPELINE IA SINISTRES MAIF · 11 640 FRAMES → RAPPORT EXPERTISE', en: 'MAIF CLAIMS AI PIPELINE · 11,640 FRAMES → EXPERT REPORT' },
       nodes: [
         {
           id: 'extract',
           eyebrow: 'MODULE MATHIEU',
           title: { fr: 'OpenCV + CLIP Zero-Shot', en: 'OpenCV + Zero-Shot CLIP' },
-          spec: '-98.48% · 11.8 ms CPU',
+          spec: '-98.48% · 11.8 ms CPU',
           inspector: {
-            fr: 'Échantillonnage 1 FPS, variance du Laplacien (fenêtre 2 s), déduplication 64×64 et routage CLIP (11 640 → 174 keyframes).',
+            fr: 'Échantillonnage 1 FPS, variance du Laplacien (fenêtre 2 s), déduplication 64×64 et routage CLIP (11 640 → 174 keyframes).',
             en: '1 FPS sampling, 2 s Laplacian sharpness, 64×64 dedup, and Zero-Shot CLIP routing (11,640 → 174 keyframes).',
           },
           layer: 'ai',
@@ -251,7 +263,7 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
           id: 'cnn',
           eyebrow: 'ROUTAGE SCÈNE',
           title: { fr: 'CNN Maison / Voiture', en: 'Home / Auto CNN' },
-          spec: '7 000 img · 93–99%',
+          spec: '7 000 img · 93–99%',
           inspector: {
             fr: 'Classifieur binaire supervisé orientant automatiquement la vidéo vers les détecteurs auto ou habitation.',
             en: 'Supervised binary classifier routing clips accurately toward automotive or property damage detectors.',
@@ -265,7 +277,7 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
           id: 'yolo',
           eyebrow: 'DÉTECTION',
           title: { fr: 'YOLOv8m Dommages', en: 'YOLOv8m Damages' },
-          spec: '5 000+ images annotées',
+          spec: '5 000+ images annotées',
           inspector: {
             fr: 'Localisation précise par boîtes englobantes des chocs carrosserie et zones de dégâts des eaux.',
             en: 'Bounding-box localization of vehicle bodywork impacts and interior water damage.',
@@ -298,46 +310,46 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
     },
     gallery: [
       { src: '/media/maif-yolo.webp', caption: { fr: 'Détection de dommages par YOLOv8m intégrée au pipeline MAIF', en: 'YOLOv8m damage detection inside the MAIF pipeline' } },
-      { src: '/media/maif-extraction.webp', caption: { fr: 'Taux de réduction d’extraction par vidéo (-98,48 % global)', en: 'Per-video frame reduction rates (-98.48% overall)' } },
+      { src: '/media/maif-extraction.webp', caption: { fr: 'Taux de réduction d’extraction par vidéo (-98,48 % global)', en: 'Per-video frame reduction rates (-98.48% overall)' } },
       { src: '/media/maif-f1.webp', caption: { fr: 'Scores F1 en classification Zero-Shot CLIP sur les catégories de sinistres', en: 'Zero-Shot CLIP F1 scores across claim damage categories' } },
       { src: '/media/maif-car-result.webp', caption: { fr: 'Exemple d’analyse visuelle sur sinistre automobile', en: 'Sample visual analysis on an automotive claim' } },
     ],
   },
   {
     slug: 'mille-sabords-vision-rl',
-    title: { fr: 'DU IA « Mille Sabords » — Vision YOLO/SAM, CNN & Deep RL', en: 'AI Diploma "Mille Sabords" — YOLO/SAM Vision, CNN & Deep RL' },
-    subtitle: { fr: 'Projet DU IA · Dataset Synthétique SAM (1 000 scènes), Imitation Learning & DQN/MPPO', en: 'AI Diploma Project · SAM Synthetic Dataset (1,000 scenes), Imitation Learning & DQN/MPPO' },
+    title: { fr: 'Mille Sabords — Une IA qui lit les dés et joue', en: 'Mille Sabords — An AI that reads dice and plays' },
+    subtitle: { fr: 'Projet du DU IA · YOLO, SAM, PyTorch et apprentissage par renforcement', en: 'AI diploma project · YOLO, SAM, PyTorch and reinforcement learning' },
     pole: 'ai-software',
     origin: 'DU_IA',
     period: 'Oct. — Déc. 2025',
     cover: '/media/mille-sabords-live.webp',
     accentHex: '#10B981',
-    modelKind: 'rl-grid',
-    stageLabel: 'YOLO + SAM (1 000 SCÈNES) · PYTORCH CNN · DQN / MPPO',
+    modelKind: 'pirate-dice',
+    stageLabel: 'YOLO + SAM (1 000 SCÈNES) · PYTORCH CNN · DQN / MPPO',
     summary: {
-      fr: "Pipeline IA complet en 5 volets pour percevoir et jouer au jeu de dés Mille Sabords : benchmark YOLOv11n/v8s, génération de 1 000 scènes synthétiques via SAM, CNN PyTorch (CounterCNN/SENet), Imitation Learning sur vidéos humaines et agents Deep RL (DQN / MPPO).",
-      en: '5-stage AI pipeline perceiving and playing the Mille Sabords dice game: YOLOv11n/v8s benchmark, 1,000 synthetic scenes generated with SAM, PyTorch CNNs (CounterCNN/SENet), human Imitation Learning, and DQN/MPPO Deep RL agents.',
+      fr: 'Une webcam filme les huit dés du jeu de pirates Mille Sabords ; un modèle reconnaît chaque face en direct et un agent choisit quels dés relancer.',
+      en: 'A webcam films the eight dice of the pirate game Mille Sabords; a model recognises each face live and an agent decides which dice to roll again.',
     },
     context: {
-      fr: "Projet de fin de semestre du DU IA (Université de Bordeaux, équipe de 3). Comment passer d'un petit jeu de 113 images réelles annotées sous Label Studio à une perception temps réel webcam robuste et à une prise de décision stratégique autonome ? En combinant segmentation SAM pour synthétiser 1 000 plateaux, réseaux de substitution CNN et entraînement par renforcement DQN/MPPO.",
-      en: 'End-of-semester AI Diploma capstone (team of 3). Solved the scarcity of 113 real Label Studio images by pairing SAM segmentation to synthesize 1,000 training boards, benchmarking CNN classifiers, and training both Imitation Learning and DQN/MPPO Deep RL policies.',
+      fr: "Projet de semestre du DU IA, à trois. Nous n'avions que 113 photos annotées, trop peu pour entraîner un détecteur fiable. Nous avons donc découpé les dés avec SAM et composé 1 000 plateaux artificiels, déjà annotés. Ensuite, nous avons comparé plusieurs modèles de vision et deux façons d'apprendre à jouer : imiter des parties humaines, ou s'entraîner seul (DQN et MPPO).",
+      en: 'A semester project for the AI diploma, by a team of three. We had only 113 labelled photos, too few to train a reliable detector. So we cut out the dice with SAM and composed 1,000 artificial boards, already labelled. We then compared several vision models and two ways of learning to play: imitating human games, or training alone (DQN and MPPO).',
     },
     kpis: [
-      { value: '1 000', label: { fr: 'Scènes synthétiques SAM', en: 'SAM Synthetic Scenes' } },
-      { value: '5 Volets', label: { fr: 'YOLO · SAM · CNN · IL · RL', en: 'YOLO · SAM · CNN · IL · RL' } },
-      { value: 'DQN / MPPO', label: { fr: 'Agents Deep RL autonomes', en: 'Autonomous Deep RL' } },
-      { value: 'Temps réel', label: { fr: 'Inférence webcam YOLOv8s', en: 'Live Webcam YOLOv8s' } },
+      { value: '113 → 1 000', label: { fr: 'Images d’entraînement', en: 'Training images' } },
+      { value: '6 faces', label: { fr: 'Reconnues en direct', en: 'Recognised live' } },
+      { value: 'DQN / MPPO', label: { fr: 'Agents entraînés à jouer', en: 'Agents trained to play' } },
+      { value: 'YOLOv8s', label: { fr: 'Détection sur webcam', en: 'Webcam detection' } },
     ],
     tags: ['YOLOv11n / v8s', 'Segment Anything (SAM)', 'PyTorch CNN', 'Imitation Learning', 'DQN / MPPO', 'Label Studio'],
     tradeoffs: [
       {
         decision: {
-          fr: 'Pipeline hybride YOLO + SAM générant automatiquement 1 000 plateaux synthétiques 640×640 à partir de 113 photos réelles.',
-          en: 'Hybrid YOLO + SAM generator synthesizing 1,000 labeled 640×640 boards from just 113 real photographs.',
+          fr: 'Fabriquer 1 000 plateaux de 640 × 640 à partir de 113 vraies photos.',
+          en: 'Build 1,000 boards of 640 × 640 from 113 real photos.',
         },
         outcome: {
-          fr: 'Multiplie par 9 le volume d’entraînement sans annotation manuelle supplémentaire et fiabilise la détection temps réel sur webcam.',
-          en: '9× training dataset expansion with zero extra manual labeling, unlocking stable real-time webcam inference.',
+          fr: 'Environ neuf fois plus d’images sans annoter une photo de plus.',
+          en: 'About nine times more images without labelling a single extra photo.',
         },
       },
     ],
@@ -352,7 +364,7 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
       },
       {
         key: 'verifier',
-        summary: { fr: 'Benchmark comparatif YOLOv11n vs YOLOv8s et validation vidéo.', en: 'Comparative YOLOv11n vs YOLOv8s benchmark and video tracking.' },
+        summary: { fr: 'Comparaison de YOLOv11n et YOLOv8s, puis essais sur vidéo.', en: 'YOLOv11n compared with YOLOv8s, then video tests.' },
         bullets: {
           fr: ['Comparaison rigoureuse détection vs crop-then-classify et validation sur flux vidéo réel.'],
           en: ['Benchmarked detector vs crop-then-classify architectures on live video feeds.'],
@@ -362,15 +374,15 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
     diagram: {
       width: 760,
       height: 210,
-      subtitle: { fr: 'PIPELINE MILLE SABORDS · SAM SYNTHÉTIQUE (1 000) → YOLO / CNN → DEEP RL', en: 'MILLE SABORDS PIPELINE · SYNTHETIC SAM (1,000) → YOLO / CNN → DEEP RL' },
+      subtitle: { fr: 'PIPELINE MILLE SABORDS · SAM SYNTHÉTIQUE (1 000) → YOLO / CNN → DEEP RL', en: 'MILLE SABORDS PIPELINE · SYNTHETIC SAM (1,000) → YOLO / CNN → DEEP RL' },
       nodes: [
         {
           id: 'sam',
           eyebrow: 'AUGMENTATION SAM',
-          title: { fr: '1 000 Scènes SAM', en: '1,000 SAM Scenes' },
+          title: { fr: '1 000 Scènes SAM', en: '1,000 SAM Scenes' },
           spec: '113 réelles → ×9',
           inspector: {
-            fr: 'Segmentation des 6 faces de dés (cross, diamond, monkey, parrot, skull, swords) via SAM pour composer 1 000 plateaux annotés.',
+            fr: 'Segmentation des 6 faces de dés (cross, diamond, monkey, parrot, skull, swords) via SAM pour composer 1 000 plateaux annotés.',
             en: 'Segmented all 6 dice faces via SAM to synthesize 1,000 automatically labeled 640×640 boards from 113 photos.',
           },
           layer: 'ai',
@@ -429,45 +441,45 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
     },
     gallery: [
       { src: '/media/mille-sabords-live.webp', caption: { fr: 'Inférence temps réel webcam : détection et comptage instantané des faces de dés (monkey: 1, parrot: 3)', en: 'Live webcam inference: real-time dice face detection and counting (monkey: 1, parrot: 3)' } },
-      { src: '/media/mille-sabords-live2.webp', caption: { fr: 'Interface de démonstration en direct validée sur tirages physiques de Mille Sabords', en: 'Live demo interface validated on physical Mille Sabords dice rolls' } },
+      { src: '/media/mille-sabords-live2.webp', caption: { fr: 'Démonstration en direct sur de vrais lancers de dés', en: 'Live demo on real dice rolls' } },
       { src: '/media/mille-sabords-raw.webp', caption: { fr: 'Capture brute 1920×1080 issue du banc vidéo d’acquisition et d’annotation Label Studio', en: 'Raw 1920×1080 acquisition frame used for Label Studio annotation and SAM synthesis' } },
     ],
   },
   {
     slug: 'saas-solvia',
-    title: { fr: "Prospect'iA / Solvia — SaaS Web Full-Stack & Gestion Clients", en: "Prospect'iA / Solvia — Full-Stack Web SaaS & Client CRM" },
-    subtitle: { fr: 'Développeur Full-Stack · FastAPI, React, Supabase, VPS OVH & Extension Chrome', en: 'Full-Stack Developer · FastAPI, React, Supabase, OVH VPS & Chrome Extension' },
+    title: { fr: "Prospect'iA / Solvia — Prospection immobilière", en: "Prospect'iA / Solvia — Real estate prospecting" },
+    subtitle: { fr: 'Développeur full-stack · FastAPI, React, PostgreSQL et Stripe', en: 'Full-stack developer · FastAPI, React, PostgreSQL and Stripe' },
     pole: 'ai-software',
     origin: 'ENTREPRISE',
     period: 'Nov. 2025 — Fév. 2026',
     cover: '/media/saas-solvia.webp',
     accentHex: '#D97706',
-    modelKind: 'cloud-fullstack',
+    modelKind: 'real-estate',
     stageLabel: "PROSPECT'IA / SOLVIA · FASTAPI · REACT · OVH VPS",
     summary: {
-      fr: "SaaS web full-stack de prospection immobilière avec gestion de comptes clients et CRM (distinct du projet ROF) : backend Python FastAPI + SQLModel sur VPS OVH, front React/Tailwind, Supabase Auth/PostgreSQL, Lobstr.io, OpenAI, Gmail API, Stripe et extension Chrome.",
-      en: 'Full-stack real estate lead-generation SaaS with client accounts and CRM (separate from ROF): Python FastAPI + SQLModel backend on OVH VPS, React/Tailwind frontend, Supabase Auth/PostgreSQL, Lobstr.io, OpenAI, Gmail API, Stripe, and Chrome extension.',
+      fr: 'Une application web qui aide des agents immobiliers à repérer des annonces, contacter les propriétaires et suivre leurs réponses, avec comptes clients et abonnements.',
+      en: 'A web application that helps estate agents spot listings, contact owners and track their replies, with customer accounts and subscriptions.',
     },
     context: {
-      fr: "Développé en équipe pour des agents immobiliers (distinct de DigitalExpress / ROF), avec gestion de vrais comptes clients, abonnements et support. J'ai migré l'ancienne automatisation n8n vers un backend Python FastAPI + APScheduler sous systemd sur VPS OVH, avec gestion des quotas multi-utilisateurs et dashboard React/Shadcn.",
-      en: 'Built for real estate agents (separate from DigitalExpress / ROF) with live user accounts, billing, and support. I migrated the initial n8n workflows to a Python FastAPI + APScheduler systemd service on an OVH VPS, with multi-user crawler quotas and a React/Shadcn dashboard.',
+      fr: "J'étais développeur dans une petite équipe, de novembre 2025 à février 2026. Au départ, tout reposait sur un enchaînement n8n difficile à maintenir. Je l'ai remplacé par une API Python FastAPI, avec des tâches planifiées, sur un serveur Linux. Autour : une interface React, une base PostgreSQL (Supabase), les paiements Stripe et une extension Chrome.",
+      en: 'I was a developer in a small team, from November 2025 to February 2026. At first everything relied on an n8n workflow that was hard to maintain. I replaced it with a Python FastAPI service with scheduled jobs, on a Linux server. Around it: a React interface, a PostgreSQL database (Supabase), Stripe payments and a Chrome extension.',
     },
     kpis: [
-      { value: 'FastAPI', label: { fr: 'Backend Python systemd', en: 'Systemd Python API' } },
-      { value: 'OVH VPS', label: { fr: 'Production Linux + Nginx', en: 'Linux + Nginx Prod' } },
-      { value: 'Chrome Ext.', label: { fr: 'Capture terrain dédiée', en: 'Companion Extension' } },
-      { value: 'Full Pipeline', label: { fr: 'Auth · Stripe · IA · Mail', en: 'Auth · Stripe · AI · Mail' } },
+      { value: 'n8n → FastAPI', label: { fr: 'Automatisation réécrite', en: 'Automation rewritten' } },
+      { value: 'Linux', label: { fr: 'Serveur en production', en: 'Production server' } },
+      { value: 'Chrome', label: { fr: 'Extension dédiée', en: 'Dedicated extension' } },
+      { value: 'Stripe', label: { fr: 'Abonnements clients', en: 'Customer subscriptions' } },
     ],
     tags: ['Python FastAPI', 'SQLModel', 'Supabase', 'React TypeScript', 'VPS OVH / Nginx', 'Extension Chrome'],
     tradeoffs: [
       {
         decision: {
-          fr: 'Migration hors n8n vers un service Python FastAPI + APScheduler supervisé par systemd et Nginx sur VPS OVH.',
-          en: 'Migrated off n8n to a systemd-managed Python FastAPI + APScheduler backend behind Nginx on OVH VPS.',
+          fr: 'Remplacer n8n par un service Python planifié, supervisé par systemd derrière Nginx.',
+          en: 'Replace n8n with a scheduled Python service, supervised by systemd behind Nginx.',
         },
         outcome: {
-          fr: 'Fiabilité production, gestion déterministe des quotas Lobstr.io (2 utilisateurs/clé) et traçabilité complète des erreurs.',
-          en: 'Production reliability, deterministic Lobstr.io crawler quota balancing, and full observability.',
+          fr: 'Une erreur laisse une trace, le service redémarre seul et les quotas de chaque client sont suivis.',
+          en: 'An error leaves a trace, the service restarts on its own and each customer’s quota is tracked.',
         },
       },
     ],
@@ -482,15 +494,21 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
       },
       {
         key: 'verifier',
-        summary: { fr: 'Résilience anti-blocage, webhooks Stripe et passation documentée.', en: 'Anti-block resilience, Stripe webhooks, and handover docs.' },
+        summary: { fr: 'Paiements, sessions et reprise du projet par l’équipe.', en: 'Payments, sessions and handover to the team.' },
         bullets: {
-          fr: ['Validation des flux temps réel, sécurité des sessions Supabase et documentation complète de déploiement OVH.'],
-          en: ['Validated live conversion telemetry, Supabase session security, and full OVH deployment runbooks.'],
+          fr: [
+            'Vérification des notifications Stripe et des sessions Supabase.',
+            'Documentation de déploiement remise à l’équipe.',
+          ],
+          en: [
+            'Stripe notifications and Supabase sessions checked.',
+            'Deployment documentation handed over to the team.',
+          ],
         },
       },
     ],
     gallery: [
-      { src: '/media/saas-solvia.webp', caption: { fr: 'Interface analytique de suivi des campagnes d’acquisition Solvia', en: 'Solvia acquisition campaign analytics dashboard' } },
+      { src: '/media/saas-solvia.webp', caption: { fr: 'Maquette du tableau de bord (données fictives)', en: 'Dashboard mock-up (fictional data)' } },
       { src: '/media/logo-solvia.webp', caption: { fr: 'Identité visuelle de la plateforme Solvia', en: 'Solvia platform visual identity' } },
     ],
     diagram: {
@@ -504,8 +522,8 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
           title: { fr: 'React UI + Chrome Ext', en: 'React UI + Chrome Ext' },
           spec: 'Shadcn · Capture Live',
           inspector: {
-            fr: 'Tableau de bord analytique pour agences immobilières couplé à une extension Chrome dédiée à l’extraction terrain.',
-            en: 'Real-estate analytics dashboard paired with a dedicated Chrome extension for field lead capture.',
+            fr: 'Tableau de bord pour agences immobilières et extension Chrome qui récupère les annonces.',
+            en: 'Dashboard for estate agencies and a Chrome extension that captures listings.',
           },
           layer: 'software',
           x: 20,
@@ -546,8 +564,8 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
           title: { fr: 'Supabase & Stripe', en: 'Supabase & Stripe' },
           spec: 'PostgreSQL · Auth',
           inspector: {
-            fr: 'Persistance multi-utilisateurs, authentification JWT Supabase et facturation abonnements Stripe en production réelle.',
-            en: 'Multi-tenant PostgreSQL persistence, Supabase Auth JWTs, and live Stripe subscription billing.',
+            fr: 'Comptes utilisateurs, connexion par Supabase et abonnements Stripe.',
+            en: 'User accounts, Supabase sign-in and Stripe subscriptions.',
           },
           layer: 'safety',
           x: 596,
@@ -562,63 +580,73 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
       ],
     },
     reflection: {
-      fr: "Premier SaaS mis en ligne avec de vrais clients, des abonnements Stripe et une base utilisateurs à maintenir. Il a fallu gérer la sécurité, les bugs en direct et remplacer n8n par un vrai backend FastAPI stable sur VPS OVH.",
-      en: 'First live SaaS with paying clients, Stripe subscriptions, and user accounts to maintain. Required handling live bug fixes, auth security, and replacing n8n with a reliable FastAPI backend on an OVH VPS.',
+      fr: "Ma première application avec de vrais clients. J'y ai appris qu'un outil en service demande surtout de la rigueur : des traces, des sauvegardes et des mises à jour prudentes.",
+      en: 'My first application with real customers. It taught me that a live tool mostly needs discipline: logs, backups and careful updates.',
     },
   },
   {
     slug: 'agents-autonomes-ia',
-    title: { fr: 'Agents Autonomes IA — Snake & 2048', en: 'Autonomous AI Agents — Snake & 2048' },
-    subtitle: { fr: 'DU IA · Q-Learning, Heuristiques & Pathfinding en Python', en: 'AI Diploma · Python Q-Learning, Heuristics & Pathfinding' },
+    title: { fr: 'Agents pour Snake et 2048', en: 'Agents for Snake and 2048' },
+    subtitle: { fr: 'DU IA · Réseau DQN, recherche de chemin et Python', en: 'AI diploma · DQN network, pathfinding and Python' },
     pole: 'ai-software',
     origin: 'DU_IA',
     period: 'DU IA · 2025',
     cover: '/media/ia-snake-2048.webp',
     accentHex: '#10B981',
-    modelKind: 'rl-grid',
-    stageLabel: 'PYTHON · Q-LEARNING · PATHFINDING',
+    modelKind: 'game-agents',
+    stageLabel: 'PYTHON · DQN · PATHFINDING',
     summary: {
-      fr: "Banc d'expérimentation algorithmique en Python concevant des agents autonomes (Q-Learning, recherche de chemin et heuristiques) capables d'optimiser les scores sur Snake et 2048.",
-      en: 'Python algorithmic testbed building autonomous Q-Learning, pathfinding, and heuristic agents maximizing scores in Snake and 2048.',
+      fr: "Deux jeux programmés en Python pour y faire jouer une IA : sur 2048, un réseau de neurones apprend seul en 500 parties ; sur Snake, l'agent cherche son chemin jusqu'à la pomme.",
+      en: 'Two games written in Python for an AI to play: on 2048, a neural network learns by itself over 500 games; on Snake, the agent looks for a path to the apple.',
     },
     context: {
-      fr: "Première mise en application directe des concepts théoriques du Diplôme Universitaire en Intelligence Artificielle : modélisation d'environnements discrets contraints, fonctions de récompense et comparaison de politiques d'exploration.",
-      en: 'Direct hands-on implementation of University AI Diploma theory: constrained discrete environment modeling, reward shaping, and exploration policy benchmarking.',
+      fr: "Mes premiers essais pratiques pendant le DU IA. Pour 2048, j'ai écrit le moteur avec NumPy, l'affichage avec Pygame et un agent DQN avec TensorFlow : deux couches de 128 neurones, une mémoire de 2 000 coups et une part de hasard qui diminue au fil des parties. Les meilleures parties approchent 4 900 points, avec de fortes variations d'une partie à l'autre.",
+      en: 'My first hands-on experiments during the AI diploma. For 2048, I wrote the engine with NumPy, the display with Pygame and a DQN agent with TensorFlow: two layers of 128 neurons, a memory of 2,000 moves and a share of randomness that fades over the games. The best games approach 4,900 points, with large swings from one game to the next.',
     },
     kpis: [
-      { value: 'Python', label: { fr: 'Environnements sur mesure', en: 'Custom Environments' } },
-      { value: 'Q-Learning', label: { fr: 'Apprentissage autonome', en: 'Autonomous Policy' } },
-      { value: '2 Jeux', label: { fr: 'Snake & 2048', en: 'Snake & 2048' } },
-      { value: 'Temps réel', label: { fr: 'Décision optimisée', en: 'Low-Latency Decisions' } },
+      { value: '500', label: { fr: 'Parties d’entraînement', en: 'Training games' } },
+      { value: 'DQN', label: { fr: '2 couches de 128 neurones', en: '2 layers of 128 neurons' } },
+      { value: '~4 900', label: { fr: 'Meilleurs scores à 2048', en: 'Best 2048 scores' } },
+      { value: '2 jeux', label: { fr: 'Snake et 2048', en: 'Snake and 2048' } },
     ],
-    tags: ['Python', 'Q-Learning', 'Pathfinding', 'Reinforcement Learning', 'Algorithmique'],
+    tags: ['Python', 'DQN', 'TensorFlow', 'Pathfinding', 'Reinforcement Learning', 'Algorithmique'],
     tradeoffs: [
       {
         decision: {
-          fr: 'Modélisation découplée grille/moteur permettant de comparer rapidement pathfinding déterministe et Q-Learning.',
-          en: 'Decoupled grid/engine design enabling rapid A/B benchmarking between pathfinding and Q-Learning.',
+          fr: 'Séparer les règles du jeu de l’affichage.',
+          en: 'Keep the game rules separate from the display.',
         },
         outcome: {
-          fr: 'Progression mesurable du score maximal et compréhension fine du compromis exploration / exploitation.',
-          en: 'Measurable score progression and clear intuition around exploration/exploitation trade-offs.',
+          fr: 'L’entraînement tourne sans fenêtre, donc bien plus vite, et les règles se testent toutes seules.',
+          en: 'Training runs without a window, so much faster, and the rules can be tested on their own.',
         },
       },
     ],
     geii: [
       {
         key: 'concevoir',
-        summary: { fr: 'Modélisation des environnements et politiques décisionnelles.', en: 'Environment modeling and decision policies.' },
+        summary: { fr: 'Règles des jeux, récompenses et choix des coups.', en: 'Game rules, rewards and move selection.' },
         bullets: {
-          fr: ['Grilles, collisions et algorithmes décisionnels (Q-Learning / Pathfinding) en Python.'],
-          en: ['Grids, collision physics, and Python Q-Learning / Pathfinding policies.'],
+          fr: [
+            'Moteur 2048 en NumPy, agent DQN avec réseau cible et mémoire de parties.',
+            'Recherche de chemin sur la grille de Snake.',
+          ],
+          en: [
+            'NumPy 2048 engine, DQN agent with a target network and replay memory.',
+            'Pathfinding on the Snake grid.',
+          ],
         },
       },
       {
         key: 'verifier',
-        summary: { fr: 'Benchmark taux de victoire, score maximal et temps de calcul.', en: 'Win-rate, max-score, and compute-latency evaluation.' },
+        summary: { fr: 'Suivi du score et de l’erreur pendant l’entraînement.', en: 'Score and loss tracked during training.' },
         bullets: {
-          fr: ['Analyse statistique des performances et optimisation de la latence décisionnelle.'],
-          en: ['Statistical benchmarking of agent policies and decision-time tuning.'],
+          fr: [
+            'Règles vérifiées par des tests, poids sauvegardés toutes les 50 parties et courbes tracées à la fin.',
+          ],
+          en: [
+            'Rules checked by tests, weights saved every 50 games and curves plotted at the end.',
+          ],
         },
       },
     ],
@@ -661,8 +689,8 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
           title: { fr: 'Fonction Récompense', en: 'Reward Shaping' },
           spec: 'Fusions · Survie · Loss',
           inspector: {
-            fr: 'Récompense les fusions à forte valeur et pénalise les blocages pour converger vers des pics jusqu’à ~4 900 pts sur 2048.',
-            en: 'Rewards high-tile merges while penalizing deadlocks, reaching ~4,900-point peaks on 2048.',
+            fr: 'La récompense est le score gagné à chaque fusion de tuiles.',
+            en: 'The reward is the score gained each time tiles merge.',
           },
           layer: 'firmware',
           x: 402,
@@ -691,18 +719,18 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
       ],
     },
     gallery: [
-      { src: '/media/rl-2048-curve.webp', caption: { fr: 'Courbes réelles d’entraînement DQN sur 2048 (Score par épisode jusqu’à ~4 900 pts & décroissance de la Loss sur 500 épisodes)', en: 'Actual 2048 DQN training curves (Score per episode peaking ~4,900 pts & Loss decay over 500 episodes)' } },
+      { src: '/media/rl-2048-curve.webp', caption: { fr: 'Courbes réelles d’entraînement DQN sur 2048 (Score par épisode jusqu’à ~4 900 pts & décroissance de la Loss sur 500 épisodes)', en: 'Actual 2048 DQN training curves (Score per episode peaking ~4,900 pts & Loss decay over 500 episodes)' } },
       { src: '/media/ia-snake-2048.webp', caption: { fr: 'Visualisation des environnements d’agents autonomes Snake & 2048', en: 'Autonomous Snake & 2048 testbed environments' } },
     ],
     reflection: {
-      fr: "Environnement de test expérimental pour éprouver différents modèles d'entraînement et architectures d'IA. Mise en application concrète et directe des concepts théoriques étudiés lors du Diplôme Universitaire en Intelligence Artificielle.",
-      en: "Experimental test environment to trial different training models and AI architectures. Concrete and direct application of theoretical concepts studied during the University Diploma in Artificial Intelligence.",
+      fr: 'Un petit projet, mais le meilleur moyen de comprendre pourquoi un agent qui apprend seul progresse de façon si irrégulière.',
+      en: 'A small project, but the best way to understand why an agent that learns by itself improves so unevenly.',
     },
   },
   {
     slug: 'analyseur-marche-hypixel',
-    title: { fr: 'Analyseur de Marché Temps Réel (Arbitrage API)', en: 'Real-Time Market Analyzer (API Arbitrage)' },
-    subtitle: { fr: 'Projet Personnel · Flux JSON Massifs, 126 Jours d’Historique & Dashboard', en: 'Personal Project · High-Frequency JSON Streams, 126-Day History & Dashboard' },
+    title: { fr: "Analyser le marché d'un jeu en ligne", en: "Analysing an online game's market" },
+    subtitle: { fr: 'Projet personnel · API publique, 126 jours de relevés et page web locale', en: 'Personal project · Public API, 126 days of records and a local web page' },
     pole: 'ai-software',
     origin: 'PERSO',
     period: 'Déc. 2025',
@@ -711,47 +739,55 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
     modelKind: 'market-ticker',
     stageLabel: 'PYTHON + JS · 126 DAYS SNAPSHOTS · LIVE ARBITRAGE',
     summary: {
-      fr: "Application Python/JavaScript scrutant en direct l'économie d'un jeu multijoueur massif (API REST Bazaar, 126 jours d'historique archivés) pour détecter automatiquement les anomalies de prix et calculer les marges d'arbitrage en temps réel.",
-      en: 'Python/JavaScript application scanning a live massively multiplayer game economy (Bazaar REST API, 126 days of snapshots archived) to flag price anomalies and calculate arbitrage margins in real time.',
+      fr: "Un programme relève les prix du marché d'un jeu en ligne par son API publique, garde 126 jours d'historique et classe les écarts entre prix d'achat et de vente.",
+      en: "A program records an online game's market prices through its public API, keeps 126 days of history and ranks the gaps between buying and selling prices.",
     },
     context: {
-      fr: "Mon premier grand projet 100 % logiciel exploitant des données externes volumineuses via API REST. Il comprend un moteur de calcul Python (definitions.py, calculs/, benef/), une interface web locale de visualisation (data_flip.js) et un pipeline Google Apps Script automatisant le suivi des marges.",
-      en: 'My first large 100% software build processing high-volume external REST API streams. Includes a Python computation engine, local web visualization dashboard, 126 days of archived Bazaar JSON snapshots, and Google Apps Script tracking.',
+      fr: 'Mon premier vrai projet logiciel. Python récupère et trie les données, une page web locale affiche les écarts et les courbes, et un script Google Sheets suit les marges.',
+      en: 'My first real software project. Python fetches and sorts the data, a local web page shows gaps and curves, and a Google Sheets script tracks margins.',
     },
     kpis: [
-      { value: '126 Jours', label: { fr: 'Snapshots JSON archivés', en: 'Archived JSON Snapshots' } },
-      { value: 'Temps Réel', label: { fr: 'Flux REST asynchrone', en: 'Async REST Streams' } },
+      { value: '126 jours', label: { fr: 'De prix archivés', en: 'Of archived prices' } },
+      { value: 'API REST', label: { fr: 'Données publiques du jeu', en: 'Public game data' } },
       { value: 'Python + JS', label: { fr: 'Moteur + Dashboard web', en: 'Engine + Web UI' } },
-      { value: 'Auto-Tri', label: { fr: 'Détection d’anomalies', en: 'Anomaly Scoring' } },
+      { value: 'Tri', label: { fr: 'Par écart de prix', en: 'By price gap' } },
     ],
     tags: ['Python', 'JavaScript', 'API REST', 'Data Mining', 'Algorithmique', 'Apps Script'],
     tradeoffs: [
       {
         decision: {
-          fr: 'Séparation entre le moteur de calcul/filtrage Python et l’interface web locale légère d’affichage des spreads.',
-          en: 'Decoupled Python calculation/filtering engine from the lightweight local web spread viewer.',
+          fr: 'Faire les calculs en Python et garder une page web légère pour l’affichage.',
+          en: 'Do the maths in Python and keep a light web page for display.',
         },
         outcome: {
-          fr: 'Identification instantanée des écarts d’achat/revente sur des milliers d’objets sans ralentir l’interface.',
-          en: 'Instant detection of buy/sell spreads across thousands of items with crisp UI responsiveness.',
+          fr: 'Les milliers d’objets du marché se parcourent sans ralentir la page.',
+          en: 'Thousands of market items can be browsed without slowing the page.',
         },
       },
     ],
     geii: [
       {
         key: 'concevoir',
-        summary: { fr: 'Traitement haute fréquence de flux JSON et calcul de marges.', en: 'High-frequency JSON stream parsing and margin modeling.' },
+        summary: { fr: 'Relevé des prix et calcul des marges.', en: 'Price collection and margin calculation.' },
         bullets: {
-          fr: ['Requêtes asynchrones massives sur API REST et tri algorithmique des opportunités d’arbitrage.'],
-          en: ['Massive asynchronous REST polling and algorithmic ranking of arbitrage opportunities.'],
+          fr: [
+            'Relevés réguliers par l’API, archivés en JSON, puis tri par marge.',
+          ],
+          en: [
+            'Regular readings through the API, archived as JSON, then sorted by margin.',
+          ],
         },
       },
       {
         key: 'verifier',
-        summary: { fr: 'Validation sur 126 jours de données réelles de marché.', en: 'Validated across 126 days of real market data.' },
+        summary: { fr: 'Contrôle sur 126 jours de prix réels.', en: 'Checked against 126 days of real prices.' },
         bullets: {
-          fr: ['Vérification de la pertinence des alertes et robustesse face aux volumes de données entrants.'],
-          en: ['Verified alert accuracy and pipeline stability against incoming stream volume.'],
+          fr: [
+            'Comparaison des opportunités signalées avec l’évolution réelle des prix.',
+          ],
+          en: [
+            'Flagged opportunities compared with how prices actually moved.',
+          ],
         },
       },
     ],
@@ -794,8 +830,8 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
           title: { fr: 'Tri & Marges Flip', en: 'Flip Margin Engine' },
           spec: 'definitions.py · ROI',
           inspector: {
-            fr: 'Calcule instantanément les spreads achat/revente, rentabilités de craft/forge et classe les opportunités par liquidité.',
-            en: 'Computes buy/sell spreads, crafting/forging profit chains, and ranks opportunities by liquidity.',
+            fr: 'Calcule les écarts entre achat et revente, le coût de fabrication des objets et classe le tout par volume échangé.',
+            en: 'Computes gaps between buying and selling, crafting costs, and ranks everything by traded volume.',
           },
           layer: 'firmware',
           x: 400,
@@ -827,8 +863,8 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
       { src: '/media/market-hypixel.webp', caption: { fr: 'Interface locale d’analyse des spreads d’arbitrage et courbes historiques', en: 'Local arbitrage spread analyzer and historical price curves' } },
     ],
     reflection: {
-      fr: "Premier développement 100% logiciel exploitant des données externes via API pour générer un avantage concurrentiel (trading en jeu). Bien que parti d'un socle de compétences limité en informatique pure, ce projet m'a forcé à assimiler des concepts avancés (Big Data, tri algorithmique) et à concevoir une interface de visualisation de données hébergée localement.",
-      en: "First 100% software development exploiting external data via API to generate a competitive advantage (in-game trading). Although starting from a limited foundation in pure computing, this project forced me to assimilate advanced concepts (Big Data, algorithmic sorting) and to design a locally hosted data visualization interface.",
+      fr: "C'est avec ce projet que j'ai appris à manipuler un gros volume de données et à construire une page pour les rendre lisibles.",
+      en: 'This project is where I learned to handle a large volume of data and to build a page that makes it readable.',
     },
   },
 ];

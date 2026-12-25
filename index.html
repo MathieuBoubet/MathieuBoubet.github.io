@@ -9,21 +9,21 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
-    rel="stylesheet"
-  />
+  <!-- Les polices ne bloquent plus le premier affichage : le texte apparaît tout de suite -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" /></noscript>
 
   <title>Mathieu Boubet — Électronique Embarquée, RF & Systèmes IA</title>
   <meta
     name="description"
-    content="Portfolio d'ingénierie de Mathieu Boubet (BUT3 GEII, DU IA, Stage Université de Tokyo, Labo IMS, DigitalExpress) : PCB multicouches, radiofréquence, systèmes embarqués, IA appliquée et développement logiciel."
+    content="Portfolio de Mathieu Boubet, étudiant en BUT3 GEII à Bordeaux : cartes électroniques, radiofréquence, systèmes embarqués et IA. Recherche un stage de fin d'études dès février 2027."
   />
 
   <meta property="og:title" content="Mathieu Boubet — Électronique Embarquée, RF & Systèmes IA" />
   <meta
     property="og:description"
-    content="Du PCB 4 couches aux Systèmes Intelligents : 24 projets en électronique embarquée, RF 144 MHz & Wi-Fi CSI, bioélectronique (UTokyo), fiabilité IMS, IA et web full-stack (ROF / DigitalExpress)."
+    content="21 projets d'électronique embarquée, de radio, d'instrumentation, d'IA et de web, avec leurs schémas, leurs mesures et un modèle 3D pour chacun."
   />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://mathieuboubet.github.io/" />
@@ -35,7 +35,7 @@
   <meta name="twitter:title" content="Mathieu Boubet — Électronique Embarquée, RF & Systèmes IA" />
   <meta
     name="twitter:description"
-    content="Portfolio d'ingénierie 3D : 24 études de cas, 20 modèles PBR interactifs, 8 simulateurs live (UTokyo, Labo IMS, RF/SDR, ROF × DigitalExpress)."
+    content="21 projets d'électronique, de radio et d'IA, 21 modèles 3D à manipuler et 8 simulateurs. Stage à l'Université de Tokyo, projet au laboratoire IMS."
   />
   <meta name="twitter:image" content="https://mathieuboubet.github.io/og-cover.png" />
 

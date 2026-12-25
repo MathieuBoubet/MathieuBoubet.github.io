@@ -5,14 +5,16 @@ import {
   getOrBuildArtifact,
   getOrCreateWorkbench,
   isWorkbenchCached,
-  isWorkbenchModelCached,
+  isWorkbenchModelCompiled,
   modelCacheKey,
+  warmWorkbenchModel,
   type CachedWorkbench,
 } from './core/workbenchStageCache';
-import { prioritizeProjectModel, startBackground3DPrewarm } from './preload';
+import { prioritizeProjectModel } from './preload';
 import type { Model3DKind } from '../content/projects/schema';
 import { useLanguage } from '../context/LanguageContext';
 import { StageLoader } from '../components/ui/StageLoader';
+import { afterPaint } from './core/scheduling';
 
 interface ProjectWorkbenchSceneProps {
   modelKind: Model3DKind;
@@ -47,12 +49,12 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
 
   const currentKey = modelCacheKey(modelKind, accentHex);
   const [readyKey, setReadyKey] = useState<string | null>(() =>
-    isWorkbenchModelCached(modelKind, accentHex) ? currentKey : null
+    isWorkbenchModelCompiled(modelKind, accentHex) ? currentKey : null
   );
   const [webglFailed, setWebglFailed] = useState(false);
   const { t } = useLanguage();
 
-  const isReady = readyKey === currentKey || isWorkbenchModelCached(modelKind, accentHex);
+  const isReady = readyKey === currentKey || isWorkbenchModelCompiled(modelKind, accentHex);
 
   useEffect(() => {
     fullViewportRef.current = fullViewport;
@@ -69,7 +71,7 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
     if (!container) return;
 
     let cancelled = false;
-    let bootRafId: number | null = null;
+    let cancelBoot: (() => void) | null = null;
     let detachStage: (() => void) | null = null;
     let removeListeners: (() => void) | null = null;
 
@@ -160,7 +162,7 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
       wb.artifactSlot.clear();
       wb.artifactSlot.add(artifact.group);
       const initKey = modelCacheKey(initKind, initAccent);
-      wb.compiledKeys.add(initKey);
+      if (!wb.compiledKeys.has(initKey)) stage.invalidate();
       mountedKeyRef.current = initKey;
       activeUpdateRef.current = artifact.update;
 
@@ -193,22 +195,21 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
         },
         () => {
           stageMountedRef.current = true;
-          startBackground3DPrewarm({ delayMs: 220 });
+          wb.compiledKeys.add(initKey);
           if (!cancelled) {
-            const mountedKey = modelCacheKey(initKind, initAccent);
-            queueMicrotask(() => setReadyKey(mountedKey));
+            queueMicrotask(() => setReadyKey(initKey));
           }
         }
       );
     };
 
     const { modelKind: k0, accentHex: a0 } = activeSpecRef.current;
-    if (isWorkbenchCached() && isWorkbenchModelCached(k0, a0)) {
+    if (isWorkbenchCached() && isWorkbenchModelCompiled(k0, a0)) {
       // Warm cache hit: attach & swap synchronously (<2ms)
       mountStage();
     } else {
       // Cold build: yield 1 frame so StageLoader visibly paints before Three.js builds geometry
-      bootRafId = requestAnimationFrame(mountStage);
+      cancelBoot = afterPaint(mountStage);
     }
 
     return () => {
@@ -216,7 +217,7 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
       stageMountedRef.current = false;
       mountedKeyRef.current = null;
       wbRef.current = null;
-      if (bootRafId !== null) cancelAnimationFrame(bootRafId);
+      cancelBoot?.();
       removeListeners?.();
       detachStage?.();
     };
@@ -227,7 +228,6 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
     if (!stageMountedRef.current || !wbRef.current || mountedKeyRef.current === currentKey) return;
 
     let cancelled = false;
-    let swapRafId: number | null = null;
     const wb = wbRef.current;
 
     const applySwap = () => {
@@ -253,15 +253,15 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
       });
     };
 
-    if (isWorkbenchModelCached(modelKind, accentHex)) {
+    if (isWorkbenchModelCompiled(modelKind, accentHex)) {
       applySwap();
     } else {
-      swapRafId = requestAnimationFrame(applySwap);
+      // Le modèle précédent continue de tourner sous le voile pendant la préparation du suivant
+      void warmWorkbenchModel(modelKind, accentHex).then(applySwap);
     }
 
     return () => {
       cancelled = true;
-      if (swapRafId !== null) cancelAnimationFrame(swapRafId);
     };
   }, [modelKind, accentHex, currentKey]);
 

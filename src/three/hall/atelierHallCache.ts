@@ -1,5 +1,6 @@
 import { createPersistentStage, type PersistentStage } from '../core/stageCache';
-import { buildAtelierHall } from './buildAtelierHall';
+import { runSteps } from '../core/scheduling';
+import { buildAtelierHallSteps } from './buildAtelierHall';
 import type { BuiltHallScene } from './hallArchKit';
 
 export interface CachedAtelierHall {
@@ -7,63 +8,70 @@ export interface CachedAtelierHall {
   built: BuiltHallScene;
 }
 
-/** Module-level in-memory cache: Atelier 3D builds once per session and re-attaches in <5ms */
-let cachedAtelierHall: CachedAtelierHall | null = null;
-let atelierWarmed = false;
-let warmPromise: Promise<void> | null = null;
+/** L'atelier est construit une seule fois par visite, puis ré-attaché tel quel. */
+let hall: CachedAtelierHall | null = null;
+let building: Promise<CachedAtelierHall> | null = null;
+let warmed = false;
+let warming: Promise<void> | null = null;
+let urgent = false;
 
-export function isAtelierHallCached(): boolean {
-  return cachedAtelierHall !== null;
+export function getCachedAtelierHall(): CachedAtelierHall | null {
+  return hall;
 }
 
 export function isAtelierHallWarmed(): boolean {
-  return cachedAtelierHall !== null && atelierWarmed;
+  return hall !== null && warmed;
 }
 
-export function getOrCreateAtelierHall(): CachedAtelierHall {
-  if (cachedAtelierHall) return cachedAtelierHall;
-
-  const stage = createPersistentStage({
-    alpha: false,
-    fov: 39,
-    cameraPosition: [0.06, 2.38, 11.45],
-    lookAt: [0.06, 1.56, -1.05],
-    enableEnv: true,
-    enableShadows: true,
-    onContextLost: () => {
-      cachedAtelierHall = null;
-      atelierWarmed = false;
-      warmPromise = null;
-    },
-  });
-
-  const built = buildAtelierHall(stage.scene);
-  cachedAtelierHall = { stage, built };
-  return cachedAtelierHall;
+/** Le visiteur veut l'atelier maintenant : la préparation en cours n'attend plus les temps morts. */
+export function hurryAtelierHall(): void {
+  urgent = true;
 }
 
-/**
- * Quietly constructs the 3D Atelier Hall, uploads CanvasTextures, compiles shaders
- * asynchronously via KHR_parallel_shader_compile, and renders 1 offscreen warm-up frame
- * so navigating to /projets opens the 3D Atelier instantaneously.
- */
-export function warmAtelierHall(): Promise<void> {
-  if (atelierWarmed && cachedAtelierHall) return Promise.resolve();
-  if (warmPromise) return warmPromise;
-
-  warmPromise = (async () => {
+/** Construit l'atelier par petites tranches. Un seul chantier, partagé par tous les appelants. */
+export function ensureAtelierHall(): Promise<CachedAtelierHall> {
+  if (hall) return Promise.resolve(hall);
+  building ??= (async () => {
+    let stage: PersistentStage | null = null;
     try {
-      const { stage } = getOrCreateAtelierHall();
-      await stage.warmUp(640, 360);
-      if (cachedAtelierHall) {
-        atelierWarmed = true;
-      }
-    } catch {
-      // Ignore background warmup errors (e.g. WebGL unavailable); foreground mount handles fallback
+      stage = createPersistentStage({
+        alpha: false,
+        fov: 39,
+        cameraPosition: [0.06, 2.38, 11.45],
+        lookAt: [0.06, 1.56, -1.05],
+        enableEnv: true,
+        enableShadows: true,
+        onContextLost: () => {
+          hall = null;
+          warmed = false;
+        },
+      });
+      const built = await runSteps(buildAtelierHallSteps(stage.scene), () => urgent);
+      hall = { stage, built };
+      return hall;
+    } catch (err) {
+      stage?.disposePermanent();
+      throw err;
     } finally {
-      warmPromise = null;
+      building = null;
     }
   })();
+  return building;
+}
 
-  return warmPromise;
+/** Prépare entièrement l'atelier hors écran pour que /projets s'ouvre sans attente. */
+export function warmAtelierHall(): Promise<void> {
+  if (isAtelierHallWarmed()) return Promise.resolve();
+  warming ??= (async () => {
+    try {
+      const { stage } = await ensureAtelierHall();
+      await stage.warmUp(640, 360);
+      warmed = hall !== null;
+    } catch {
+      // WebGL indisponible : l'affichage direct de l'atelier gère le repli
+    } finally {
+      warming = null;
+    }
+  })();
+  return warming;
 }

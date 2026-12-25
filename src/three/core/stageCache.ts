@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { MIN_FRAME_MS, runSteps, waitIdle, yieldToMain } from './scheduling';
 
 export interface PersistentStageOptions {
   alpha?: boolean;
@@ -17,9 +18,10 @@ export interface PersistentStage {
   renderer: THREE.WebGLRenderer;
   isReducedMotion: boolean;
   /**
-   * Attaches the cached WebGL canvas into a React host container, resizes immediately,
-   * renders frame 0, starts the RAF loop, and returns a detach() cleanup that pauses
-   * rendering at 0% CPU/GPU while keeping all GPU shaders/textures warm in memory.
+   * Attaches the cached WebGL canvas into a React host container, resizes immediately, renders
+   * frame 0 as soon as the shaders are compiled (immediately once primed), starts the RAF loop,
+   * and returns a detach() cleanup that pauses rendering at 0% CPU/GPU while keeping all GPU
+   * shaders/textures warm in memory.
    */
   attach: (
     container: HTMLElement,
@@ -28,6 +30,8 @@ export interface PersistentStage {
   ) => () => void;
   /** Whether the canvas is currently mounted inside a visible host container */
   isAttached: () => boolean;
+  /** To call after adding objects whose shaders were never compiled: the next attach() waits for them */
+  invalidate: () => void;
   /** Pre-uploads textures and asynchronously compiles GPU shaders offscreen before navigation */
   warmUp: (width?: number, height?: number) => Promise<void>;
   /** Uploads textures & compiles shaders for a standalone Object3D against this stage's lighting */
@@ -35,30 +39,28 @@ export interface PersistentStage {
   disposePermanent: () => void;
 }
 
-function uploadObjectTextures(renderer: THREE.WebGLRenderer, root: THREE.Object3D): void {
-  const seen = new Set<THREE.Texture>();
-  const uploadMat = (mat: THREE.Material) => {
-    const m = mat as unknown as Record<string, unknown>;
-    const texKeys = ['map', 'alphaMap', 'roughnessMap', 'metalnessMap', 'normalMap', 'emissiveMap'];
-    for (const k of texKeys) {
-      const val = m[k];
-      if (val instanceof THREE.Texture && !seen.has(val)) {
-        seen.add(val);
-        renderer.initTexture(val);
-      }
-    }
-  };
+const TEXTURE_SLOTS = ['map', 'alphaMap', 'roughnessMap', 'metalnessMap', 'normalMap', 'emissiveMap'];
 
+function* uploadTextureSteps(
+  renderer: THREE.WebGLRenderer,
+  root: THREE.Object3D
+): Generator<void, void> {
+  const textures = new Set<THREE.Texture>();
   root.traverse((node) => {
-    if (node instanceof THREE.Mesh || node instanceof THREE.Points || node instanceof THREE.Line) {
-      const mat = node.material;
-      if (Array.isArray(mat)) {
-        mat.forEach(uploadMat);
-      } else if (mat) {
-        uploadMat(mat);
+    if (!(node instanceof THREE.Mesh || node instanceof THREE.Points || node instanceof THREE.Line)) return;
+    const mats: THREE.Material[] = Array.isArray(node.material) ? node.material : [node.material];
+    for (const mat of mats) {
+      if (!mat) continue;
+      for (const slot of TEXTURE_SLOTS) {
+        const tex = (mat as unknown as Record<string, unknown>)[slot];
+        if (tex instanceof THREE.Texture) textures.add(tex);
       }
     }
   });
+  for (const tex of textures) {
+    renderer.initTexture(tex);
+    yield;
+  }
 }
 
 /**
@@ -83,7 +85,7 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(fov, 16 / 9, 0.08, 120);
+  const camera = new THREE.PerspectiveCamera(fov, 16 / 9, 0.3, 120);
   camera.position.set(...cameraPosition);
   camera.lookAt(...lookAt);
 
@@ -95,12 +97,16 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
 
   const maxDpr = isMobile ? 1.5 : 1.75;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+  // Lire le journal de compilation force à attendre le pilote : utile en développement seulement
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   if (enableShadows && !isMobile) {
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // PCFSoftShadowMap n'existe plus dans three : il était remplacé au premier rendu, ce qui changeait
+    // la signature de tous les shaders et annulait leur compilation en arrière-plan.
+    renderer.shadowMap.type = THREE.PCFShadowMap;
   }
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
@@ -109,15 +115,40 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
   let pmremGenerator: THREE.PMREMGenerator | null = null;
   let envRT: THREE.WebGLRenderTarget | null = null;
 
-  if (enableEnv) {
+  const ensureEnvironment = () => {
+    if (!enableEnv || envRT) return;
     pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     envRT = pmremGenerator.fromScene(roomEnv, 0.04);
     scene.environment = envRT.texture;
     roomEnv.dispose();
-  }
+  };
 
   let permanentlyDisposed = false;
+  let primedRevision = -1;
+  let revision = 0;
+  let priming: Promise<void> | null = null;
+
+  /** Environnement, textures puis shaders, par petites tranches et sans attendre le pilote. */
+  const prime = (): Promise<void> => {
+    if (primedRevision === revision) return Promise.resolve();
+    priming ??= (async () => {
+      try {
+        while (primedRevision !== revision && !permanentlyDisposed) {
+          const target = revision;
+          ensureEnvironment();
+          await yieldToMain();
+          await runSteps(uploadTextureSteps(renderer, scene), () => true);
+          if (permanentlyDisposed) return;
+          await renderer.compileAsync(scene, camera);
+          primedRevision = target;
+        }
+      } finally {
+        priming = null;
+      }
+    })();
+    return priming;
+  };
   let activeDetach: (() => void) | null = null;
   const epochStart = performance.now();
 
@@ -171,12 +202,6 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
     );
     intersectionObserver.observe(container);
 
-    // Render frame 0 synchronously so the canvas is never blank when revealed
-    const initElapsed = Math.max(0, (performance.now() - epochStart) / 1000);
-    onFrame(0, initElapsed);
-    renderer.render(scene, camera);
-    onFirstRender?.();
-
     const loop = (now: number) => {
       if (detached || permanentlyDisposed) return;
       rafId = requestAnimationFrame(loop);
@@ -184,13 +209,28 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
         lastTime = now;
         return;
       }
+      if (now - lastTime < MIN_FRAME_MS) return;
       const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
       lastTime = now;
       const elapsed = Math.max(0, (now - epochStart) / 1000);
       onFrame(dt, elapsed);
       renderer.render(scene, camera);
     };
-    rafId = requestAnimationFrame(loop);
+
+    const begin = () => {
+      if (detached || permanentlyDisposed) return;
+      lastTime = performance.now();
+      onFrame(0, Math.max(0, (lastTime - epochStart) / 1000));
+      renderer.render(scene, camera);
+      onFirstRender?.();
+      rafId = requestAnimationFrame(loop);
+    };
+    if (primedRevision === revision) {
+      begin();
+    } else {
+      // En cas d'échec de la préparation, le premier rendu compile lui-même ce qui manque
+      void prime().then(begin, begin);
+    }
 
     const detach = () => {
       if (detached) return;
@@ -219,14 +259,8 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     }
-    uploadObjectTextures(renderer, scene);
-    try {
-      await renderer.compileAsync(scene, camera);
-    } catch {
-      if (!permanentlyDisposed) {
-        renderer.compile(scene, camera);
-      }
-    }
+    await prime();
+    await waitIdle(400);
     // Render 1 quiet offscreen frame so shadow maps, VAOs, and GPU pipelines are 100% resident
     if (!permanentlyDisposed && !isAttached()) {
       renderer.render(scene, camera);
@@ -235,14 +269,10 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
 
   const warmObject = async (obj: THREE.Object3D) => {
     if (permanentlyDisposed) return;
-    uploadObjectTextures(renderer, obj);
-    try {
-      await renderer.compileAsync(obj, camera, scene);
-    } catch {
-      if (!permanentlyDisposed) {
-        renderer.compile(obj, camera, scene);
-      }
-    }
+    ensureEnvironment();
+    await runSteps(uploadTextureSteps(renderer, obj), () => true);
+    if (permanentlyDisposed) return;
+    await renderer.compileAsync(obj, camera, scene);
   };
 
   const disposePermanent = () => {
@@ -262,6 +292,9 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
     isReducedMotion,
     attach,
     isAttached,
+    invalidate: () => {
+      revision += 1;
+    },
     warmUp,
     warmObject,
     disposePermanent,

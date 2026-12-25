@@ -1,5 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { pauseOffscreen } from './pauseOffscreen';
 import { dailyTools, type DailyToolIconKey } from '../../content/skills';
 
 const ToolLogoSvg: React.FC<{ id: DailyToolIconKey }> = ({ id }) => {
@@ -199,7 +200,7 @@ export const ToolsLogoMarquee: React.FC = () => {
         </span>
       </div>
 
-      <div className="marquee-mask overflow-hidden py-1">
+      <div ref={pauseOffscreen} className="marquee-mask overflow-hidden py-1">
         <div className="marquee-track-slow items-center gap-3 px-4">
           {dailyTools.map((tool) => renderCard(tool, `a-${tool.id}`))}
           {dailyTools.map((tool) => renderCard(tool, `b-${tool.id}`))}

@@ -142,7 +142,7 @@ function makeSpeechBubble3D(opts: {
   // Glowing accent rim frame
   const accentNum = new THREE.Color(opts.accentHex).getHex();
   const rim = new THREE.Mesh(
-    new RoundedBoxGeometry(0.94, 0.4, 0.08, 4, 0.048),
+    new RoundedBoxGeometry(0.95, 0.41, 0.06, 4, 0.03),
     new THREE.MeshStandardMaterial({
       color: accentNum,
       emissive: accentNum,
@@ -150,7 +150,7 @@ function makeSpeechBubble3D(opts: {
       roughness: 0.2,
     })
   );
-  rim.position.z = -0.01;
+  rim.position.z = 0;
   bubble.add(rim);
 
   // Pointed triangular 3D speech-bubble tail pointing down toward the decision neuron!
@@ -372,7 +372,7 @@ export function buildAiVisionPipelineModel(m: StudioMaterials): ProceduralArtifa
   const bubbleSpecs = [
     {
       title: 'SINISTRE AUTO',
-      subtitle: 'YOLO · CONF 96%',
+      subtitle: 'YOLOv8m',
       accentHex: '#10B981',
       pos: new THREE.Vector3(0.08, 1.54, -0.4),
       rotY: 0.14,
@@ -381,7 +381,7 @@ export function buildAiVisionPipelineModel(m: StudioMaterials): ProceduralArtifa
     },
     {
       title: 'DECISION: KEEP',
-      subtitle: 'CLIP -98.48% · VLM',
+      subtitle: 'CLIP + GEMMA 4',
       accentHex: '#F59E0B',
       pos: new THREE.Vector3(1.06, 1.62, -0.04),
       rotY: -0.05,
@@ -390,7 +390,7 @@ export function buildAiVisionPipelineModel(m: StudioMaterials): ProceduralArtifa
     },
     {
       title: 'KEYFRAME OK',
-      subtitle: '11.8 ms CPU · RL',
+      subtitle: '11.8 ms / image',
       accentHex: '#38BDF8',
       pos: new THREE.Vector3(1.1, 1.02, 0.52),
       rotY: -0.18,

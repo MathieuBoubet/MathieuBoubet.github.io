@@ -21,14 +21,14 @@ export const benchRepairsSummary = {
     en: 'Component-Level Electronics Repair & Bench Diagnostics',
   },
   intro: {
-    fr: "Toute l'année sur ma paillasse personnelle (fer à souder, station à air chaud, alimentation de labo, multimètre et stock de composants CMS), j'achète du matériel en panne, j'isole la défaillance au composant, je conçois l'outillage de diagnostic quand nécessaire (ex. programmateur SPI 1,8 V) puis je remets en service et valide chaque machine.",
-    en: 'Year-round on my home workbench (soldering iron, hot-air rework station, lab PSU, DMM, and SMD stock), I source faulty hardware, isolate root causes to component level, build custom diagnostic jigs when needed (such as a 1.8V SPI programmer), repair, and validate every device.',
+    fr: "J'achète du matériel en panne, je mesure jusqu'à isoler le composant fautif, je répare et je teste. Quand l'outil n'existe pas, je le fabrique : par exemple un programmateur SPI 1,8 V pour relire la mémoire d'une carte graphique.",
+    en: "I buy broken hardware, measure until I isolate the faulty component, repair it and test. When the tool does not exist, I build it: for instance a 1.8 V SPI programmer to read a graphics card's memory.",
   },
   metrics: [
     { value: 'Air Chaud', label: { fr: 'Rework CMS & micro-soudure', en: 'SMD & hot-air rework' } },
     { value: '1,80 V SPI', label: { fr: 'Outillage ESP32 sur mesure', en: 'Custom ESP32 1.8V jig' } },
     { value: 'LGA 1718', label: { fr: 'Pinout carte mère AM5', en: 'AM5 pinout tracing' } },
-    { value: '100 %', label: { fr: 'Diagnostic autonome', en: 'Autonomous debugging' } },
+    { value: 'SMART', label: { fr: 'Diagnostic des disques', en: 'Drive diagnostics' } },
   ],
 };
 
@@ -46,8 +46,8 @@ export const benchRepairs: RepairLogEntry[] = [
       en: 'Corrupted 1.8V SOIC-8 VBIOS EEPROM (destroyed by standard 3.3V programmers).',
     },
     fix: {
-      fr: 'Montage d’un programmateur SPI ESP32 avec ponts diviseurs 1 kΩ / 1,2 kΩ (1,80 V exact sur CS#/CLK/MOSI), pince SOIC-8 et vérification bit-à-bit du dump ROM 1 Mo (croisé CH341B).',
-      en: 'Built an ESP32 VSPI programmer with exact 1 kΩ / 1.2 kΩ 1.80V level-shifting dividers, SOIC-8 clip, and 1 MB ROM dump verification.',
+      fr: 'Montage d’un programmateur SPI ESP32 avec ponts diviseurs 1 kΩ / 1,2 kΩ (1,80 V exact sur CS#/CLK/MOSI), pince SOIC-8 et vérification bit-à-bit du dump ROM 1 Mo (croisé CH341B).',
+      en: 'Built an ESP32 VSPI programmer with exact 1 kΩ / 1.2 kΩ 1.80V level-shifting dividers, SOIC-8 clip, and 1 MB ROM dump verification.',
     },
     tools: ['ESP32 VSPI', 'Ponts 1,80 V', 'Pince SOIC-8', 'Dump 1 Mo'],
   },
@@ -64,8 +64,8 @@ export const benchRepairs: RepairLogEntry[] = [
       en: 'Acquired non-working GPU: power-rail probing, PCB inspection, and component/thermal refurbishment.',
     },
     fix: {
-      fr: 'Remise en service complète et validation sous charge & GPU-Z (GP107 4 Go GDDR5, horloges nominales 1 392 MHz Boost).',
-      en: 'Full bench refurbishment verified under load & GPU-Z (GP107 4 GB GDDR5, nominal 1,392 MHz Boost).',
+      fr: 'Remise en service complète et validation sous charge & GPU-Z (GP107 4 Go GDDR5, horloges nominales 1 392 MHz Boost).',
+      en: 'Full bench refurbishment verified under load & GPU-Z (GP107 4 GB GDDR5, nominal 1,392 MHz Boost).',
     },
     tools: ['Multimètre', 'Inspection PCB', 'Validation GPU-Z'],
     photos: [
@@ -110,7 +110,7 @@ export const benchRepairs: RepairLogEntry[] = [
       en: 'Purchased broken (black screen / boot loop) caused by failing internal storage.',
     },
     fix: {
-      fr: 'Analyse SMART confirmant 17 160 secteurs réalloués sur le Seagate 1 To d’origine, démontage/nettoyage complet, remplacement par disque sain et réinstallation officielle du firmware 9.00.',
+      fr: 'Analyse SMART confirmant 17 160 secteurs réalloués sur le Seagate 1 To d’origine, démontage/nettoyage complet, remplacement par disque sain et réinstallation officielle du firmware 9.00.',
       en: 'SMART diagnostics confirmed 17,160 reallocated sectors on stock 1 TB drive; full teardown/cleaning, drive swap, and clean FW 9.00 reinstallation.',
     },
     tools: ['Analyse SMART', 'Démontage complet', 'Recovery FW 9.00'],
@@ -141,7 +141,7 @@ export const benchRepairs: RepairLogEntry[] = [
       fr: 'Tests de continuité, lecture de schémas de service, réfection des soudures, remplacement de composants discrets et mise sous tension sécurisée.',
       en: 'Continuity tracing, service-manual analysis, solder reflow, discrete component swaps, and safe power-up testing.',
     },
-    tools: ['Station air chaud', 'Fer 350 °C', 'Continuité & Schémas'],
+    tools: ['Station air chaud', 'Fer 350 °C', 'Continuité & Schémas'],
     photos: [
       {
         src: '/media/repair-kettle.webp',
