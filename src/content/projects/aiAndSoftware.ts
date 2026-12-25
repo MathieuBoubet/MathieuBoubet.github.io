@@ -436,7 +436,7 @@ export const aiAndSoftwareProjects: ProjectEntry[] = [
   {
     slug: 'saas-solvia',
     title: { fr: "Prospect'iA / Solvia — SaaS Web Full-Stack & Gestion Clients", en: "Prospect'iA / Solvia — Full-Stack Web SaaS & Client CRM" },
-    subtitle: { fr: 'Co-fondateur & Dev Full-Stack · FastAPI, React, Supabase, VPS OVH & Extension Chrome', en: 'Co-Founder & Full-Stack Dev · FastAPI, React, Supabase, OVH VPS & Chrome Extension' },
+    subtitle: { fr: 'Développeur Full-Stack · FastAPI, React, Supabase, VPS OVH & Extension Chrome', en: 'Full-Stack Developer · FastAPI, React, Supabase, OVH VPS & Chrome Extension' },
     pole: 'ai-software',
     origin: 'ENTREPRISE',
     period: 'Nov. 2025 — Fév. 2026',

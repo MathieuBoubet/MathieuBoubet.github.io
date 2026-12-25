@@ -200,15 +200,7 @@ export const labProofs = [
     },
   },
   {
-    code: 'EL-02',
-    title: { fr: 'Habilitations Électriques B0V & B1V', en: 'Electrical Safety Clearances B0V & B1V' },
-    detail: {
-      fr: 'Intervention sécurisée en laboratoire et environnement basse tension (norme NF C 18-510).',
-      en: 'Certified safe work in laboratory and low-voltage electrical environments (NF C 18-510).',
-    },
-  },
-  {
-    code: 'LAB-03',
+    code: 'LAB-02',
     title: { fr: 'Appareils de mesure en laboratoire', en: 'Lab Measurement Equipment' },
     detail: {
       fr: 'Utilisation autonome : impédancemètre Agilent 4294A (UTokyo), VNA Planar TR1300/1 (S11 / Smith), centrales Keysight 34970A/34980A et GBF 33220A pilotés en PyVISA.',
@@ -216,7 +208,7 @@ export const labProofs = [
     },
   },
   {
-    code: 'BENCH-04',
+    code: 'BENCH-03',
     title: { fr: 'Paillasse personnelle de réparation', en: 'Home Electronics Repair Bench' },
     detail: {
       fr: 'Station à air chaud, fer thermorégulé, pinces CMS, multimètre et stock de composants pour dépanner et remettre en état des cartes et appareils en panne.',

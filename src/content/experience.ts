@@ -97,13 +97,13 @@ export const journeyItems: JourneyItem[] = [
     details: {
       fr: [
         'Routage d’un PCB 4 couches sous KiCad adapté aux mesures différentielles sur cultures cellulaires.',
-        'Diagnostic de la destruction d’un multiplexeur (TMUX6209PWR) et ajout d’un relais statique opto-isolé PhotoMOS (AQY212EH) + multiplexage à diodes BAV70.',
+        'Diagnostic de la destruction d’un multiplexeur (TMUX6209PWR) et ajout d’un relais statique opto-isolé PhotoMOS (AQY212EH) + lecture de 3 boutons sur 2 broches par diodes BAV70.',
         'Mesures en milieu salin sur impédancemètre Agilent 4294A mettant en évidence la dérive 1 MΩ → 700 kΩ en 30 min sous signal AC.',
         'Interface Python/Tkinter bilingue EN/JP avec commutation break-before-make (0,4 s) et sauvegarde continue anti-perte.',
       ],
       en: [
         'Routed a 4-layer KiCad PCB adapted for differential bioelectronic cell-culture measurements.',
-        'Diagnosed a TMUX6209PWR multiplexer failure and added an opto-isolated PhotoMOS relay (AQY212EH) with BAV70 diode encoding.',
+        'Diagnosed a TMUX6209PWR multiplexer failure and added an opto-isolated PhotoMOS relay (AQY212EH) with BAV70 diodes reading 3 buttons on 2 pins.',
         'Ran Agilent 4294A saline impedance sweeps revealing a 1 MΩ → 700 kΩ AC ionization drift over 30 min.',
         'Built a bilingual EN/JP Python/Tkinter interface with 0.4 s break-before-make switching and crash-safe logging.',
       ],
@@ -116,8 +116,8 @@ export const journeyItems: JourneyItem[] = [
     period: 'Nov. 2025 — Fév. 2026',
     location: { fr: 'Bordeaux · Projet SaaS', en: 'Bordeaux · SaaS Project' },
     role: {
-      fr: 'Co-fondateur & Développeur Full-Stack (Web & Gestion Clients)',
-      en: 'Co-Founder & Full-Stack Developer (Web & Client Management)',
+      fr: 'Développeur Full-Stack (Web & Gestion Clients)',
+      en: 'Full-Stack Developer (Web & Client Management)',
     },
     org: { fr: "Prospect'iA / Solvia — SaaS de prospection immobilière", en: "Prospect'iA / Solvia — Real Estate Lead-Gen SaaS" },
     badge: 'Full-Stack',
@@ -223,26 +223,24 @@ export const journeyItems: JourneyItem[] = [
   {
     id: 'certifications-hab',
     group: 'education',
-    period: '2024 — Déc. 2026',
-    location: { fr: 'France · ANFR & NF C 18-510', en: 'France · ANFR & NF C 18-510' },
+    period: 'Déc. 2026',
+    location: { fr: 'France · ANFR', en: 'France · ANFR' },
     role: {
-      fr: 'Certificat Opérateur Radioamateur & Habilitations B0V / B1V',
-      en: 'Amateur Radio Operator License & B0V / B1V Electrical Clearances',
+      fr: 'Certificat d’Opérateur Radioamateur',
+      en: 'Amateur Radio Operator License',
     },
-    org: { fr: 'ANFR (Déc. 2026) · IUT de Bordeaux', en: 'ANFR (Dec 2026) · IUT of Bordeaux' },
+    org: { fr: 'ANFR · Agence Nationale des Fréquences', en: 'ANFR · National Frequency Agency' },
     badge: 'Certifié',
     summary: {
-      fr: 'Certificat d’opérateur radioamateur (réglementation & technique RF) et habilitations électriques basse tension B0V / B1V.',
-      en: 'Official amateur radio operator certificate (RF law & electronics) plus low-voltage electrical safety clearances B0V / B1V.',
+      fr: 'Certificat d’opérateur radioamateur (épreuves réglementation & technique RF).',
+      en: 'Official amateur radio operator certificate (RF regulations & technical exam).',
     },
     details: {
       fr: [
         'Examen radioamateur ANFR réussi en décembre 2026 : propagation, bilans de liaison, adaptation 50 Ω, antennes et sécurité RF.',
-        'Habilitations électriques B0V et B1V obtenues en formation GEII pour le travail en laboratoire basse tension.',
       ],
       en: [
         'Passed the ANFR amateur radio exam in Dec 2026: wave propagation, link budgets, 50 Ω matching, antennas, and RF safety.',
-        'B0V & B1V electrical safety clearances obtained during GEII training for low-voltage lab work.',
       ],
     },
     proofSlug: 'sdr-ic705-graves',

@@ -21,15 +21,15 @@ export const SkillsPage: React.FC = () => {
         <div className="mx-auto max-w-editorial px-4 py-10 sm:px-6">
           <div className="space-y-2">
             <div className="font-mono text-xs uppercase tracking-wider text-pcb">
-              {t('4 Piliers GEII · Stack Hardware/Software · Habilitations', '4 GEII Pillars · Hardware/Software Stack · Clearances')}
+              {t('4 Piliers GEII · Stack Hardware/Software · Certification', '4 GEII Pillars · Hardware/Software Stack · Certification')}
             </div>
             <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">
               {t('Compétences & Preuves de Laboratoire', 'Engineering Skills & Lab Evidence')}
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
               {t(
-                'Pas de barres de pourcentage arbitraires : chaque bloc de compétences renvoie directement vers des réalisations vérifiées, des mesures instrumentales et des habilitations officielles.',
-                'No arbitrary percentage bars: every engineering pillar links directly to verified projects, lab instrumentation proofs, and official certifications.'
+                'Pas de barres de pourcentage arbitraires : chaque bloc de compétences renvoie directement vers des réalisations vérifiées, des mesures instrumentales et des preuves de laboratoire.',
+                'No arbitrary percentage bars: every engineering pillar links directly to verified projects, lab instrumentation proofs, and bench evidence.'
               )}
             </p>
           </div>
@@ -134,12 +134,15 @@ export const SkillsPage: React.FC = () => {
               <div>
                 <h2 className="font-display text-xl font-bold text-ink">
                   {t(
-                    'Habilitations (Radioamateur, B0V/B1V) & Preuves Laboratoire',
-                    'Certifications (Amateur Radio, B0V/B1V) & Lab Proofs'
+                    'Certification Radioamateur & Preuves Laboratoire',
+                    'Amateur Radio Certification & Lab Proofs'
                   )}
                 </h2>
                 <p className="font-mono text-xs text-muted">
-                  {t('04 qualifications & équipements de paillasse vérifiés', '04 verified clearances & lab instrumentation proofs')}
+                  {t(
+                    `0${labProofs.length} preuves · certification radioamateur, labo & paillasse`,
+                    `0${labProofs.length} proofs · amateur radio license, lab & workbench`
+                  )}
                 </p>
               </div>
             </div>
@@ -150,7 +153,7 @@ export const SkillsPage: React.FC = () => {
           </button>
 
           {labOpen && (
-            <div className="grid grid-cols-1 gap-4 border-t border-hairline p-6 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 border-t border-hairline p-6 md:grid-cols-3">
               {labProofs.map((proof) => (
                 <div
                   key={proof.code}

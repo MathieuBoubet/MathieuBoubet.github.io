@@ -66,12 +66,12 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
         bullets: {
           fr: [
             'Routage complet du PCB 4 couches (V3.1) sous KiCad adapté au protocole différentiel.',
-            'Multiplexage optimisé par diodes BAV70 et pilotage firmware Arduino V3.1.',
+            'Lecture de 3 boutons sur 2 broches par diodes BAV70 et pilotage firmware Arduino V3.1.',
             'Interface Python Tkinter bilingue EN/JP avec journalisation sécurisée.',
           ],
           en: [
             'Full 4-layer PCB (V3.1) routing in KiCad adapted for differential bioelectronic probing.',
-            'Diode-multiplexed inputs (BAV70) driven by deterministic Arduino V3.1 firmware.',
+            '3 buttons read on 2 pins via BAV70 diodes, driven by deterministic Arduino V3.1 firmware.',
             'Bilingual EN/JP Python Tkinter HMI with crash-safe BlackBox logging.',
           ],
         },
@@ -397,8 +397,8 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
   {
     slug: 'jrc-mj-pcb-simavr',
     title: {
-      fr: 'JRC_MJ — PCB 100 % CMS & Simulation Cycle-Accurate simavr',
-      en: 'JRC_MJ — 100% SMD PCB & Cycle-Accurate simavr Verification',
+      fr: 'JRC_MJ — PCB CMS & Simulation Cycle-Accurate simavr',
+      en: 'JRC_MJ — SMD PCB & Cycle-Accurate simavr Verification',
     },
     subtitle: {
       fr: 'SAE S5 (BUT3 GEII · EQ14) · Hardware CMS + Firmware + Superviseur PC',
@@ -410,14 +410,14 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
     cover: '/media/jrc-sim-uart.webp',
     accentHex: '#10B981',
     modelKind: 'pcb-jrc',
-    stageLabel: 'KICAD V3 100% CMS · SIMAVR 62.5 NS · <100 MA USB',
+    stageLabel: 'KICAD V3 CMS · SIMAVR 62.5 NS · <100 MA USB',
     summary: {
-      fr: "Conception industrielle d'une carte 100 % CMS USB (~9,30 € HT/unité, 78,9 mA pire cas), firmware AVR non-bloquant, superviseur Python multi-joueurs et dérisquage par simulation cycle-accurate simavr (21/21 tests).",
-      en: 'Industrial-grade 100% SMD USB board (~€9.30/unit, 78.9 mA worst case), non-blocking AVR firmware, multi-player Python supervisor, and cycle-accurate simavr verification (21/21 passing tests).',
+      fr: "Conception industrielle d'une carte USB en CMS à boutons traversants (~9,30 € HT/unité, 78,9 mA pire cas), firmware AVR non-bloquant, superviseur Python multi-joueurs et dérisquage par simulation cycle-accurate simavr (21/21 tests).",
+      en: 'Industrial-grade SMD USB board with through-hole buttons (~€9.30/unit, 78.9 mA worst case), non-blocking AVR firmware, multi-player Python supervisor, and cycle-accurate simavr verification (21/21 passing tests).',
     },
     context: {
-      fr: "Projet de Semestre 5 (Équipe 14, IUT GEII Bordeaux) visant à concevoir une carte de jeu de rapidité collaboratif industrialisable en série de 50 unités (< 800 € HT), brasable en une passe au four à refusion, respectant strictement le plafond USB 100 mA et vérifiée avant même réception des prototypes grâce à trois bancs de simulation reproductibles.",
-      en: 'Semester 5 team engineering project designing a manufacturable collaborative reaction-game board (50-unit batch < €800), single-pass reflow solderable, strictly under 100 mA USB current budget, and de-risked pre-silicon via three reproducible simulation suites.',
+      fr: "Projet de Semestre 5 (Équipe 14, IUT GEII Bordeaux) visant à concevoir une carte de jeu de rapidité collaboratif industrialisable en série de 50 unités (< 800 € HT), dont les composants CMS sont brasables en une passe au four à refusion, respectant strictement le plafond USB 100 mA et vérifiée avant même réception des prototypes grâce à trois bancs de simulation reproductibles.",
+      en: 'Semester 5 team engineering project designing a manufacturable collaborative reaction-game board (50-unit batch < €800), with SMD parts solderable in a single reflow pass, strictly under 100 mA USB current budget, and de-risked pre-silicon via three reproducible simulation suites.',
     },
     kpis: [
       { value: '78,9 mA', label: { fr: 'Pire cas (< 100 mA USB)', en: 'Worst-Case (<100 mA)' } },
@@ -451,7 +451,7 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
     geii: [
       {
         key: 'concevoir',
-        summary: { fr: 'Carte 100 % CMS KiCad V3 optimisée coût/courant et protocole série.', en: 'Cost/current-optimized 100% SMD KiCad V3 board and serial protocol.' },
+        summary: { fr: 'Carte CMS KiCad V3 optimisée coût/courant et protocole série.', en: 'Cost/current-optimized SMD KiCad V3 board and serial protocol.' },
         bullets: {
           fr: [
             '100 % des 18 GPIO utiles de l’ATmega328P-AU exploités sans extenseur I2C, pont USB-UART CY7C65213.',
@@ -549,7 +549,7 @@ export const hardwareAndReliabilityProjects: ProjectEntry[] = [
     gallery: [
       { src: '/media/jrc-sim-uart.webp', caption: { fr: 'SIM01 : Tolérance bit-à-bit du débit UART 115 200 bauds (>29 000 octets sans erreur)', en: 'SIM01: Bit-level UART 115,200 baud tolerance curve (>29,000 error-free bytes)' } },
       { src: '/media/jrc-pcb-fcu.webp', caption: { fr: 'Routage cuivre face supérieure KiCad V3 (ATmega328P-AU TQFP-32 & pont USB-UART CY7C65213)', en: 'KiCad V3 top copper routing (ATmega328P-AU TQFP-32 & CY7C65213 USB-UART bridge)' } },
-      { src: '/media/jrc-pcb-bcu.webp', caption: { fr: 'Routage cuivre face inférieure KiCad V3 — carte 100 % CMS', en: 'KiCad V3 bottom copper routing — 100% SMD board' } },
+      { src: '/media/jrc-pcb-bcu.webp', caption: { fr: 'Routage cuivre face inférieure KiCad V3 — carte CMS', en: 'KiCad V3 bottom copper routing — SMD board' } },
     ],
   },
   {

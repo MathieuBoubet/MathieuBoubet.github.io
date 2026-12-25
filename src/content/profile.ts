@@ -42,7 +42,7 @@ export const profile = {
     },
     {
       value: "Prospect'iA",
-      label: { fr: 'Co-fondateur SaaS Full-Stack · FastAPI, React & CRM', en: 'SaaS Co-Founder · Full-Stack FastAPI, React & CRM' },
+      label: { fr: 'Développeur SaaS Full-Stack · FastAPI, React & CRM', en: 'SaaS Full-Stack Developer · FastAPI, React & CRM' },
     },
   ],
   workbenchHighlight: {

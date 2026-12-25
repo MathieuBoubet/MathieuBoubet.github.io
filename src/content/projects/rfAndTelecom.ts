@@ -472,8 +472,8 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
           en: 'Head-to-head S11 comparison between an SMD capacitor and its through-hole equivalent up to 1.3 GHz.',
         },
         outcome: {
-          fr: 'Preuve expérimentale directe : la réduction de l’inductance série parasite (ESL) des pattes repousse la fréquence d’auto-résonance de 13,2 MHz (THT) à 23,0 MHz (CMS) — justification physique de mes routages 100 % CMS.',
-          en: 'Direct experimental proof: cutting lead parasitic inductance (ESL) shifts self-resonance from 13.2 MHz (THT) to 23.0 MHz (SMD), physically motivating my 100% SMD PCB layouts.',
+          fr: 'Preuve expérimentale directe : la réduction de l’inductance série parasite (ESL) des pattes repousse la fréquence d’auto-résonance de 13,2 MHz (THT) à 23,0 MHz (CMS) — justification physique de mes routages en CMS.',
+          en: 'Direct experimental proof: cutting lead parasitic inductance (ESL) shifts self-resonance from 13.2 MHz (THT) to 23.0 MHz (SMD), physically motivating my SMD PCB layouts.',
         },
       },
     ],

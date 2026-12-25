@@ -142,7 +142,7 @@ export const JourneyPage: React.FC = () => {
         )}
 
         {renderGroup(
-          t('Formation, Diplômes & Habilitations', 'Education, Degrees & Clearances'),
+          t('Formation, Diplômes & Certifications', 'Education, Degrees & Certifications'),
           education.length,
           education
         )}

@@ -42,10 +42,10 @@ export const HomePage: React.FC = () => {
     {
       num: '03',
       to: '/competences',
-      title: { fr: 'Compétences & Habilitations', en: 'Skills & Clearances' },
+      title: { fr: 'Compétences & Laboratoire', en: 'Skills & Lab Proofs' },
       meta: {
-        fr: '4 blocs GEII · Radioamateur · B0V/B1V · Instrumentation labo',
-        en: '4 GEII pillars · Amateur Radio · B0V/B1V · Lab Metrology',
+        fr: '4 blocs GEII · Radioamateur ANFR · Instrumentation labo',
+        en: '4 GEII pillars · Amateur Radio ANFR · Lab Metrology',
       },
     },
     {
