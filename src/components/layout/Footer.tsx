@@ -13,8 +13,9 @@ export const Footer: React.FC = () => {
 
   return (
     <footer className="border-t border-hairline bg-paper">
-      <div className="mx-auto flex max-w-editorial flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1">
+      <div className="mx-auto flex max-w-editorial flex-col gap-5 px-4 py-10 sm:px-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="inline-block h-2 w-2 rounded-full bg-pcb" />
             <span className="font-display text-sm font-bold text-ink">
@@ -24,37 +25,45 @@ export const Footer: React.FC = () => {
           </div>
           <p className="font-mono text-xs text-muted">
             {t(
-              'Archive technique · Électronique Embarquée, RF, IA & Web',
-              'Engineering Archive · Embedded Electronics, RF, AI & Web'
+              'Électronique embarquée, radio, IA et web',
+              'Embedded electronics, radio, AI and web'
             )}
           </p>
+          </div>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="inline-flex shrink-0 items-center gap-1 rounded border border-hairline bg-surface px-3 py-1.5 font-mono text-xs text-ink transition-colors hover:border-pcb/50 hover:text-pcb"
+          >
+            <ArrowUp size={12} /> {t('Haut', 'Top')}
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-muted">
-          <Link to="/projets" className="hover:text-pcb transition-colors">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-muted">
+          <Link to="/projets" className="inline-flex min-h-[28px] items-center transition-colors hover:text-pcb">
             {t('Projets', 'Projects')}
           </Link>
-          <Link to="/parcours" className="hover:text-pcb transition-colors">
+          <Link to="/parcours" className="inline-flex min-h-[28px] items-center transition-colors hover:text-pcb">
             {t('Parcours', 'Journey')}
           </Link>
-          <Link to="/competences" className="hover:text-pcb transition-colors">
+          <Link to="/competences" className="inline-flex min-h-[28px] items-center transition-colors hover:text-pcb">
             {t('Compétences', 'Skills')}
           </Link>
-          <Link to="/atelier" className="hover:text-pcb transition-colors">
-            {t('Atelier', 'Workbench')}
+          <Link to="/atelier" className="inline-flex min-h-[28px] items-center transition-colors hover:text-pcb">
+            {t('Activités', 'Activities')}
           </Link>
-          <Link to="/reparations" className="hover:text-pcb transition-colors">
+          <Link to="/reparations" className="inline-flex min-h-[28px] items-center transition-colors hover:text-pcb">
             {t('Réparations', 'Repairs')}
           </Link>
-          <Link to="/contact" className="hover:text-pcb transition-colors">
+          <Link to="/contact" className="inline-flex min-h-[28px] items-center transition-colors hover:text-pcb">
             Contact
           </Link>
-          <span className="text-hairline">|</span>
+          <span className="hidden text-hairline sm:inline">|</span>
           <a
             href={profile.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 hover:text-ink transition-colors"
+            className="inline-flex min-h-[28px] items-center gap-1 transition-colors hover:text-ink"
             aria-label="GitHub"
           >
             <Github size={14} /> GitHub
@@ -63,24 +72,17 @@ export const Footer: React.FC = () => {
             href={profile.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 hover:text-ink transition-colors"
+            className="inline-flex min-h-[28px] items-center gap-1 transition-colors hover:text-ink"
             aria-label="LinkedIn"
           >
             <Linkedin size={14} /> LinkedIn
           </a>
           <a
             href={`mailto:${profile.email}`}
-            className="inline-flex items-center gap-1 hover:text-ink transition-colors"
+            className="inline-flex min-h-[28px] items-center gap-1 transition-colors hover:text-ink"
           >
             <Mail size={14} /> {profile.email}
           </a>
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="inline-flex items-center gap-1 rounded border border-hairline bg-surface px-2.5 py-1 text-ink transition-colors hover:border-pcb/50 hover:text-pcb"
-          >
-            <ArrowUp size={12} /> {t('Haut', 'Top')}
-          </button>
         </div>
       </div>
     </footer>

@@ -497,7 +497,7 @@ export function* buildAtelierHallSteps(scene: THREE.Scene): Generator<void, Buil
       focusTarget: focus1World,
       plaqueLocalPos: new THREE.Vector3(bx, 3.64, 0.04),
       num: '01',
-      title: 'PAILLASSE PCB',
+      title: 'ÉTABLI PCB',
       artifacts: [
         { ...pcb, baseY: h + 0.06 },
         { ...rafale, baseY: h + 0.05 },
@@ -635,7 +635,7 @@ export function* buildAtelierHallSteps(scene: THREE.Scene): Generator<void, Buil
       focusTarget: new THREE.Vector3(-0.95, 1.56, -1.0),
       plaqueLocalPos: new THREE.Vector3(0, 3.84, 0.04),
       num: '02',
-      title: 'SHACK RF / ANÉCHOÏQUE',
+      title: 'COIN RADIO',
       artifacts: [
         { ...hb9cv, baseY: 1.62 },
         { ...sdr, baseY: 0.94 },
@@ -898,7 +898,7 @@ export function* buildAtelierHallSteps(scene: THREE.Scene): Generator<void, Buil
       focusTarget: focus4World,
       plaqueLocalPos: new THREE.Vector3(bx + 0.12, 3.62, 0.04),
       num: '04',
-      title: 'BUREAU IA & DEV',
+      title: 'BUREAU IA ET WEB',
       artifacts: [
         { ...cloud, baseY: h + 0.06 },
         { ...aiNet, baseY: 2.02 },

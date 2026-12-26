@@ -140,13 +140,6 @@ const ToolLogoSvg: React.FC<{ id: DailyToolIconKey }> = ({ id }) => {
           <path d="M5 12h3l1.5-4 2.5 8 2-6 1.5 2H19" stroke="#FACC15" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
-    case 'matlab':
-      return (
-        <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-          <path d="M3 16l5-6 4 2 5-8 4 13-6-2-4 4-3-4-5 1z" fill="#EA580C" />
-          <path d="M3 16l5-6 4 2-3 5-6-1z" fill="#0284C7" />
-        </svg>
-      );
     case 'sql':
       return (
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
@@ -180,19 +173,19 @@ export const ToolsLogoMarquee: React.FC = () => {
         <ToolLogoSvg id={tool.id} />
       </span>
       <div className="leading-tight">
-        <div className="font-display text-xs font-bold text-ink">{tool.name}</div>
-        <div className="font-mono text-[9.5px] text-muted">{pick(tool.tag)}</div>
+        <div className="font-display text-sm font-bold text-ink">{tool.name}</div>
+        <div className="font-mono text-xs text-muted">{pick(tool.tag)}</div>
       </div>
     </div>
   );
 
   return (
     <section className="rounded-xl border border-hairline bg-surface py-4">
-      <div className="mb-3 flex items-center justify-between gap-2 px-5 font-mono text-[11px] uppercase tracking-wider text-muted">
+      <div className="mb-3 flex items-center justify-between gap-2 px-5 font-mono text-xs uppercase tracking-wider text-muted">
         <span>
           {t(
-            'Outils Hardware, RF, Embarqué, IA & Web du Quotidien',
-            'Daily Hardware, RF, Embedded, AI & Web Stack'
+            'Les outils que j’utilise',
+            'The tools I use'
           )}
         </span>
         <span className="shrink-0 font-semibold text-pcb">

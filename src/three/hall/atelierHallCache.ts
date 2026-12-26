@@ -33,6 +33,7 @@ export function ensureAtelierHall(): Promise<CachedAtelierHall> {
   if (hall) return Promise.resolve(hall);
   building ??= (async () => {
     let stage: PersistentStage | null = null;
+    let onLost: (() => void) | null = null;
     try {
       stage = createPersistentStage({
         alpha: false,
@@ -41,12 +42,19 @@ export function ensureAtelierHall(): Promise<CachedAtelierHall> {
         lookAt: [0.06, 1.56, -1.05],
         enableEnv: true,
         enableShadows: true,
+        shadowIntervalMs: 66,
         onContextLost: () => {
           hall = null;
           warmed = false;
+          onLost?.();
         },
       });
+      let lost = false;
+      onLost = () => {
+        lost = true;
+      };
       const built = await runSteps(buildAtelierHallSteps(stage.scene), () => urgent);
+      if (lost) throw new Error('Contexte WebGL perdu pendant la construction');
       hall = { stage, built };
       return hall;
     } catch (err) {

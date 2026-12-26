@@ -9,6 +9,12 @@ export interface PersistentStageOptions {
   lookAt?: [number, number, number];
   enableEnv?: boolean;
   enableShadows?: boolean;
+  /**
+   * Écart minimal entre deux recalculs des ombres. Une grande scène presque immobile n'a pas besoin
+   * de les refaire à chaque image ; sans valeur, elles suivent l'image.
+   */
+  shadowIntervalMs?: number;
+  /** La carte graphique a repris son contexte : la scène en mémoire est perdue, il faut l'oublier */
   onContextLost?: () => void;
 }
 
@@ -22,14 +28,18 @@ export interface PersistentStage {
    * frame 0 as soon as the shaders are compiled (immediately once primed), starts the RAF loop,
    * and returns a detach() cleanup that pauses rendering at 0% CPU/GPU while keeping all GPU
    * shaders/textures warm in memory.
+   * `onLost` est appelé si le navigateur retire la 3D pendant l'affichage : la scène est à reconstruire.
    */
   attach: (
     container: HTMLElement,
     onFrame: (dt: number, elapsed: number) => void,
-    onFirstRender?: () => void
+    onFirstRender?: () => void,
+    onLost?: () => void
   ) => () => void;
   /** Whether the canvas is currently mounted inside a visible host container */
   isAttached: () => boolean;
+  /** Mouvement réduit : redessine un moment après un changement qui ne vient pas du visiteur */
+  wake: () => void;
   /** To call after adding objects whose shaders were never compiled: the next attach() waits for them */
   invalidate: () => void;
   /** Pre-uploads textures and asynchronously compiles GPU shaders offscreen before navigation */
@@ -38,6 +48,10 @@ export interface PersistentStage {
   warmObject: (obj: THREE.Object3D) => Promise<void>;
   disposePermanent: () => void;
 }
+
+/** Mouvement réduit : durée pendant laquelle on dessine encore après une action, le temps que tout se pose. */
+const SETTLE_MS = 1500;
+const WAKE_EVENTS = ['pointerdown', 'pointermove', 'wheel', 'keydown', 'focusin', 'click'] as const;
 
 const TEXTURE_SLOTS = ['map', 'alphaMap', 'roughnessMap', 'metalnessMap', 'normalMap', 'emissiveMap'];
 
@@ -76,6 +90,7 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
     lookAt = [0, 0, 0],
     enableEnv = true,
     enableShadows = true,
+    shadowIntervalMs = 0,
     onContextLost,
   } = opts;
 
@@ -107,6 +122,8 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
     // PCFSoftShadowMap n'existe plus dans three : il était remplacé au premier rendu, ce qui changeait
     // la signature de tous les shaders et annulait leur compilation en arrière-plan.
     renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.autoUpdate = shadowIntervalMs === 0;
+    renderer.shadowMap.needsUpdate = true;
   }
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
@@ -150,19 +167,24 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
     return priming;
   };
   let activeDetach: (() => void) | null = null;
+  let activeOnLost: (() => void) | null = null;
+  let activeWake: (() => void) | null = null;
   const epochStart = performance.now();
 
   const handleContextLost = (e: Event) => {
     e.preventDefault();
-    activeDetach?.();
+    const notifyHost = activeOnLost;
     onContextLost?.();
+    disposePermanent();
+    notifyHost?.();
   };
   renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
 
   const attach = (
     container: HTMLElement,
     onFrame: (dt: number, elapsed: number) => void,
-    onFirstRender?: () => void
+    onFirstRender?: () => void,
+    onLost?: () => void
   ) => {
     if (permanentlyDisposed) return () => {};
 
@@ -185,18 +207,29 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
     let detached = false;
     let rafId: number | null = null;
     let lastTime = performance.now();
+    let lastShadows = 0;
+    let awakeUntil = lastTime + SETTLE_MS;
+
+    const wake = () => {
+      awakeUntil = performance.now() + SETTLE_MS;
+    };
+    if (isReducedMotion) {
+      WAKE_EVENTS.forEach((type) => window.addEventListener(type, wake, { passive: true }));
+    }
 
     const resizeObserver = new ResizeObserver((entries) => {
       if (detached) return;
       const entry = entries[0];
       if (!entry) return;
       syncSize(entry.contentRect.width, entry.contentRect.height);
+      wake();
     });
     resizeObserver.observe(container);
 
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
         visible = entries[0]?.isIntersecting ?? true;
+        wake();
       },
       { threshold: 0.02 }
     );
@@ -205,7 +238,7 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
     const loop = (now: number) => {
       if (detached || permanentlyDisposed) return;
       rafId = requestAnimationFrame(loop);
-      if (!visible || document.hidden) {
+      if (!visible || document.hidden || (isReducedMotion && now > awakeUntil)) {
         lastTime = now;
         return;
       }
@@ -214,12 +247,18 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
       lastTime = now;
       const elapsed = Math.max(0, (now - epochStart) / 1000);
       onFrame(dt, elapsed);
+      if (shadowIntervalMs > 0 && now - lastShadows >= shadowIntervalMs) {
+        lastShadows = now;
+        renderer.shadowMap.needsUpdate = true;
+      }
       renderer.render(scene, camera);
     };
 
     const begin = () => {
       if (detached || permanentlyDisposed) return;
       lastTime = performance.now();
+      wake();
+      renderer.shadowMap.needsUpdate = true;
       onFrame(0, Math.max(0, (lastTime - epochStart) / 1000));
       renderer.render(scene, camera);
       onFirstRender?.();
@@ -238,15 +277,20 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
       if (rafId !== null) cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      WAKE_EVENTS.forEach((type) => window.removeEventListener(type, wake));
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
       if (activeDetach === detach) {
         activeDetach = null;
+        activeOnLost = null;
+        activeWake = null;
       }
     };
 
     activeDetach = detach;
+    activeWake = wake;
+    activeOnLost = onLost ?? null;
     return detach;
   };
 
@@ -275,7 +319,7 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
     await renderer.compileAsync(obj, camera, scene);
   };
 
-  const disposePermanent = () => {
+  function disposePermanent() {
     if (permanentlyDisposed) return;
     permanentlyDisposed = true;
     activeDetach?.();
@@ -283,7 +327,7 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
     envRT?.dispose();
     pmremGenerator?.dispose();
     renderer.dispose();
-  };
+  }
 
   return {
     scene,
@@ -292,6 +336,7 @@ export function createPersistentStage(opts: PersistentStageOptions = {}): Persis
     isReducedMotion,
     attach,
     isAttached,
+    wake: () => activeWake?.(),
     invalidate: () => {
       revision += 1;
     },

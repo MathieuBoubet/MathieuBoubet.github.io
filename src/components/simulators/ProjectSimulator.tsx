@@ -11,7 +11,7 @@ interface ProjectSimulatorProps {
  * 1. STAGE UTOKYO — Protection PhotoMOS AQY212EH & Ionisation AC (Agilent 4294A)
  * ========================================================================== */
 const TokyoPhotoMosSim: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, num } = useLanguage();
   const [version, setVersion] = useState<'v1' | 'v31'>('v31');
   const [faultActive, setFaultActive] = useState(false);
   const [immersionMin, setImmersionMin] = useState(15);
@@ -28,8 +28,8 @@ const TokyoPhotoMosSim: React.FC = () => {
           <ShieldCheck size={16} className="text-pcb" />
           <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
             {t(
-              'Simulateur · Protection PhotoMOS (AQY212EH) & Ionisation AC',
-              'Interactive Demo · PhotoMOS Protection (AQY212EH) & AC Ionization'
+              'Simulateur · Pourquoi un relais protège la carte',
+              'Interactive demo · Why a relay protects the board'
             )}
           </span>
         </div>
@@ -41,16 +41,16 @@ const TokyoPhotoMosSim: React.FC = () => {
               version === 'v1' ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
             }`}
           >
-            {t('Carte V1 (Directe)', 'Board V1 (Direct)')}
+            {t('Carte V1, sans relais', 'Board V1, no relay')}
           </button>
           <button
             type="button"
             onClick={() => setVersion('v31')}
             className={`rounded px-2.5 py-1 transition-colors ${
-              version === 'v31' ? 'bg-pcb text-white' : 'text-muted hover:text-ink'
+              version === 'v31' ? 'bg-pcb text-on-accent' : 'text-muted hover:text-ink'
             }`}
           >
-            {t('Carte V3.1 (PhotoMOS)', 'Board V3.1 (PhotoMOS)')}
+            {t('Carte V3.1, avec relais', 'Board V3.1, with relay')}
           </button>
         </div>
       </div>
@@ -60,7 +60,7 @@ const TokyoPhotoMosSim: React.FC = () => {
           <div className="rounded-lg border border-hairline bg-paper p-4">
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs font-semibold text-ink">
-                {t('Injection défaut séquençage alim.', 'Power-sequencing fault test')}
+                {t('Mise sous tension dans le mauvais ordre', 'Powering up in the wrong order')}
               </span>
               <button
                 type="button"
@@ -72,14 +72,14 @@ const TokyoPhotoMosSim: React.FC = () => {
                 }`}
               >
                 {faultActive
-                  ? t('Défaut ACTIF (+5V prématuré)', 'Fault ACTIVE (Early +5V)')
-                  : t('Simuler surtension', 'Trigger overvoltage')}
+                  ? t('Défaut en cours (+12 V trop tôt)', 'Fault active (+12 V too early)')
+                  : t('Provoquer le défaut', 'Trigger the fault')}
               </button>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-muted">
               {t(
-                "Simule l'erreur de séquençage d'alimentation ayant détruit un multiplexeur TMUX6209PWR sur la V1, puis la coupure galvanique apportée par le relais statique AQY212EH sur la V3.1.",
-                'Simulates the power-sequencing error that destroyed a TMUX6209PWR multiplexer on V1, and the opto-isolated protection added with AQY212EH on V3.1.'
+                'Une erreur d’ordre à la mise sous tension a détruit un multiplexeur TMUX6209PWR sur la V1. Sur la V3.1, un relais AQY212EH coupe l’entrée. Essayez les deux.',
+                'A power-up in the wrong order destroyed a TMUX6209PWR multiplexer on V1. On V3.1, an AQY212EH relay cuts the input. Try both.'
               )}
             </p>
           </div>
@@ -87,11 +87,12 @@ const TokyoPhotoMosSim: React.FC = () => {
           <div className="rounded-lg border border-hairline bg-paper p-4">
             <div className="mb-2 flex items-center justify-between font-mono text-xs">
               <span className="text-muted">
-                {t('Durée immersion milieu salin (Agilent 4294A)', 'Saline immersion time (Agilent 4294A)')}
+                {t('Temps passé en solution saline', 'Time spent in saline')}
               </span>
               <span className="tabular-nums font-bold text-ink">{immersionMin} min</span>
             </div>
             <input
+              aria-label={t('Temps passé en solution saline', 'Time spent in saline')}
               type="range"
               min={0}
               max={30}
@@ -100,7 +101,7 @@ const TokyoPhotoMosSim: React.FC = () => {
               className="w-full accent-emerald-600"
             />
             <div className="mt-1 flex justify-between font-mono text-[10px] text-muted">
-              <span>0 min (1,00 MΩ)</span>
+              <span>0 min (1 MΩ)</span>
               <span>15 min (850 kΩ)</span>
               <span>30 min (700 kΩ)</span>
             </div>
@@ -111,7 +112,7 @@ const TokyoPhotoMosSim: React.FC = () => {
         <div className="flex flex-col justify-between gap-3 rounded-lg border border-stage-border bg-stage p-4 text-[#F4F3EE]">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <span className="font-mono text-[11px] uppercase tracking-wider text-[#9CA8B6]">
-              {t('État Multiplexeur TMUX6209PWR', 'TMUX6209PWR Multiplexer Status')}
+              {t('État du multiplexeur', 'Multiplexer state')}
             </span>
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
@@ -124,50 +125,50 @@ const TokyoPhotoMosSim: React.FC = () => {
             >
               {muxDamaged && <AlertTriangle size={12} />}
               {muxDamaged
-                ? t('CLAQUAGE THERMIQUE', 'THERMAL FAILURE')
+                ? t('DÉTRUIT', 'DESTROYED')
                 : photomosTripped
-                  ? t('ISOLÉ PAR PHOTOMOS', 'PHOTOMOS ISOLATED')
-                  : t('NOMINAL · AC CAPA', 'NOMINAL · AC CAPA')}
+                  ? t('PROTÉGÉ', 'PROTECTED')
+                  : t('NORMAL', 'NORMAL')}
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-3 font-mono">
             <div className="rounded bg-white/5 p-3">
-              <div className="text-[10px] text-[#9CA8B6]">IMPÉDANCE |Z|</div>
+              <div className="text-[10px] text-[#9CA8B6]">{t('IMPÉDANCE', 'IMPEDANCE')}</div>
               <div className="tabular-nums mt-0.5 text-lg font-bold text-[#34D399]">
-                {muxDamaged ? 'SHORT' : `${impedanceKOhm} kΩ`}
+                {muxDamaged ? t('Court-circuit', 'Short circuit') : `${impedanceKOhm} kΩ`}
               </div>
               <div className="text-[10px] text-[#9CA8B6]">
-                {t('Décroissance ionisation AC', 'AC ionization drift')}
+                {t('Baisse en solution saline', 'Drop in saline')}
               </div>
             </div>
             <div className="rounded bg-white/5 p-3">
-              <div className="text-[10px] text-[#9CA8B6]">AQY212EH RELAY</div>
+              <div className="text-[10px] text-[#9CA8B6]">{t('RELAIS AQY212EH', 'AQY212EH RELAY')}</div>
               <div className="mt-0.5 text-lg font-bold text-[#FBBF24]">
                 {version === 'v1'
                   ? t('ABSENT', 'NONE')
                   : photomosTripped
                     ? t('OUVERT (∞ Ω)', 'OPEN (∞ Ω)')
-                    : 'ON · 0.8 Ω'}
+                    : `ON · ${num('0.8')} Ω`}
               </div>
-              <div className="text-[10px] text-[#9CA8B6]">Break-before-make 0.4 s</div>
+              <div className="text-[10px] text-[#9CA8B6]">{t('Coupure de 0,4 s entre deux voies', '0.4 s off between channels')}</div>
             </div>
           </div>
 
           <p className="font-mono text-[11px] leading-relaxed text-[#B2B7BF]">
             {muxDamaged
               ? t(
-                  'Sans isolation galvanique, le courant de latch-up traverse le substrat du TMUX6209PWR et provoque sa destruction.',
-                  'Without galvanic isolation, latch-up current flows through TMUX6209PWR substrate causing permanent failure.'
+                  'Sans relais, le courant traverse la puce TMUX6209PWR et la détruit.',
+                  'Without the relay, current flows through the TMUX6209PWR chip and destroys it.'
                 )
               : photomosTripped
                 ? t(
-                    "Le relais opto-isolé PhotoMOS bloque instantanément la surtension sans introduire de capacité parasite en mode nominal.",
-                    'The opto-isolated PhotoMOS solid-state relay blocks overvoltage cleanly without distorting nominal AC impedance.'
+                    'Le relais reste ouvert : la surtension n’atteint pas la puce. Une fois fermé, il ne déforme pas la mesure.',
+                    'The relay stays open, so the overvoltage never reaches the chip. Once closed, it does not distort the measurement.'
                   )
                 : t(
-                    `Comportement capacitif validé à l'Agilent 4294A. Après ${immersionMin} min en milieu salin, |Z| vaut ${impedanceKOhm} kΩ.`,
-                    `Capacitive behavior verified on Agilent 4294A. After ${immersionMin} min in saline fluid, |Z| measures ${impedanceKOhm} kΩ.`
+                    `Après ${immersionMin} min en solution saline, l’impédance vaut environ ${impedanceKOhm} kΩ. Repère : les mesures faites à l’Agilent 4294A.`,
+                    `After ${immersionMin} min in saline, impedance is about ${impedanceKOhm} kΩ. Reference: the measurements made on the Agilent 4294A.`
                   )}
           </p>
         </div>
@@ -180,7 +181,7 @@ const TokyoPhotoMosSim: React.FC = () => {
  * 2. PTUT LABO IMS — Monitoring In-Situ Brasures (72 Voies Capacitives)
  * ========================================================================== */
 const PtutBrasuresSim: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, num } = useLanguage();
   const [config, setConfig] = useState<'legacy' | 'optimal'>('optimal');
   const [crackedCaps, setCrackedCaps] = useState(3);
 
@@ -208,8 +209,8 @@ const PtutBrasuresSim: React.FC = () => {
           <Activity size={16} className="text-pcb" />
           <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
             {t(
-              'Simulateur · Pont Capacitif 72 Voies & Anti-Diaphonie',
-              'Interactive Demo · 72-Channel Capacitive Bridge & Crosstalk'
+              'Simulateur · Choisir le bon réglage de mesure',
+              'Interactive demo · Choosing the right measurement setting'
             )}
           </span>
         </div>
@@ -222,16 +223,16 @@ const PtutBrasuresSim: React.FC = () => {
               config === 'legacy' ? 'bg-rose-600 text-white' : 'text-muted hover:text-ink'
             }`}
           >
-            {t('Préco initiale (1 612 Hz / 2 kΩ)', 'Legacy (1,612 Hz / 2 kΩ)')}
+            {t('Réglage d’origine (1 612 Hz / 2 kΩ)', 'Original setting (1,612 Hz / 2 kΩ)')}
           </button>
           <button
             type="button"
             onClick={() => setConfig('optimal')}
             className={`rounded px-2.5 py-1 transition-colors ${
-              config === 'optimal' ? 'bg-pcb text-white' : 'text-muted hover:text-ink'
+              config === 'optimal' ? 'bg-pcb text-on-accent' : 'text-muted hover:text-ink'
             }`}
           >
-            {t('Optimum validé (75 Hz / 22 kΩ)', 'Validated Optimum (75 Hz / 22 kΩ)')}
+            {t('Réglage retenu (75 Hz / 22 kΩ)', 'Chosen setting (75 Hz / 22 kΩ)')}
           </button>
         </div>
       </div>
@@ -241,11 +242,12 @@ const PtutBrasuresSim: React.FC = () => {
           <div className="rounded-lg border border-hairline bg-paper p-4">
             <div className="mb-2 flex items-center justify-between font-mono text-xs">
               <span className="text-muted">
-                {t('Condensateurs MLCC fissurés (sur 15)', 'Cracked MLCC capacitors (of 15)')}
+                {t('Condensateurs fissurés (sur 15)', 'Cracked capacitors (out of 15)')}
               </span>
               <span className="tabular-nums font-bold text-ink">{crackedCaps} / 15</span>
             </div>
             <input
+              aria-label={t('Condensateurs fissurés (sur 15)', 'Cracked capacitors (out of 15)')}
               type="range"
               min={0}
               max={15}
@@ -270,55 +272,55 @@ const PtutBrasuresSim: React.FC = () => {
 
           <p className="text-xs leading-relaxed text-muted">
             {t(
-              'Le ratio ratiométrique H = V_R / V_bus annule mathématiquement toute dérive de tension bus (0,000 % de diaphonie inter-voies), validé sur 100 000 cartes Monte-Carlo.',
-              'The ratiometric ratio H = V_R / V_bus mathematically eliminates bus voltage sag (0.000% inter-channel crosstalk), verified across 100,000 Monte-Carlo boards.'
+              'On mesure un rapport, V_R / V_bus : si la tension du bus baisse, les deux baissent ensemble et le rapport ne bouge pas. Vérifié sur 100 000 cartes simulées.',
+              'We measure a ratio, V_R / V_bus: if the bus voltage drops, both drop together and the ratio stays put. Checked on 100,000 simulated boards.'
             )}
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3 rounded-lg border border-stage-border bg-stage p-4 font-mono text-[#F4F3EE] md:col-span-7">
           <div className="rounded bg-white/5 p-3">
-            <div className="text-[10px] text-[#9CA8B6]">TENSION BUS (VS 50 Ω)</div>
+            <div className="text-[10px] text-[#9CA8B6]">{t('TENSION DU BUS', 'BUS VOLTAGE')}</div>
             <div
               className={`tabular-nums mt-1 text-xl font-bold ${
                 Number(vBusPct) < 60 ? 'text-rose-400' : 'text-[#34D399]'
               }`}
             >
-              {vBusPct} %
+              {num(vBusPct)} %
             </div>
             <div className="text-[10px] text-[#9CA8B6]">
-              {Number(vBusPct) < 60 ? t('Effondrement bus !', 'Bus collapse!') : t('Bus stable', 'Stable bus')}
+              {Number(vBusPct) < 60 ? t('La tension s’effondre', 'Voltage collapses') : t('Tension stable', 'Stable voltage')}
             </div>
           </div>
 
           <div className="rounded bg-white/5 p-3">
-            <div className="text-[10px] text-[#9CA8B6]">COURANT GBF 33220A</div>
+            <div className="text-[10px] text-[#9CA8B6]">{t('COURANT DU GÉNÉRATEUR', 'GENERATOR CURRENT')}</div>
             <div
               className={`tabular-nums mt-1 text-xl font-bold ${
                 overloaded ? 'text-rose-400' : 'text-[#34D399]'
               }`}
             >
-              {iGbfMa} mA
+              {num(iGbfMa)} mA
             </div>
             <div className="text-[10px] text-[#9CA8B6]">
-              {overloaded ? t('Surcharge GBF', 'GBF overload') : t('Marge > 5×', '>5× margin')}
+              {overloaded ? t('Générateur surchargé', 'Generator overloaded') : t('Marge > 5×', '>5× margin')}
             </div>
           </div>
 
           <div className="rounded bg-white/5 p-3">
-            <div className="text-[10px] text-[#9CA8B6]">RATIO H = V_R / V_BUS</div>
+            <div className="text-[10px] text-[#9CA8B6]">{t('RAPPORT V_R / V_BUS', 'RATIO V_R / V_BUS')}</div>
             <div className="tabular-nums mt-1 text-xl font-bold text-[#FBBF24]">
-              {ratiometricH} %
+              {num(ratiometricH)} %
             </div>
             <div className="text-[10px] text-[#9CA8B6]">
-              V_R = {vMeasured} V · {activeCaps}×4.7 nF
+              V_R = {num(vMeasured)} V · {activeCaps}×{num('4.7')} nF
             </div>
           </div>
 
           <div className="rounded bg-white/5 p-3">
-            <div className="text-[10px] text-[#9CA8B6]">DIAPHONIE INTER-VOIES</div>
+            <div className="text-[10px] text-[#9CA8B6]">{t('GÊNE ENTRE VOIES', 'CHANNEL CROSSTALK')}</div>
             <div className="tabular-nums mt-1 text-xl font-bold text-[#34D399]">
-              {config === 'optimal' ? '0.000 %' : '~9.4 %'}
+              {num(config === 'optimal' ? '0.000' : '~9.4')} %
             </div>
             <div className="text-[10px] text-[#9CA8B6]">
               {config === 'optimal' ? t('Simulé, après calibration', 'Simulated, after calibration') : t('Couplage fort', 'High coupling')}
@@ -334,7 +336,7 @@ const PtutBrasuresSim: React.FC = () => {
  * 3. RADIOGONIOMÈTRE 144 MHz — Diagramme Polaire Interactif Antenne HB9CV
  * ========================================================================== */
 const Hb9cvPolarSim: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, num } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [targetDeg, setTargetDeg] = useState(52);
   const [antennaDeg, setAntennaDeg] = useState(30);
@@ -443,8 +445,8 @@ const Hb9cvPolarSim: React.FC = () => {
           <Radio size={16} className="text-copper" />
           <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
             {t(
-              'Simulateur · Diagramme Polaire HB9CV (143,8 MHz)',
-              'Interactive Demo · HB9CV Polar Radiation Pattern (143.8 MHz)'
+              'Simulateur · Tournez l’antenne pour trouver la balise (143,8 MHz)',
+              'Interactive demo · Turn the antenna to find the beacon (143.8 MHz)'
             )}
           </span>
         </div>
@@ -454,7 +456,7 @@ const Hb9cvPolarSim: React.FC = () => {
           className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-paper px-3 py-1 font-mono text-xs text-ink hover:border-pcb/60"
         >
           {sweeping ? <Pause size={12} /> : <Play size={12} />}
-          {sweeping ? t('Pause balayage', 'Pause sweep') : t('Lancer balayage', 'Resume sweep')}
+          {sweeping ? t('Arrêter la rotation', 'Stop turning') : t('Lancer la rotation', 'Start turning')}
         </button>
       </div>
 
@@ -469,10 +471,11 @@ const Hb9cvPolarSim: React.FC = () => {
         <div className="space-y-4 md:col-span-7">
           <div>
             <div className="mb-1 flex justify-between font-mono text-xs">
-              <span className="text-muted">{t('Azimut émetteur 144 MHz (Cible)', '144 MHz Emitter Bearing')}</span>
+              <span className="text-muted">{t('Direction de l’émetteur (144 MHz)', 'Transmitter direction (144 MHz)')}</span>
               <span className="tabular-nums font-bold text-copper">{targetDeg}°</span>
             </div>
             <input
+              aria-label={t('Direction de l’émetteur (144 MHz)', 'Transmitter direction (144 MHz)')}
               type="range"
               min={0}
               max={359}
@@ -484,10 +487,11 @@ const Hb9cvPolarSim: React.FC = () => {
 
           <div>
             <div className="mb-1 flex justify-between font-mono text-xs">
-              <span className="text-muted">{t('Orientation antenne HB9CV', 'HB9CV Antenna Heading')}</span>
+              <span className="text-muted">{t('Direction de l’antenne', 'Antenna direction')}</span>
               <span className="tabular-nums font-bold text-pcb">{antennaDeg}°</span>
             </div>
             <input
+              aria-label={t('Direction de l’antenne', 'Antenna direction')}
               type="range"
               min={0}
               max={359}
@@ -502,23 +506,23 @@ const Hb9cvPolarSim: React.FC = () => {
 
           <div className="grid grid-cols-3 gap-2.5 font-mono">
             <div className="rounded-lg border border-hairline bg-paper p-3">
-              <div className="text-[10px] text-muted">GAIN REÇU</div>
+              <div className="text-[10px] text-muted">{t('NIVEAU REÇU', 'RECEIVED LEVEL')}</div>
               <div className="tabular-nums mt-0.5 text-base font-bold text-pcb">
-                {Number(gainDb) >= 0 ? `+${gainDb}` : gainDb} dBi
+                {num(Number(gainDb) >= 0 ? `+${gainDb}` : gainDb)} dBi
               </div>
             </div>
             <div className="rounded-lg border border-hairline bg-paper p-3">
               <div className="text-[10px] text-muted">{t('RÉSONANCE', 'RESONANCE')}</div>
-              <div className="tabular-nums mt-0.5 text-base font-bold text-ink">143,8 MHz</div>
+              <div className="tabular-nums mt-0.5 text-base font-bold text-ink">{t('143,8 MHz', '143.8 MHz')}</div>
             </div>
             <div className="rounded-lg border border-hairline bg-paper p-3">
-              <div className="text-[10px] text-muted">VERROUILLAGE</div>
+              <div className="text-[10px] text-muted">{t('BALISE', 'BEACON')}</div>
               <div
                 className={`mt-0.5 text-sm font-bold ${
                   locked ? 'text-pcb' : 'text-muted'
                 }`}
               >
-                {locked ? t('LOCK ±12°', 'LOCK ±12°') : `Δ ${bearingError}°`}
+                {locked ? t('TROUVÉ (±12°)', 'FOUND (±12°)') : `Δ ${bearingError}°`}
               </div>
             </div>
           </div>
@@ -532,7 +536,7 @@ const Hb9cvPolarSim: React.FC = () => {
  * 4. SDR ICOM IC-705 — Décodeur Trames CI-V BCD & Échos Météores GRAVES
  * ========================================================================== */
 const GravesCivSim: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, num } = useLanguage();
   const [freqKhz, setFreqKhz] = useState(143050);
 
   // Real Icom CI-V 5-byte Little-Endian BCD encoding (Hz resolution)
@@ -554,8 +558,8 @@ const GravesCivSim: React.FC = () => {
           <Radio size={16} className="text-pcb" />
           <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
             {t(
-              'Décodeur Live · Protocole CI-V BCD (Icom IC-705 @ 115 200 bauds)',
-              'Live Decoder · CI-V BCD Protocol (Icom IC-705 @ 115,200 baud)'
+              'Simulateur · Ce que le programme envoie à l’IC-705',
+              'Interactive demo · What the program sends to the IC-705'
             )}
           </span>
         </div>
@@ -564,17 +568,18 @@ const GravesCivSim: React.FC = () => {
           onClick={() => setFreqKhz(143050)}
           className="rounded border border-hairline bg-paper px-2.5 py-1 font-mono text-[11px] text-pcb hover:border-pcb"
         >
-          GRAVES 143.050 MHz
+          {t('GRAVES 143,050 MHz', 'GRAVES 143.050 MHz')}
         </button>
       </div>
 
       <div className="space-y-4">
         <div>
           <div className="mb-1 flex justify-between font-mono text-xs">
-            <span className="text-muted">{t('Fréquence VFO (VHF 143–146 MHz)', 'VFO Frequency (VHF 143–146 MHz)')}</span>
-            <span className="tabular-nums font-bold text-ink">{(freqKhz / 1000).toFixed(3)} MHz</span>
+            <span className="text-muted">{t('Fréquence (143–146 MHz)', 'Frequency (143–146 MHz)')}</span>
+            <span className="tabular-nums font-bold text-ink">{num((freqKhz / 1000).toFixed(3))} MHz</span>
           </div>
           <input
+            aria-label={t('Fréquence (143–146 MHz)', 'Frequency (143–146 MHz)')}
             type="range"
             min={143000}
             max={146000}
@@ -587,20 +592,20 @@ const GravesCivSim: React.FC = () => {
 
         <div className="rounded-lg border border-stage-border bg-stage p-4 font-mono text-[#F4F3EE]">
           <div className="text-[10px] uppercase tracking-wider text-[#9CA8B6]">
-            {t('Trame série CI-V générée (Little-Endian BCD 5 octets)', 'Generated Serial CI-V Frame (5-Byte Little-Endian BCD)')}
+            {t('Trame envoyée à la radio (fréquence codée sur 5 octets)', 'Frame sent to the radio (frequency coded on 5 bytes)')}
           </div>
           <div className="mt-2 overflow-x-auto rounded bg-black/40 p-3 text-sm tracking-widest text-[#34D399]">
             {civFrame}
           </div>
           <div className="mt-3 flex flex-wrap gap-2 text-[10px] text-[#9CA8B6]">
-            <span className="rounded bg-white/5 px-2 py-1">FE FE : Preamble</span>
+            <span className="rounded bg-white/5 px-2 py-1">FE FE : {t('début', 'start')}</span>
             <span className="rounded bg-white/5 px-2 py-1">A4 : IC-705</span>
-            <span className="rounded bg-white/5 px-2 py-1">E0 : Host PC</span>
-            <span className="rounded bg-white/5 px-2 py-1">05 : Set Freq</span>
+            <span className="rounded bg-white/5 px-2 py-1">E0 : {t('le PC', 'the PC')}</span>
+            <span className="rounded bg-white/5 px-2 py-1">05 : {t('régler la fréquence', 'set frequency')}</span>
             <span className="rounded bg-white/5 px-2 py-1 text-[#FBBF24]">
               {bcdBytes.join(' ')} : BCD LE
             </span>
-            <span className="rounded bg-white/5 px-2 py-1">FD : EOM</span>
+            <span className="rounded bg-white/5 px-2 py-1">FD : {t('fin', 'end')}</span>
           </div>
           {onGraves && (
             <div className="mt-3 rounded border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
@@ -620,7 +625,7 @@ const GravesCivSim: React.FC = () => {
  * 5. AQUASTAT ESP32 — Médiane sur 3 mesures & contrôle de montée
  * ========================================================================== */
 const AquaStatSim: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, num } = useLanguage();
   const [level, setLevel] = useState(24);
   const [glitch, setGlitch] = useState(false);
   const [supplyClosed, setSupplyClosed] = useState(false);
@@ -677,7 +682,7 @@ const AquaStatSim: React.FC = () => {
     },
   ];
   const cells = [
-    { label: t('SONDE', 'PROBE'), value: `${loopMa.toFixed(1)} mA`, color: 'text-[#F4F3EE]' },
+    { label: t('SONDE', 'PROBE'), value: `${num(loopMa.toFixed(1))} mA`, color: 'text-[#F4F3EE]' },
     { label: t('MÉDIANE', 'MEDIAN'), value: `${median} %`, color: 'text-[#34D399]' },
     { label: t('MOYENNE', 'MEAN'), value: `${mean.toFixed(0)} %`, color: 'text-[#9CA8B6]' },
     {
@@ -768,8 +773,8 @@ const EnphaseGpuSim: React.FC = () => {
         <Sun size={16} className="text-copper" />
         <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
           {t(
-            'Simulateur · API Solaire Enphase ↔ Power Limit GPU',
-            'Interactive Demo · Enphase Solar API ↔ GPU Power Limit'
+            'Simulateur · Le soleil règle la carte graphique',
+            'Interactive demo · The sun sets the graphics card'
           )}
         </span>
       </div>
@@ -778,10 +783,11 @@ const EnphaseGpuSim: React.FC = () => {
         <div className="space-y-4">
           <div>
             <div className="mb-1 flex justify-between font-mono text-xs">
-              <span className="text-muted">{t('Production Photovoltaïque Enphase', 'Enphase Solar Production')}</span>
+              <span className="text-muted">{t('Production des panneaux', 'Solar panel output')}</span>
               <span className="tabular-nums font-bold text-copper">{solarW} W</span>
             </div>
             <input
+              aria-label={t('Production des panneaux', 'Solar panel output')}
               type="range"
               min={0}
               max={3000}
@@ -793,10 +799,11 @@ const EnphaseGpuSim: React.FC = () => {
           </div>
           <div>
             <div className="mb-1 flex justify-between font-mono text-xs">
-              <span className="text-muted">{t('Consommation résiduelle foyer', 'Home Base Consumption')}</span>
+              <span className="text-muted">{t('Consommation de la maison', 'Household consumption')}</span>
               <span className="tabular-nums font-bold text-ink">{houseW} W</span>
             </div>
             <input
+              aria-label={t('Consommation de la maison', 'Household consumption')}
               type="range"
               min={200}
               max={2000}
@@ -810,18 +817,18 @@ const EnphaseGpuSim: React.FC = () => {
 
         <div className="grid grid-cols-3 gap-2.5 rounded-lg border border-stage-border bg-stage p-4 font-mono text-[#F4F3EE]">
           <div className="rounded bg-white/5 p-3">
-            <div className="text-[10px] text-[#9CA8B6]">SURPLUS NET</div>
+            <div className="text-[10px] text-[#9CA8B6]">{t('SURPLUS', 'SURPLUS')}</div>
             <div className={`tabular-nums mt-1 text-lg font-bold ${surplusW > 0 ? 'text-[#34D399]' : 'text-rose-400'}`}>
               {surplusW > 0 ? `+${surplusW}` : surplusW} W
             </div>
           </div>
           <div className="rounded bg-white/5 p-3">
-            <div className="text-[10px] text-[#9CA8B6]">GPU POWER LIMIT</div>
+            <div className="text-[10px] text-[#9CA8B6]">{t('PUISSANCE DU GPU', 'GPU POWER')}</div>
             <div className="tabular-nums mt-1 text-lg font-bold text-[#FBBF24]">{powerLimitPct} %</div>
             <div className="text-[10px] text-[#9CA8B6]">{targetGpuW} W</div>
           </div>
           <div className="rounded bg-white/5 p-3">
-            <div className="text-[10px] text-[#9CA8B6]">SOUTIRAGE EDF</div>
+            <div className="text-[10px] text-[#9CA8B6]">{t('PRIS AU RÉSEAU', 'TAKEN FROM GRID')}</div>
             <div className={`tabular-nums mt-1 text-lg font-bold ${gridDrawW === 0 ? 'text-[#34D399]' : 'text-amber-300'}`}>
               {gridDrawW} W
             </div>
@@ -836,7 +843,7 @@ const EnphaseGpuSim: React.FC = () => {
  * 7. THERMOMÈTRE DE BAIN — Chaîne Analogique Pure LM35DZ (Sans MCU)
  * ========================================================================== */
 const Lm35AnalogSim: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, num } = useLanguage();
   const [tempC, setTempC] = useState(37.5);
   const vOutMv = Math.round(tempC * 10);
   const isCold = tempC < 36;
@@ -849,8 +856,8 @@ const Lm35AnalogSim: React.FC = () => {
         <Thermometer size={16} className="text-pcb" />
         <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
           {t(
-            'Simulateur · Chaîne Analogique LM35DZ (10 mV/°C, Sans Microcontrôleur)',
-            'Interactive Demo · Analog LM35DZ Chain (10 mV/°C, MCU-Free)'
+            'Simulateur · Du capteur à la LED (10 mV par degré)',
+            'Interactive demo · From sensor to LED (10 mV per degree)'
           )}
         </span>
       </div>
@@ -858,10 +865,11 @@ const Lm35AnalogSim: React.FC = () => {
       <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-2">
         <div>
           <div className="mb-1 flex justify-between font-mono text-xs">
-            <span className="text-muted">{t("Température de l'eau du bain", 'Bath Water Temperature')}</span>
-            <span className="tabular-nums font-bold text-ink">{tempC.toFixed(1)} °C</span>
+            <span className="text-muted">{t('Température du bain', 'Bath temperature')}</span>
+            <span className="tabular-nums font-bold text-ink">{num(tempC.toFixed(1))} °C</span>
           </div>
           <input
+            aria-label={t('Température du bain', 'Bath temperature')}
             type="range"
             min={25}
             max={45}
@@ -872,7 +880,7 @@ const Lm35AnalogSim: React.FC = () => {
           />
           <div className="mt-2 font-mono text-xs text-muted">
             V_LM35 = <span className="font-bold text-ink">{vOutMv} mV</span> ·{' '}
-            {t('Seuils comparateurs : 360 mV / 390 mV', 'Comparator thresholds: 360 mV / 390 mV')}
+            {t('Seuils : 360 mV et 390 mV', 'Thresholds: 360 mV and 390 mV')}
           </div>
         </div>
 
@@ -917,7 +925,7 @@ const Lm35AnalogSim: React.FC = () => {
  * 8. ESP32 WI-FI CSI — Radar Passif Présence & Fréquence Respiratoire (FFT)
  * ========================================================================== */
 const WifiCsiBreathingSim: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, num } = useLanguage();
   const [roomState, setRoomState] = useState<'empty' | 'static' | 'motion'>('static');
   const [bpm, setBpm] = useState(16);
 
@@ -963,8 +971,8 @@ const WifiCsiBreathingSim: React.FC = () => {
           <Radio size={16} className="text-pcb" />
           <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
             {t(
-              'Simulateur · Radar Wi-Fi CSI (Butterworth 0,1–0,5 Hz & FFT)',
-              'Interactive Demo · Wi-Fi CSI Radar (0.1–0.5 Hz Butterworth & FFT)'
+              'Simulateur · Détecter une respiration par Wi-Fi',
+              'Interactive demo · Detecting breathing with Wi-Fi'
             )}
           </span>
         </div>
@@ -972,7 +980,7 @@ const WifiCsiBreathingSim: React.FC = () => {
           {(
             [
               ['empty', t('Pièce vide', 'Empty')],
-              ['static', t('Présence immobile', 'Static Presence')],
+              ['static', t('Présence immobile', 'Still presence')],
               ['motion', t('Mouvement', 'Motion')],
             ] as const
           ).map(([key, label]) => (
@@ -995,13 +1003,14 @@ const WifiCsiBreathingSim: React.FC = () => {
           <div className="rounded-lg border border-hairline bg-paper p-4">
             <div className="mb-2 flex items-center justify-between font-mono text-xs">
               <span className="text-muted">
-                {t('Fréquence respiratoire simulée (6–30 BPM)', 'Simulated breathing rate (6–30 BPM)')}
+                {t('Respirations par minute (simulées)', 'Breaths per minute (simulated)')}
               </span>
               <span className="tabular-nums font-bold text-ink">
-                {bpm} BPM ({freqHz.toFixed(2)} Hz)
+                {bpm} / min ({t(freqHz.toFixed(2).replace('.', ','), freqHz.toFixed(2))} Hz)
               </span>
             </div>
             <input
+              aria-label={t('Respirations par minute (simulées)', 'Breaths per minute (simulated)')}
               type="range"
               min={8}
               max={28}
@@ -1011,25 +1020,25 @@ const WifiCsiBreathingSim: React.FC = () => {
               className="w-full accent-emerald-600 disabled:opacity-40"
             />
             <div className="mt-1 flex justify-between font-mono text-[10px] text-muted">
-              <span>8 BPM (0,13 Hz)</span>
-              <span>16 BPM (Repos)</span>
-              <span>28 BPM (0,47 Hz)</span>
+              <span>{t('8 (0,13 Hz)', '8 (0.13 Hz)')}</span>
+              <span>{t('16 (au repos)', '16 (at rest)')}</span>
+              <span>{t('28 (0,47 Hz)', '28 (0.47 Hz)')}</span>
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2 font-mono text-xs">
             <div className="rounded-lg border border-hairline bg-paper p-3">
-              <div className="text-[10px] text-muted">{t('Écart-type σ CSI', 'CSI Std Dev σ')}</div>
-              <div className="mt-1 tabular-nums text-sm font-bold text-ink">{sigma.toFixed(2)}</div>
+              <div className="text-[10px] text-muted">{t('Variation du signal (σ)', 'Signal variation (σ)')}</div>
+              <div className="mt-1 tabular-nums text-sm font-bold text-ink">{num(sigma.toFixed(2))}</div>
             </div>
             <div className="rounded-lg border border-hairline bg-paper p-3">
-              <div className="text-[10px] text-muted">{t('Sous-porteuses', 'Subcarriers')}</div>
-              <div className="mt-1 tabular-nums text-sm font-bold text-pcb">64 · 2,4 GHz</div>
+              <div className="text-[10px] text-muted">{t('Fréquences', 'Frequencies')}</div>
+              <div className="mt-1 tabular-nums text-sm font-bold text-pcb">{t('64 · 2,4 GHz', '64 · 2.4 GHz')}</div>
             </div>
             <div className="rounded-lg border border-hairline bg-paper p-3">
               <div className="text-[10px] text-muted">{t('Filtre', 'Bandpass')}</div>
               <div className="mt-1 tabular-nums text-sm font-bold text-copper">
-                {inBand ? '0,1–0,5 Hz' : 'Hors bande'}
+                {inBand ? t('0,1–0,5 Hz', '0.1–0.5 Hz') : t('Hors bande', 'Out of band')}
               </div>
             </div>
           </div>
@@ -1038,7 +1047,7 @@ const WifiCsiBreathingSim: React.FC = () => {
         <div className="flex flex-col justify-between gap-3 rounded-lg border border-stage-border bg-stage p-4 font-mono text-xs text-[#F4F3EE]">
           <div className="flex items-center justify-between border-b border-white/10 pb-2">
             <span className="text-[11px] uppercase tracking-wider text-[#9CA8B6]">
-              {t('Bannière DSP Temps Réel', 'Live DSP Status Banner')}
+              {t('Ce que le programme affiche', 'What the program shows')}
             </span>
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -1050,9 +1059,9 @@ const WifiCsiBreathingSim: React.FC = () => {
               }`}
             >
               {roomState === 'motion'
-                ? t('MOUVEMENT / PASSAGE', 'MOTION DETECTED')
+                ? t('MOUVEMENT', 'MOTION')
                 : roomState === 'static'
-                  ? t(`PRÉSENCE · ${bpm} BPM`, `PRESENCE · ${bpm} BPM`)
+                  ? t(`PRÉSENCE · ${bpm} PAR MIN`, `PRESENCE · ${bpm} PER MIN`)
                   : t('PIÈCE VIDE', 'ROOM EMPTY')}
             </span>
           </div>
@@ -1077,7 +1086,7 @@ const WifiCsiBreathingSim: React.FC = () => {
                     : 'bg-amber-500/45'
                 }`}
                 style={{ height: `${Math.max(8, Math.round(b.amp * 100))}%` }}
-                title={`${b.binBpm} BPM`}
+                title={`${b.binBpm} / min`}
               />
             ))}
           </div>

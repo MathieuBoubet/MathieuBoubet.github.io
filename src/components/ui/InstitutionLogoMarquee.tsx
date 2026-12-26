@@ -23,8 +23,8 @@ const INSTITUTION_LOGOS: LogoBadgeEntry[] = [
   {
     id: 'utokyo',
     name: 'The University of Tokyo',
-    titleFr: 'Stage de recherche · The University of Tokyo (Avr–Juin 2026)',
-    titleEn: 'Research Internship · The University of Tokyo (Apr–Jun 2026)',
+    titleFr: 'Stage de recherche à l’Université de Tokyo (avril à juin 2026)',
+    titleEn: 'Research internship at the University of Tokyo (April to June 2026)',
     to: '/projets/stage-tokyo-tft',
     src: '/media/logos/logo-utokyo.webp',
     imgClass: 'h-11 w-auto object-contain',
@@ -43,8 +43,8 @@ const INSTITUTION_LOGOS: LogoBadgeEntry[] = [
   {
     id: 'ims',
     name: 'Laboratoire IMS Bordeaux',
-    titleFr: 'PTUT Fiabilité Hardware · Laboratoire IMS Bordeaux (Nov–Déc 2026)',
-    titleEn: 'Hardware Reliability PTUT · IMS Laboratory Bordeaux (Nov–Dec 2026)',
+    titleFr: 'Projet tutoré au laboratoire IMS de Bordeaux (novembre et décembre 2026)',
+    titleEn: 'Team project at the IMS laboratory in Bordeaux (November and December 2026)',
     to: '/projets/ptut-ims-brasures',
     src: '/media/logos/logo-ims-bordeaux.webp',
     imgClass: 'h-11 w-auto object-contain',
@@ -53,8 +53,8 @@ const INSTITUTION_LOGOS: LogoBadgeEntry[] = [
   {
     id: 'ubordeaux',
     name: 'Université de Bordeaux',
-    titleFr: 'Université de Bordeaux · BUT GEII & DU IA',
-    titleEn: 'University of Bordeaux · BUT GEII & AI Diploma',
+    titleFr: 'Université de Bordeaux · BUT GEII et DU IA',
+    titleEn: 'University of Bordeaux · BUT GEII and AI diploma',
     to: '/parcours',
     src: '/media/logos/logo-ubordeaux.webp',
     imgClass: 'h-8 w-auto object-contain',
@@ -73,8 +73,8 @@ const INSTITUTION_LOGOS: LogoBadgeEntry[] = [
   {
     id: 'rof',
     name: 'Registre des Ostéopathes de France',
-    titleFr: 'Refonte web nationale · Registre des Ostéopathes de France (Août–Déc 2026)',
-    titleEn: 'National Web Rebuild · Registre des Ostéopathes de France (Aug–Dec 2026)',
+    titleFr: 'Refonte du site du Registre des Ostéopathes de France (août à décembre 2026)',
+    titleEn: 'Website rebuild for the Registre des Ostéopathes de France (August to December 2026)',
     to: '/projets/digitalexpress-plateforme-ia',
     src: '/media/logos/logo-rof.webp',
     imgClass: 'h-11 w-auto object-contain',
@@ -83,8 +83,8 @@ const INSTITUTION_LOGOS: LogoBadgeEntry[] = [
   {
     id: 'digitalexpress',
     name: 'DigitalExpress EI',
-    titleFr: 'DigitalExpress · Entreprise Individuelle (Depuis Déc. 2025)',
-    titleEn: 'DigitalExpress · Sole Proprietorship (Since Dec 2025)',
+    titleFr: 'DigitalExpress, mon entreprise (depuis décembre 2025)',
+    titleEn: 'DigitalExpress, my own business (since December 2025)',
     to: '/projets/digitalexpress-plateforme-ia',
     src: '/media/logos/logo-digitalexpress-mark.webp',
     imgClass: 'h-6 w-auto object-contain',
@@ -97,8 +97,8 @@ const INSTITUTION_LOGOS: LogoBadgeEntry[] = [
   {
     id: 'prospectia',
     name: "Prospect'iA / Solvia",
-    titleFr: "Prospect'iA / Solvia · SaaS Full-Stack Immobilier (Nov 2025–Fév 2026)",
-    titleEn: "Prospect'iA / Solvia · Real Estate Full-Stack SaaS (Nov 2025–Feb 2026)",
+    titleFr: "Prospect'iA / Solvia, application immobilière (novembre 2025 à février 2026)",
+    titleEn: "Prospect'iA / Solvia, real estate application (November 2025 to February 2026)",
     to: '/projets/saas-solvia',
     src: '/media/logos/logo-prospectia.webp',
     imgClass: 'h-6 w-auto object-contain',
@@ -150,7 +150,7 @@ export const InstitutionLogoMarquee: React.FC = () => {
   return (
     <div className="mt-10 border-t border-hairline pt-6">
       <div className="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-widest text-muted">
-        {t('Universités, Laboratoires & Projets', 'Universities, Labs & Companies')}
+        {t('Écoles, laboratoires et entreprises', 'Schools, laboratories and companies')}
       </div>
 
       <div ref={pauseOffscreen} className="marquee-mask overflow-hidden py-2">

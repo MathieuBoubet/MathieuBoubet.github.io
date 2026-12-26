@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, Copy, FileDown, Github, Linkedin, Mail, MapPin } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { profile } from '../content/profile';
+import { Photo } from '../components/ui/Photo';
 
 export const ContactPage: React.FC = () => {
   const { t, pick } = useLanguage();
@@ -25,18 +26,16 @@ export const ContactPage: React.FC = () => {
           <div className="flex flex-col justify-between rounded-2xl border border-stage-border bg-stage p-7 text-[#F4F3EE] sm:p-10">
             <div className="space-y-6">
               <div className="flex items-center gap-4">
-                <img
-                  src={profile.portrait}
-                  alt={profile.name}
-                  className="h-16 w-16 rounded-full border-2 border-pcb/60 object-cover"
-                />
+                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-pcb/60">
+                  <Photo src={profile.portrait} alt={profile.name} sizes="64px" eager />
+                </div>
                 <div>
                   <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#34D399]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
                     {t('Stage dès le 12 février 2027', 'Internship from February 12, 2027')}
                   </div>
                   <h1 className="font-display text-2xl font-bold text-[#F4F3EE] sm:text-3xl">
-                    {t('Échanger autour d’un projet ou d’un stage', 'Connect on an Internship or Engineering Build')}
+                    {t('Parlons d’un stage ou d’un projet', 'Let’s talk about an internship or a project')}
                   </h1>
                 </div>
               </div>
@@ -102,7 +101,7 @@ export const ContactPage: React.FC = () => {
                     href={profile.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[#F4F3EE] hover:text-[#34D399]"
+                    className="inline-flex min-h-[28px] items-center gap-1.5 text-[#F4F3EE] hover:text-[#34D399]"
                   >
                     <Linkedin size={14} /> LinkedIn
                   </a>
@@ -110,7 +109,7 @@ export const ContactPage: React.FC = () => {
                     href={profile.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[#F4F3EE] hover:text-[#34D399]"
+                    className="inline-flex min-h-[28px] items-center gap-1.5 text-[#F4F3EE] hover:text-[#34D399]"
                   >
                     <Github size={14} /> GitHub
                   </a>
@@ -120,11 +119,11 @@ export const ContactPage: React.FC = () => {
           </div>
 
           <div className="rounded-xl border border-hairline bg-surface p-5 font-mono text-xs">
-            <div className="text-pcb">{t('Sujets privilégiés', 'Focus Areas')}</div>
+            <div className="text-pcb">{t('Ce qui m’intéresse', 'What interests me')}</div>
             <p className="mt-1.5 leading-relaxed text-muted">
               {t(
-                'Systèmes embarqués · Conception PCB KiCad · Radiofréquence / SDR · Instrumentation & Fiabilité · Vision / IA embarquée · Développement Web Full-Stack.',
-                'Embedded Systems · Multilayer KiCad PCB · RF / SDR · Instrumentation & Reliability · Applied AI / Vision · Full-Stack Web Engineering.'
+                'Les systèmes embarqués, les cartes sous KiCad, la radio, la mesure et la fiabilité, la vision par ordinateur et le développement web.',
+                'Embedded systems, KiCad boards, radio, measurement and reliability, computer vision and web development.'
               )}
             </p>
           </div>

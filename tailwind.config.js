@@ -7,7 +7,7 @@ export default {
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
         display: ['Space Grotesk', 'Inter', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Courier New', 'monospace'],
       },
       colors: {
         paper: 'rgb(var(--color-paper) / <alpha-value>)',
@@ -15,6 +15,8 @@ export default {
         'surface-alt': 'rgb(var(--color-surface-alt) / <alpha-value>)',
         ink: 'rgb(var(--color-ink) / <alpha-value>)',
         muted: 'rgb(var(--color-muted) / <alpha-value>)',
+        /** Texte posé sur un fond vert ou cuivre : blanc en thème clair, presque noir en thème sombre */
+        'on-accent': 'rgb(var(--color-on-accent) / <alpha-value>)',
         hairline: 'rgb(var(--color-hairline) / <alpha-value>)',
         pcb: {
           DEFAULT: 'rgb(var(--color-pcb) / <alpha-value>)',

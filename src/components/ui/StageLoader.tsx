@@ -21,9 +21,9 @@ interface StageLoaderProps {
 export const StageLoader: React.FC<StageLoaderProps> = ({
   visible = true,
   titleFr = 'Chargement du modèle 3D…',
-  titleEn = 'Loading 3D model…',
-  subtitleFr = 'Initialisation WebGL, textures & éclairages PBR',
-  subtitleEn = 'Initializing WebGL, PBR textures & lighting',
+  titleEn = 'Loading the 3D model…',
+  subtitleFr = 'Encore un instant',
+  subtitleEn = 'Just a moment',
   accentHex = '#10B981',
   tone = 'dark',
   className = '',

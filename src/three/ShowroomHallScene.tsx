@@ -8,7 +8,6 @@ import {
   BookOpen,
   Disc3,
   Footprints,
-  LayoutGrid,
   MapPin,
   Radio,
   X,
@@ -21,6 +20,7 @@ import {
   type CachedAtelierHall,
 } from './hall/atelierHallCache';
 import { afterPaint } from './core/scheduling';
+import { useStageRecovery } from './core/useStageRecovery';
 import { POLE_ACCENT_HEX } from './hall/hallArchKit';
 import { prioritizePoleModels, warmFirstModelOfEachPole } from './preload';
 import { allProjects, projectPoles, type ProjectPole } from '../content/projects';
@@ -30,7 +30,6 @@ import { StageLoader } from '../components/ui/StageLoader';
 
 interface ShowroomHallSceneProps {
   onSelectPole: (pole: ProjectPole) => void;
-  onSwitchToIndex: () => void;
 }
 
 type SecretModalKind =
@@ -42,20 +41,20 @@ type SecretModalKind =
 
 const POLE_TEASER: Record<ProjectPole, { fr: string; en: string }> = {
   'hardware-pcb': {
-    fr: 'Stage Tokyo · PTUT IMS · JRC CMS · Flipper',
-    en: 'Tokyo Bioelectronics · PTUT IMS · JRC SMD · Pinball',
+    fr: 'Tokyo · Brasures · Jeu USB · Flipper',
+    en: 'Tokyo · Solder joints · USB game · Pinball',
   },
   'rf-sdr': {
-    fr: 'Antenne HB9CV · Radar GRAVES · Wi-Fi CSI · VNA .s1p',
-    en: '144 MHz HB9CV · GRAVES SDR · Wi-Fi CSI · VNA .s1p',
+    fr: 'Antenne · Radar GRAVES · Wi-Fi · Mesures RF',
+    en: 'Antenna · GRAVES radar · Wi-Fi · RF measurements',
   },
   'embedded-iot': {
-    fr: 'AquaStat 4-20 mA · STM32 LoRa · RTX Solaire · Sumo · Kart',
-    en: 'AquaStat 4-20 mA · STM32 LoRa · Solar RTX · Sumo · Kart',
+    fr: 'Piscine · Météo · GPU solaire · Sumo · Kart',
+    en: 'Pool · Weather · Solar GPU · Sumo · Kart',
   },
   'ai-software': {
-    fr: "ROF / DigitalExpress · Prospect'iA · Vision & Deep RL",
-    en: "ROF / DigitalExpress · Prospect'iA · Vision & Deep RL",
+    fr: "ROF · Prospect'iA · Vision · IA qui joue",
+    en: "ROF · Prospect'iA · Vision · AI that plays",
   },
 };
 
@@ -70,27 +69,27 @@ const RADIOHEAD_TOP5 = [
 const TOKYO_PHOTOS = [
   {
     src: '/media/stage-tokyo-1.webp',
-    captionFr: 'Banc d’instrumentation bioélectronique · Campus Komaba (UTokyo)',
-    captionEn: 'Bioelectronic instrumentation bench · Komaba Campus (UTokyo)',
+    captionFr: 'Courbes d’un transistor TFT, relevées sur un analyseur B1500A',
+    captionEn: 'Curves of a TFT transistor, measured on a B1500A analyser',
   },
   {
     src: '/media/stage-tokyo-2.webp',
-    captionFr: 'Mesures d’impédance sur matrice TFT · Agilent 4294A',
-    captionEn: 'TFT array impedance sweeps · Agilent 4294A',
+    captionFr: 'Une puce TFT sous les pointes de mesure',
+    captionEn: 'A TFT chip under the measurement probes',
   },
   {
     src: '/media/stage-tokyo-3.webp',
-    captionFr: 'Prototype PCB 4 couches KiCad V3.1 & carte d’interface PhotoMOS',
-    captionEn: '4-layer KiCad PCB V3.1 prototype & PhotoMOS protection stage',
+    captionFr: 'La matrice TFT sur son support, avec des pinces de test',
+    captionEn: 'The TFT array on its carrier board, with test clips',
   },
 ];
 
 const SECRET_HINT: Record<SecretModalKind, { fr: string; en: string }> = {
-  bookshelf: { fr: 'Bibliothèque · Cliquer pour voir mes livres', en: 'Bookshelf · Click for favorite reads' },
-  radiohead: { fr: 'Radiohead · Cliquer pour voir mon Top 5', en: 'Radiohead · Click for my Top 5 tracks' },
-  tokyo: { fr: 'Mont Fuji · Cliquer pour voir mon stage au Japon', en: 'Mt. Fuji · Click for my Japan internship' },
-  'radio-license': { fr: 'VHF 144 MHz · Cliquer pour mon diplôme radioamateur', en: 'VHF 144 MHz · Click for amateur radio license' },
-  running: { fr: 'Course à pied · Cliquer pour Marathon & Courses', en: 'Running · Click for Marathon & Races' },
+  bookshelf: { fr: 'Bibliothèque · Cliquez pour voir mes livres', en: 'Bookshelf · Click to see my books' },
+  radiohead: { fr: 'Radiohead · Cliquez pour voir mes 5 morceaux préférés', en: 'Radiohead · Click to see my 5 favourite tracks' },
+  tokyo: { fr: 'Mont Fuji · Cliquez pour voir mon stage au Japon', en: 'Mt. Fuji · Click to see my internship in Japan' },
+  'radio-license': { fr: 'Radio 144 MHz · Cliquez pour voir mon certificat', en: '144 MHz radio · Click to see my certificate' },
+  running: { fr: 'Course à pied · Cliquez pour voir mes courses', en: 'Running · Click to see my races' },
 };
 
 function isSecretKind(val: string | null | undefined): val is SecretModalKind {
@@ -103,10 +102,7 @@ function isSecretKind(val: string | null | undefined): val is SecretModalKind {
   );
 }
 
-const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
-  onSelectPole,
-  onSwitchToIndex,
-}) => {
+const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({ onSelectPole }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const labelElsRef = useRef<Record<string, HTMLButtonElement | null>>({});
   const hoveredPoleRef = useRef<ProjectPole | null>(null);
@@ -124,6 +120,10 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
   const [isReady, setIsReady] = useState<boolean>(() => isAtelierHallWarmed());
   const [webglFailed, setWebglFailed] = useState(false);
   const { t, pick } = useLanguage();
+  const { attempt, handleLost } = useStageRecovery(
+    () => setIsReady(false),
+    () => setWebglFailed(true)
+  );
 
   useEffect(() => {
     onSelectPoleRef.current = onSelectPole;
@@ -332,7 +332,8 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
           if (!cancelled) {
             queueMicrotask(() => setIsReady(true));
           }
-        }
+        },
+        handleLost
       );
     };
 
@@ -357,7 +358,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
       removeListeners?.();
       detachStage?.();
     };
-  }, []);
+  }, [attempt, handleLost]);
 
   const hoveredRepairEntry = benchRepairs.find((r) => r.id === hoveredRepair);
 
@@ -386,37 +387,38 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
           visible={!isReady}
           tone="atelier"
           accentHex="#F59E0B"
-          titleFr="Chargement de l'Atelier 3D…"
-          titleEn="Loading 3D Workshop…"
-          subtitleFr="Construction des 4 établis, éclairages & modèles WebGL"
-          subtitleEn="Building 4 bays, lighting & WebGL models"
+          titleFr="Chargement de l'atelier 3D…"
+          titleEn="Loading the 3D workshop…"
+          subtitleFr="J'installe les 4 établis"
+          subtitleEn="Setting up the 4 benches"
         />
       )}
 
-      {/* Clean Minimalist Top Bar: Official Atelier 3D Badge + Index Toggle */}
-      <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex items-center justify-between gap-2 px-4 sm:px-6">
-        <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-white/15 bg-[#151210]/85 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#F4F3EE] shadow-md backdrop-blur-md">
-          <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
-          <span className="truncate">
-            <span className="sm:hidden">{t('Atelier 3D · 4 Pôles', '3D Workshop · 4 Bays')}</span>
-            <span className="hidden sm:inline">
-              {t(`Atelier 3D · ${allProjects.length} Projets`, `3D Workshop · ${allProjects.length} Projects`)}
-            </span>
-          </span>
+      {webglFailed && (
+        <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center gap-5 px-4 pb-48 pt-24 text-center lg:pb-10">
+          <p className="text-sm leading-relaxed text-[#D6D3CD]">
+            {t(
+              'La 3D ne peut pas s’afficher sur cet appareil pour le moment. Les projets restent tous accessibles ici ou dans la liste.',
+              'The 3D view cannot be displayed on this device right now. Every project is still available here or in the list.'
+            )}
+          </p>
+          <div className="hidden grid-cols-2 gap-3 lg:grid">
+            {projectPoles.map((pole) => (
+              <button
+                key={pole.id}
+                type="button"
+                onClick={() => onSelectPole(pole.id)}
+                className="rounded-xl border border-white/15 bg-white/5 px-5 py-3 font-display text-sm font-bold text-[#F4F3EE] transition-colors hover:border-amber-400/70"
+              >
+                {pick(pole.shortLabel)}
+              </button>
+            ))}
+          </div>
         </div>
-
-        <button
-          type="button"
-          onClick={onSwitchToIndex}
-          className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#151210]/80 px-3.5 py-1.5 font-mono text-xs font-medium text-[#F4F3EE] shadow-md backdrop-blur-md transition-colors hover:border-amber-400/70 hover:bg-[#151210]"
-        >
-          <LayoutGrid size={13} />
-          {t(`Index (${allProjects.length})`, `Index (${allProjects.length})`)}
-        </button>
-      </div>
+      )}
 
       {/* DESKTOP: Ultra-Minimalist Spatial Floor Labels Projected Directly into 3D Space */}
-      <div className="pointer-events-none absolute inset-0 z-10 hidden lg:block">
+      <div className={`pointer-events-none absolute inset-0 z-10 hidden ${webglFailed ? '' : 'lg:block'}`}>
         {projectPoles.map((pole) => {
           const count = allProjects.filter((p) => p.pole === pole.id).length;
           const isHovered = hoveredPole === pole.id;
@@ -540,38 +542,38 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
 
               <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-amber-700">
                 <BookOpen size={14} />
-                {t('Bibliothèque Personnelle', 'Personal Bookshelf')}
+                {t('Ma bibliothèque', 'My bookshelf')}
               </div>
               <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-slate-900">
-                {t('Mes lectures marquantes', 'My Favorite Reads')}
+                {t('Deux livres qui m’ont marqué', 'Two books that stayed with me')}
               </h2>
               <p className="mt-1 text-sm text-slate-600">
                 {t(
-                  'Deux lectures qui m’ont marqué, posées sur l’étagère de l’atelier.',
-                  'Two books from my workshop shelf that really stood out to me.'
+                  'Ils sont posés sur l’étagère de l’atelier.',
+                  'They sit on the workshop shelf.'
                 )}
               </p>
 
               <div className="mt-5 space-y-3.5">
                 <div className="rounded-xl border border-slate-900/10 bg-white p-4 shadow-sm">
                   <span className="inline-block rounded bg-blue-950 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-400">
-                    {t('Science-Fiction · Intégrale', 'Sci-Fi · Full Cycle')}
+                    {t('Science-fiction · Isaac Asimov', 'Science fiction · Isaac Asimov')}
                   </span>
                   <h3 className="mt-1.5 font-display text-base font-bold text-slate-900">
-                    {t('Le Cycle des Robots (tous les tomes)', 'The Robot Series (Complete Cycle)')}
+                    {t('Le Cycle des robots, en entier', 'The Robot series, all of it')}
                   </h3>
                   <div className="font-mono text-xs text-slate-500">Isaac Asimov</div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-600">
                     {t(
-                      'Les Robots, Les Cavernes d’acier, Face aux feux du soleil, Les Robots de l’aube, Les Robots et l’Empire — l’exploration logique des Trois Lois, de la robotique et des systèmes intelligents.',
-                      'I, Robot, The Caves of Steel, The Naked Sun, The Robots of Dawn, Robots and Empire — rigorous logical exploration of robotics, ethics, and intelligent machines.'
+                      'Les Robots, Les Cavernes d’acier, Face aux feux du soleil, Les Robots de l’aube, Les Robots et l’Empire. Trois lois simples pour les robots, et des histoires entières sur ce qui se passe quand elles se contredisent.',
+                      'I, Robot, The Caves of Steel, The Naked Sun, The Robots of Dawn, Robots and Empire. Three simple laws for robots, and whole stories about what happens when they contradict each other.'
                     )}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-slate-900/10 bg-white p-4 shadow-sm">
                   <span className="inline-block rounded bg-slate-900 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-blue-400">
-                    {t('Fiction Expérimentale · Labyrinthe', 'Experimental Fiction · Labyrinth')}
+                    {t('Roman expérimental', 'Experimental novel')}
                   </span>
                   <h3 className="mt-1.5 font-display text-base font-bold text-slate-900">
                     {t('La ', '')}
@@ -581,8 +583,8 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
                   <div className="font-mono text-xs text-slate-500">Mark Z. Danielewski</div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-600">
                     {t(
-                      'Un roman-labyrinthe vertigineux où la mise en page elle-même devient une architecture impossible et une enquête obsessionnelle.',
-                      'A mind-bending typographic labyrinth where the physical architecture of the book mirrors an impossible space.'
+                      'Une maison plus grande dedans que dehors, et un livre dont la mise en page se perd avec ses personnages.',
+                      'A house bigger inside than outside, and a book whose layout gets lost along with its characters.'
                     )}
                   </p>
                 </div>
@@ -630,8 +632,8 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
               </h2>
               <p className="mt-1 text-sm text-slate-400">
                 {t(
-                  'Mes 5 titres incontournables — en boucle pendant les sessions de routage PCB et de code.',
-                  'My 5 all-time favorite tracks — on repeat during late-night PCB routing and coding sessions.'
+                  'Mes 5 morceaux préférés, en boucle quand je route une carte ou que je code.',
+                  'My 5 favourite tracks, on repeat when I route a board or write code.'
                 )}
               </p>
 
@@ -681,10 +683,10 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
 
               <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-red-700">
                 <MapPin size={14} />
-                {t('Université de Tokyo · IIS / LIMMS · Avr — Juin 2026', 'The University of Tokyo · IIS / LIMMS · Apr — Jun 2026')}
+                {t('Université de Tokyo · IIS / LIMMS · Avril à juin 2026', 'The University of Tokyo · IIS / LIMMS · April to June 2026')}
               </div>
               <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-slate-900">
-                {t('Stage de Recherche au Japon — Tokyo', 'Research Internship in Japan — Tokyo')}
+                {t('Mon stage de recherche à Tokyo', 'My research internship in Tokyo')}
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                 {t(
@@ -716,7 +718,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
                   to="/projets/stage-tokyo-tft"
                   className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2 font-mono text-xs font-semibold text-white transition-colors hover:bg-red-700"
                 >
-                  {t('Ouvrir l’étude de cas Tokyo', 'Open Tokyo Case Study')}
+                  {t('Voir le projet de Tokyo', 'See the Tokyo project')}
                   <ArrowUpRight size={14} />
                 </Link>
                 <button
@@ -747,15 +749,15 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
 
               <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-amber-700">
                 <Radio size={14} />
-                {t('ANFR · Certification Officielle', 'ANFR · Official Certification')}
+                {t('ANFR · Agence nationale des fréquences', 'ANFR · French national frequency agency')}
               </div>
               <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-slate-900">
                 {t('Certificat d’opérateur radioamateur', 'Amateur Radio Operator License')}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 {t(
-                  'J’ai passé et obtenu mon certificat d’opérateur radioamateur (épreuves réglementation & technique RF) : physique de la propagation électromagnétique, bilans de liaison, adaptation d’impédance 50 Ω, antennes directives et sécurité RF.',
-                  'I earned my official Amateur Radio Operator certificate (RF regulations & technical exam): electromagnetic wave propagation, link budgets, 50 Ω impedance matching, directional antennas, and RF safety.'
+                  'J’ai réussi les deux épreuves, réglementation et technique : propagation des ondes, bilans de liaison, adaptation à 50 Ω, antennes directives et sécurité.',
+                  'I passed both exams, regulations and technique: wave propagation, link budgets, 50 Ω matching, directional antennas and safety.'
                 )}
               </p>
 
@@ -763,7 +765,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
                 <div className="rounded-xl border border-slate-900/10 bg-white p-3">
                   <div className="font-bold text-slate-900">HB9CV · 144 MHz</div>
                   <div className="mt-0.5 text-[11px] text-slate-500">
-                    {t('Antenne directive accordée au VNA', 'Directional antenna tuned on a VNA')}
+                    {t('Antenne directive accordée à l’analyseur de réseau', 'Directional antenna tuned on a network analyser')}
                   </div>
                 </div>
                 <div className="rounded-xl border border-slate-900/10 bg-white p-3">
@@ -783,7 +785,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
                   }}
                   className="inline-flex items-center gap-1.5 rounded-full bg-amber-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-amber-700"
                 >
-                  {t('Explorer les projets RF & SDR', 'Explore RF & SDR Projects')}
+                  {t('Voir les projets radio', 'See the radio projects')}
                   <ArrowRight size={13} />
                 </button>
                 <button
@@ -814,15 +816,15 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
 
               <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-orange-700">
                 <Footprints size={14} />
-                {t('Endurance · 42,195 km & Compétition', 'Endurance · 42.195 km & Racing')}
+                {t('Objectif marathon · 42,195 km', 'Marathon goal · 42.195 km')}
               </div>
               <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-slate-900">
-                {t('Course à pied & Marathon', 'Distance Running & Marathon')}
+                {t('Course à pied', 'Running')}
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                 {t(
-                  'Je cours régulièrement toute l’année (objectif marathon < 3h30) et je participe à des courses officielles en Gironde.',
-                  'I run year-round targeting a sub-3:30 marathon and enter official local races.'
+                  'Je cours toute l’année et je vise un marathon en moins de 3h30. Je participe aussi à des courses en Gironde.',
+                  'I run all year round and aim for a marathon in under 3:30. I also enter races around Bordeaux.'
                 )}
               </p>
 
@@ -835,7 +837,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
                 <figcaption className="flex items-center justify-between gap-2 px-3.5 py-2.5 font-mono text-[11px] text-slate-600">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
                     <Award size={13} className="text-orange-600" />
-                    {t('Les Foulées des Vignerons · Podium catégorie', 'Les Foulées des Vignerons · Category Podium')}
+                    {t('Les Foulées des Vignerons · Podium de ma catégorie', 'Les Foulées des Vignerons · Podium in my category')}
                   </span>
                   <span>{t('Course officielle', 'Official Race')}</span>
                 </figcaption>
@@ -869,7 +871,7 @@ const ShowroomHallScene: React.FC<ShowroomHallSceneProps> = ({
                 className="flex items-center justify-between rounded-xl border border-white/25 bg-white/90 px-3 py-2.5 text-left shadow-sm backdrop-blur-md active:scale-[0.98]"
               >
                 <div className="min-w-0 pr-1.5">
-                  <div className="flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-wider text-slate-600">
+                  <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-600">
                     <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: hex }} />
                     {pole.index} · {count}
                   </div>

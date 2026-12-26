@@ -20,6 +20,7 @@ import {
 } from '../content/projects';
 import { benchRepairs } from '../content/repairs';
 import { ProjectTabs } from '../components/ui/ProjectTabs';
+import { Photo } from '../components/ui/Photo';
 import { StageLoader } from '../components/ui/StageLoader';
 import {
   prioritizeAtelierHall,
@@ -77,7 +78,9 @@ export const ProjectsPage: React.FC = () => {
   const currentRoomProject = roomProjects[safeRoomIdx];
 
   const gridProjects = useMemo(() => {
-    if (gridFilter === 'ALL') return allProjects;
+    if (gridFilter === 'ALL') {
+      return [...flagshipProjects, ...allProjects.filter((p) => !p.isFlagship)];
+    }
     if (gridFilter === 'FLAGSHIP') return flagshipProjects;
     return allProjects.filter((p) => p.pole === gridFilter);
   }, [gridFilter]);
@@ -133,20 +136,42 @@ export const ProjectsPage: React.FC = () => {
   if (!isIndexMode && !activePole) {
     return (
       <div className="relative h-[calc(100vh-4rem)] min-h-[560px] bg-[#181412]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between gap-3 bg-gradient-to-b from-[#151210]/85 to-transparent px-4 pb-10 pt-4 sm:px-6">
+          <div>
+            <h1 className="font-display text-xl font-bold text-[#F4F3EE] sm:text-2xl">
+              {t('Atelier 3D', '3D workshop')}
+            </h1>
+            <p className="text-xs text-[#D6D3CD] sm:text-sm">
+              {t('Choisissez un établi pour voir ses projets.', 'Pick a bench to see its projects.')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={switchToIndex}
+            className="pointer-events-auto inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#F4F3EE] px-4 py-2.5 text-sm font-semibold text-[#0B0F14] shadow-lg transition-colors hover:bg-white"
+          >
+            <LayoutGrid size={15} />
+            <span className="sm:hidden">{t(`Liste (${allProjects.length})`, `List (${allProjects.length})`)}</span>
+            <span className="hidden sm:inline">
+              {t(`Voir la liste des ${allProjects.length} projets`, `See the list of ${allProjects.length} projects`)}
+            </span>
+          </button>
+        </div>
+
         <Suspense
           fallback={
             <StageLoader
               visible
               tone="atelier"
               accentHex="#F59E0B"
-              titleFr="Chargement de l'Atelier 3D…"
-              titleEn="Loading 3D Workshop…"
-              subtitleFr="Téléchargement du module WebGL & préparation de l'atelier"
-              subtitleEn="Downloading WebGL bundle & preparing workshop"
+              titleFr="Chargement de l'atelier 3D…"
+              titleEn="Loading the 3D workshop…"
+              subtitleFr="J'allume les lumières"
+              subtitleEn="Turning the lights on"
             />
           }
         >
-          <ShowroomHallScene onSelectPole={openPole} onSwitchToIndex={switchToIndex} />
+          <ShowroomHallScene onSelectPole={openPole} />
         </Suspense>
       </div>
     );
@@ -175,16 +200,16 @@ export const ProjectsPage: React.FC = () => {
               tone="dark"
               accentHex={currentRoomProject.accentHex}
               titleFr="Chargement du modèle 3D…"
-              titleEn="Loading 3D model…"
-              subtitleFr={currentRoomProject.stageLabel}
-              subtitleEn={currentRoomProject.stageLabel}
+              titleEn="Loading the 3D model…"
+              subtitleFr={currentRoomProject.stageLabel.fr}
+              subtitleEn={currentRoomProject.stageLabel.en}
             />
           }
         >
           <ProjectWorkbenchScene
             modelKind={currentRoomProject.modelKind}
             accentHex={currentRoomProject.accentHex}
-            label={currentRoomProject.stageLabel}
+            label={pick(currentRoomProject.stageLabel)}
             preloadNext={
               nextRoomProject
                 ? { modelKind: nextRoomProject.modelKind, accentHex: nextRoomProject.accentHex }
@@ -195,7 +220,7 @@ export const ProjectsPage: React.FC = () => {
         </Suspense>
 
         {/* Top Floating Bar: Single crisp row on desktop, clean 2-row on small mobile */}
-        <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 lg:flex-nowrap">
+        <div className="pointer-events-none absolute inset-x-0 top-4 z-40 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 lg:flex-nowrap">
           <button
             type="button"
             onClick={backToHall}
@@ -204,7 +229,7 @@ export const ProjectsPage: React.FC = () => {
             className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0B0F14]/85 px-3.5 py-1.5 font-mono text-xs font-medium text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981]"
           >
             <ArrowLeft size={13} />
-            {t('Hall (4 Pôles)', 'Hall (4 Bays)')}
+            {t('Atelier 3D', '3D workshop')}
           </button>
 
           {/* Clean Scrollable Tabs for ONLY the projects in this pole */}
@@ -221,7 +246,7 @@ export const ProjectsPage: React.FC = () => {
             className="pointer-events-auto order-2 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0B0F14]/85 px-3.5 py-1.5 font-mono text-xs font-medium text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981] lg:order-3"
           >
             <LayoutGrid size={13} />
-            {t('Index', 'Index')}
+            {t('Liste', 'List')}
           </button>
         </div>
 
@@ -238,7 +263,7 @@ export const ProjectsPage: React.FC = () => {
                   prioritizeProjectModel(prevRoomProject.modelKind, prevRoomProject.accentHex);
                 }
               }}
-              className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0B0F14]/80 text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981] sm:left-6"
+              className="absolute left-3 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0B0F14]/80 text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981] sm:left-6"
               aria-label={t('Projet précédent', 'Previous project')}
             >
               <ChevronLeft size={20} />
@@ -251,7 +276,7 @@ export const ProjectsPage: React.FC = () => {
                   prioritizeProjectModel(nextRoomProject.modelKind, nextRoomProject.accentHex);
                 }
               }}
-              className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0B0F14]/80 text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981] sm:right-6"
+              className="absolute right-3 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0B0F14]/80 text-[#F4F3EE] backdrop-blur-md transition-colors hover:border-[#10B981] sm:right-6"
               aria-label={t('Projet suivant', 'Next project')}
             >
               <ChevronRight size={20} />
@@ -260,7 +285,7 @@ export const ProjectsPage: React.FC = () => {
         )}
 
         {/* Bottom Floating Project Plate & Open CTA */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#0B0F14] via-[#0B0F14]/85 to-transparent px-4 pb-6 pt-12 sm:px-8">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 bg-gradient-to-t from-[#0B0F14] via-[#0B0F14]/85 to-transparent px-4 pb-6 pt-12 sm:px-8">
           <div className="mx-auto flex max-w-editorial flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#9CA8B6]">
@@ -275,7 +300,7 @@ export const ProjectsPage: React.FC = () => {
                 <span>{localizeLabel(currentRoomProject.period, lang)}</span>
                 {currentRoomProject.simulator && (
                   <span className="rounded bg-[#10B981]/20 px-2 py-0.5 text-[10px] font-semibold text-[#34D399]">
-                    {t('Simulateur Live', 'Live Simulator')}
+                    {t('Simulateur', 'Simulator')}
                   </span>
                 )}
               </div>
@@ -294,7 +319,7 @@ export const ProjectsPage: React.FC = () => {
                     key={idx}
                     className="rounded-lg border border-white/[0.12] bg-white/5 px-3 py-2 backdrop-blur-sm"
                   >
-                    <div className="tabular-nums font-bold text-[#F4F3EE]">{kpi.value}</div>
+                    <div className="tabular-nums font-bold text-[#F4F3EE]">{pick(kpi.value)}</div>
                     <div className="text-[10px] text-[#9CA8B6]">{pick(kpi.label)}</div>
                   </div>
                 ))}
@@ -304,7 +329,7 @@ export const ProjectsPage: React.FC = () => {
                 to={`/projets/${currentRoomProject.slug}`}
                 className="inline-flex items-center gap-2 rounded-full bg-[#F4F3EE] px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#0B0F14] transition-transform hover:scale-[1.02]"
               >
-                {t("Ouvrir l'étude", 'Open Case Study')}
+                {t('Voir le projet', 'See the project')}
                 <ArrowRight size={15} />
               </Link>
             </div>
@@ -315,7 +340,7 @@ export const ProjectsPage: React.FC = () => {
   }
 
   /* =====================================================================
-   * MODE 3: CLEAN SCANNABLE EDITORIAL INDEX (ALL 19 PROJECTS)
+   * MODE 3: LISTE DES PROJETS
    * =================================================================== */
   return (
     <div className="bg-paper pb-20">
@@ -325,12 +350,12 @@ export const ProjectsPage: React.FC = () => {
             <div className="space-y-2">
               <div className="font-mono text-xs uppercase tracking-wider text-pcb">
                 {t(
-                  `Index Complet · ${allProjects.length} Projets Réalisés`,
-                  `Complete Index · ${allProjects.length} Completed Builds`
+                  `${allProjects.length} projets`,
+                  `${allProjects.length} projects`
                 )}
               </div>
               <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">
-                {t('Tous les Projets & Études de Cas', 'All Projects & Case Studies')}
+                {t('Tous les projets', 'All projects')}
               </h1>
             </div>
 
@@ -342,7 +367,7 @@ export const ProjectsPage: React.FC = () => {
               className="inline-flex self-start items-center gap-2 rounded-lg bg-stage px-4 py-2.5 font-mono text-xs font-semibold text-[#F4F3EE] transition-opacity hover:opacity-90 md:self-auto"
             >
               <Box size={14} className="text-[#34D399]" />
-              {t('Retour au Hall 3D', 'Back to 3D Showroom')}
+              {t('Retour à l’atelier 3D', 'Back to the 3D workshop')}
             </button>
           </div>
 
@@ -363,11 +388,11 @@ export const ProjectsPage: React.FC = () => {
               onClick={() => setGridFilter('FLAGSHIP')}
               className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
                 gridFilter === 'FLAGSHIP'
-                  ? 'border-pcb bg-pcb text-white'
+                  ? 'border-pcb bg-pcb text-on-accent'
                   : 'border-hairline bg-surface text-muted hover:border-pcb/50 hover:text-ink'
               }`}
             >
-              {t(`Phares (${flagshipProjects.length})`, `Flagships (${flagshipProjects.length})`)}
+              {t(`À voir (${flagshipProjects.length})`, `Featured (${flagshipProjects.length})`)}
             </button>
 
             {projectPoles.map((pole) => {
@@ -379,7 +404,7 @@ export const ProjectsPage: React.FC = () => {
                   onClick={() => setGridFilter(pole.id)}
                   className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
                     gridFilter === pole.id
-                      ? 'border-pcb bg-pcb text-white'
+                      ? 'border-pcb bg-pcb text-on-accent'
                       : 'border-hairline bg-surface text-muted hover:border-pcb/50 hover:text-ink'
                   }`}
                 >
@@ -389,7 +414,7 @@ export const ProjectsPage: React.FC = () => {
             })}
             <Link
               to="/reparations"
-              className="inline-flex items-center gap-1.5 rounded-full border border-copper/50 px-3.5 py-1.5 font-mono text-xs font-medium text-copper transition-colors hover:bg-copper hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-copper/50 px-3.5 py-1.5 font-mono text-xs font-medium text-copper transition-colors hover:bg-copper hover:text-on-accent"
             >
               {t(`Réparations (${benchRepairs.length})`, `Repairs (${benchRepairs.length})`)}
               <ArrowRight size={12} />
@@ -410,22 +435,14 @@ export const ProjectsPage: React.FC = () => {
                 onFocus={() => prioritizeProjectModel(project.modelKind, project.accentHex)}
                 className="lab-card group flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface"
               >
-                <div
-                  className={`relative h-44 overflow-hidden border-b border-hairline ${
-                    project.cover.includes('aquastat-') ? 'bg-[#FAF9F5] p-1.5' : 'bg-stage'
-                  }`}
-                >
-                  <img
+                <div className="relative aspect-[16/9] overflow-hidden border-b border-hairline bg-stage">
+                  <Photo
                     src={project.cover}
-                    alt={pick(project.title)}
-                    loading="lazy"
-                    className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
-                      project.cover.includes('aquastat-')
-                        ? 'object-contain'
-                        : 'object-cover opacity-90 group-hover:opacity-100'
-                    }`}
+                    alt=""
+                    sizes="(min-width: 1024px) 375px, (min-width: 768px) 46vw, 92vw"
+                    className="transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#0B0F14]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#F4F3EE]">
+                  <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#0B0F14]/85 px-2.5 py-1 font-mono text-[11px] text-[#F4F3EE]">
                     <span
                       className="h-1.5 w-1.5 rounded-full"
                       style={{ backgroundColor: project.accentHex }}
@@ -434,47 +451,52 @@ export const ProjectsPage: React.FC = () => {
                   </div>
                   <div className="absolute right-3 top-3 flex gap-1.5">
                     {project.isFlagship && (
-                      <span className="rounded bg-copper/90 px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
-                        {t('Phare', 'Flagship')}
+                      <span className="rounded bg-copper px-2 py-0.5 font-mono text-[11px] font-semibold text-on-accent">
+                        {t('À voir', 'Featured')}
                       </span>
                     )}
                     {project.simulator && (
-                      <span className="rounded bg-pcb/90 px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
-                        {t('Sim', 'Sim')}
+                      <span className="rounded bg-pcb px-2 py-0.5 font-mono text-[11px] font-semibold text-on-accent">
+                        {t('Démo', 'Demo')}
                       </span>
                     )}
                   </div>
                 </div>
 
                 <div className="flex flex-1 flex-col p-5">
-                  <div className="mb-1 flex items-center justify-between font-mono text-[11px] text-muted">
-                    <span>{localizeLabel(project.period, lang)}</span>
-                    <span className="tabular-nums font-semibold text-pcb">
-                      {project.kpis[0]?.value}
-                    </span>
+                  <div className="mb-1 font-mono text-xs text-muted">
+                    {localizeLabel(project.period, lang)}
                   </div>
 
                   <h2 className="font-display text-lg font-bold leading-snug text-ink transition-colors group-hover:text-pcb">
                     {pick(project.title)}
                   </h2>
 
-                  <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">
-                    {pick(project.summary)}
-                  </p>
+                  <div className="mt-2 flex-1">
+                    <p className="line-clamp-3 text-sm leading-relaxed text-muted">{pick(project.summary)}</p>
+                  </div>
+
+                  {project.kpis[0] && (
+                    <p className="mt-3 font-mono text-xs text-muted">
+                      <span className="tabular-nums font-semibold text-pcb">{pick(project.kpis[0].value)}</span>
+                      {' · '}
+                      {pick(project.kpis[0].label)}
+                    </p>
+                  )}
 
                   <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3">
                     <div className="flex flex-wrap gap-1.5">
                       {project.tags.slice(0, 2).map((tag) => (
                         <span
-                          key={tag}
-                          className="rounded bg-paper px-2 py-0.5 font-mono text-[10px] text-muted"
+                          key={pick(tag)}
+                          className="rounded bg-paper px-2 py-0.5 font-mono text-[11px] text-muted"
                         >
-                          {tag}
+                          {pick(tag)}
                         </span>
                       ))}
                     </div>
                     <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-ink group-hover:text-pcb">
-                      {t('Étude', 'Case')} <ArrowUpRight size={13} />
+                      {t('Voir', 'See')} <ArrowUpRight size={13} />
                     </span>
                   </div>
                 </div>

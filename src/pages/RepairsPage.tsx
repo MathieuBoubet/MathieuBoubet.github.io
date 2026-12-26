@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Wrench } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { benchRepairs, benchRepairsSummary } from '../content/repairs';
+import { Photo } from '../components/ui/Photo';
 import { prioritizeAtelierHall } from '../three/preload';
 
 /** Carnet de réparations : une fiche par appareil, chacune avec son adresse (`/reparations#ps4-slim`). */
@@ -28,7 +29,7 @@ export const RepairsPage: React.FC = () => {
             to="/projets"
             onMouseEnter={prioritizeAtelierHall}
             onFocus={prioritizeAtelierHall}
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-ink"
+            className="inline-flex min-h-[28px] items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-ink"
           >
             <ArrowLeft size={14} /> {t("Retour à l'atelier 3D", 'Back to the 3D workshop')}
           </Link>
@@ -51,7 +52,7 @@ export const RepairsPage: React.FC = () => {
                 to={`#${r.id}`}
                 className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
                   r.id === target
-                    ? 'border-copper bg-copper text-white'
+                    ? 'border-copper bg-copper text-on-accent'
                     : 'border-hairline bg-surface text-muted hover:border-copper/60 hover:text-ink'
                 }`}
               >
@@ -111,14 +112,17 @@ export const RepairsPage: React.FC = () => {
                   {photos.map((photo) => (
                     <figure key={photo.src}>
                       <a href={photo.src} target="_blank" rel="noreferrer" className="block">
-                        <img
-                          src={photo.src}
-                          alt={pick(photo.caption)}
-                          loading="lazy"
-                          className={`w-full rounded-lg border border-hairline bg-paper ${
-                            photos.length > 1 ? 'h-56 object-cover' : 'h-72 object-contain'
+                        <div
+                          className={`overflow-hidden rounded-lg border border-hairline bg-paper ${
+                            photos.length > 1 ? 'h-56' : 'h-72'
                           }`}
-                        />
+                        >
+                          <Photo
+                            src={photo.src}
+                            alt={pick(photo.caption)}
+                            sizes={photos.length > 1 ? '(min-width: 1024px) 200px, 44vw' : '(min-width: 1024px) 410px, 88vw'}
+                          />
+                        </div>
                       </a>
                       <figcaption className="mt-2 text-xs leading-snug text-muted">{pick(photo.caption)}</figcaption>
                     </figure>
@@ -138,17 +142,17 @@ export const RepairsPage: React.FC = () => {
               {t('Le plus gros chantier : un flipper Bally de 1992', 'The biggest job: a 1992 Bally pinball machine')}
             </span>
             <span className="mt-1 block text-sm text-[#B2B7BF]">
-              {t('Alimentations, matrice de lampes et bobines : il a sa propre étude.', 'Power supplies, lamp matrix and coils: it has its own case study.')}
+              {t('Alimentations, matrice de lampes et bobines : il a sa propre page.', 'Power supplies, lamp matrix and coils: it has its own page.')}
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold">
-            {t("Lire l'étude", 'Read the case study')} <ArrowUpRight size={14} />
+            {t('Voir le projet', 'See the project')} <ArrowUpRight size={14} />
           </span>
         </Link>
 
         <Link
           to="/atelier"
-          className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-muted transition-colors hover:text-ink"
+          className="inline-flex min-h-[28px] items-center gap-1.5 font-mono text-xs font-semibold text-muted transition-colors hover:text-ink"
         >
           {t('Voir le matériel de mon poste de réparation', 'See the equipment on my repair bench')} <ArrowRight size={13} />
         </Link>

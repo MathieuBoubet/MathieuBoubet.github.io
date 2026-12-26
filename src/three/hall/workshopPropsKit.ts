@@ -1009,7 +1009,7 @@ export function buildPersonalPoster(
     });
     ctx.fillStyle = '#E4E4E7';
     ctx.font = '15px "JetBrains Mono", monospace';
-    ctx.fillText('SCHEMATICS & REWORK', 52, 376);
+    ctx.fillText('SCHÉMAS ET SOUDURE', 52, 376);
   } else if (kind === 'radiohead') {
     // Iconic Radiohead Minimalist Graphic Poster (Kid A jagged peaks + In Rainbows spectral stripes!)
     const bg = ctx.createLinearGradient(0, 0, 0, 420);

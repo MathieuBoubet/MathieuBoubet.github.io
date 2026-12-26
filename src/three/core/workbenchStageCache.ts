@@ -61,10 +61,6 @@ export function isWorkbenchCached(): boolean {
   return cachedWorkbench !== null;
 }
 
-export function isWorkbenchModelCached(kind: Model3DKind, accentHex: string): boolean {
-  return Boolean(cachedWorkbench && cachedWorkbench.models.has(modelCacheKey(kind, accentHex)));
-}
-
 export function isWorkbenchModelCompiled(kind: Model3DKind, accentHex: string): boolean {
   return Boolean(cachedWorkbench && cachedWorkbench.compiledKeys.has(modelCacheKey(kind, accentHex)));
 }

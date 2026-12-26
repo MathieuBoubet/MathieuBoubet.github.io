@@ -1,19 +1,20 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  ArrowDown,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
   FileDown,
+  Github,
   MessageSquareQuote,
-  X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { localizeLabel } from '../content/dates';
 import { allProjects, getPoleMeta, getProjectBySlug } from '../content/projects';
 import { InteractiveArchDiagram } from '../components/diagrams/InteractiveArchDiagram';
 import { ProjectSimulator } from '../components/simulators/ProjectSimulator';
+import { Lightbox } from '../components/ui/Lightbox';
+import { Photo } from '../components/ui/Photo';
 import { ProjectTabs } from '../components/ui/ProjectTabs';
 import { StageLoader } from '../components/ui/StageLoader';
 import {
@@ -27,7 +28,7 @@ const ProjectWorkbenchScene = lazy(() => import('../three/ProjectWorkbenchScene'
 const GEII_LABELS = {
   concevoir: { fr: 'Concevoir', en: 'Design', color: 'text-pcb' },
   verifier: { fr: 'Vérifier', en: 'Verify', color: 'text-copper' },
-  implanter: { fr: 'Implanter', en: 'Implement', color: 'text-sky-600 dark:text-sky-400' },
+  implanter: { fr: 'Implanter', en: 'Implement', color: 'text-sky-700 dark:text-sky-400' },
   maintenir: { fr: 'Maintenir', en: 'Maintain', color: 'text-indigo-600 dark:text-indigo-400' },
 };
 
@@ -89,91 +90,139 @@ export const ProjectDetailPage: React.FC = () => {
 
   return (
     <div className="bg-paper pb-20">
-      {/* Top 3D Stage */}
+      {/* Le projet en quelques mots, puis son modèle 3D à côté (dessous sur téléphone) */}
       <section className="border-b border-hairline bg-stage">
-        <div className="mx-auto max-w-editorial px-4 py-6 sm:px-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-3 font-mono text-xs text-[#9CA8B6]">
-              <Link
-                to={`/projets?pole=${project.pole}`}
-                onMouseEnter={() => prioritizePoleModels(project.pole)}
-                onFocus={() => prioritizePoleModels(project.pole)}
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
-              >
-                <ArrowLeft size={14} /> {pick(pole.shortLabel)}
-              </Link>
-              <span className="text-white/20">/</span>
-              <Link
-                to="/projets"
-                onMouseEnter={prioritizeAtelierHall}
-                onFocus={prioritizeAtelierHall}
-                className="transition-colors hover:text-white"
-              >
-                {t('Hall 3D', '3D Hall')}
-              </Link>
-            </div>
-            <a
-              href="#case-story"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[11px] text-[#F4F3EE] transition-colors hover:border-pcb/60"
+        <div className="mx-auto max-w-editorial px-4 pb-6 pt-4 sm:px-6">
+          <div className="mb-4 flex flex-wrap items-center gap-x-3 font-mono text-xs text-[#9CA8B6]">
+            <Link
+              to={`/projets?pole=${project.pole}`}
+              onMouseEnter={() => prioritizePoleModels(project.pole)}
+              onFocus={() => prioritizePoleModels(project.pole)}
+              className="hidden min-h-[28px] items-center sm:inline-flex gap-1.5 transition-colors hover:text-white"
             >
-              {t("Lire l'étude de cas", 'Read case study')} <ArrowDown size={12} />
-            </a>
+              <ArrowLeft size={14} /> {pick(pole.shortLabel)}
+            </Link>
+            <span className="hidden text-white/20 sm:inline">/</span>
+            <Link
+              to="/projets"
+              onMouseEnter={prioritizeAtelierHall}
+              onFocus={prioritizeAtelierHall}
+              className="inline-flex min-h-[28px] items-center transition-colors hover:text-white"
+            >
+              {t('Atelier 3D', '3D workshop')}
+            </Link>
+            <span className="text-white/20">/</span>
+            <Link
+              to="/projets?view=index"
+              className="inline-flex min-h-[28px] items-center transition-colors hover:text-white"
+            >
+              {t('Tous les projets', 'All projects')}
+            </Link>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-10">
+            <header className="space-y-4 lg:col-span-5">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#B2B7BF]">
+                <span className="rounded border border-white/15 px-2.5 py-1">
+                  {localizeLabel(project.period, lang)}
+                </span>
+                {project.repo && (
+                  <a
+                    href={project.repo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 font-semibold text-[#F4F3EE] transition-colors hover:border-[#34D399]"
+                  >
+                    <Github size={13} /> {t('Voir le code', 'View the code')}
+                  </a>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <h1 className="font-display text-3xl font-bold leading-tight text-[#F4F3EE] sm:text-4xl">
+                  {pick(project.title)}
+                </h1>
+                <p className="font-mono text-sm text-[#9CA8B6]">{pick(project.subtitle)}</p>
+              </div>
+
+              {(project.myPart || project.team) && (
+                <p className="border-l-2 border-[#34D399] pl-3 text-sm leading-relaxed text-[#D1D5DB]">
+                  <span className="font-semibold text-[#F4F3EE]">
+                    {project.myPart ? t('Ma part : ', 'My part: ') : t('Équipe : ', 'Team: ')}
+                  </span>
+                  {pick((project.myPart ?? project.team)!)}
+                </p>
+              )}
+
+              <dl className="grid grid-cols-2 gap-x-5 gap-y-4 border-t border-white/10 pt-4">
+                {project.kpis.map((kpi, idx) => (
+                  <div key={idx} className="flex flex-col-reverse justify-end">
+                    <dt className="font-mono text-xs leading-snug text-[#9CA8B6]">{pick(kpi.label)}</dt>
+                    <dd className="tabular-nums font-display text-lg font-bold text-[#F4F3EE] sm:text-xl">
+                      {pick(kpi.value)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </header>
+
+            <div className="lg:col-span-7">
+              <Suspense
+                fallback={
+                  <div className="relative h-[340px] w-full overflow-hidden rounded-xl border border-stage-border bg-[#0B0F14] sm:h-[420px]">
+                    <StageLoader
+                      visible
+                      tone="dark"
+                      accentHex={project.accentHex}
+                      titleFr="Chargement du modèle 3D…"
+                      titleEn="Loading the 3D model…"
+                      subtitleFr={project.stageLabel.fr}
+                      subtitleEn={project.stageLabel.en}
+                    />
+                  </div>
+                }
+              >
+                <ProjectWorkbenchScene
+                  modelKind={project.modelKind}
+                  accentHex={project.accentHex}
+                  label={pick(project.stageLabel)}
+                  preloadNext={{ modelKind: nextProject.modelKind, accentHex: nextProject.accentHex }}
+                  compact
+                />
+              </Suspense>
+            </div>
           </div>
 
           <ProjectTabs
             projects={allProjects.filter((p) => p.pole === project.pole)}
             activeSlug={project.slug}
-            className="mb-4 w-fit max-w-full"
+            className="mt-5 w-fit max-w-full"
           />
-
-          <Suspense
-            fallback={
-              <div className="relative h-[340px] w-full overflow-hidden rounded-xl border border-stage-border bg-[#0B0F14] sm:h-[420px]">
-                <StageLoader
-                  visible
-                  tone="dark"
-                  accentHex={project.accentHex}
-                  titleFr="Chargement du modèle 3D…"
-                  titleEn="Loading 3D model…"
-                  subtitleFr={project.stageLabel}
-                  subtitleEn={project.stageLabel}
-                />
-              </div>
-            }
-          >
-            <ProjectWorkbenchScene
-              modelKind={project.modelKind}
-              accentHex={project.accentHex}
-              label={project.stageLabel}
-              preloadNext={{ modelKind: nextProject.modelKind, accentHex: nextProject.accentHex }}
-              compact
-            />
-          </Suspense>
         </div>
       </section>
 
       {/* Sticky Sub-Nav with Reading Progress */}
       <div className="sticky top-16 z-30 border-b border-hairline bg-paper/95 backdrop-blur-md">
-        <div className="no-scrollbar mx-auto flex max-w-editorial items-center gap-5 overflow-x-auto px-4 py-2.5 font-mono text-xs text-muted sm:px-6">
-          <a href="#case-story" className="shrink-0 hover:text-pcb">
+        <div className="no-scrollbar mx-auto flex max-w-editorial items-center gap-5 overflow-x-auto px-4 py-1.5 font-mono text-xs text-muted sm:px-6">
+          <a href="#case-story" className="inline-flex min-h-[28px] shrink-0 items-center hover:text-pcb">
             01 · {t('Contexte', 'Context')}
           </a>
           {project.diagram && (
-            <a href="#case-arch" className="shrink-0 hover:text-pcb">
-              02 · {t('Architecture', 'Architecture')}
+            <a href="#case-arch" className="inline-flex min-h-[28px] shrink-0 items-center hover:text-pcb">
+              02 · {t('Fonctionnement', 'How it works')}
             </a>
           )}
           {project.simulator && (
-            <a href="#case-sim" className="shrink-0 hover:text-pcb">
+            <a href="#case-sim" className="inline-flex min-h-[28px] shrink-0 items-center hover:text-pcb">
               {project.diagram ? '03' : '02'} · {t('Simulateur', 'Simulator')}
             </a>
           )}
-          <a href="#case-geii" className="shrink-0 hover:text-pcb">
-            {t('Décisions & GEII', 'Decisions & GEII')}
+          <a href="#case-geii" className="inline-flex min-h-[28px] shrink-0 items-center hover:text-pcb">
+            {t('Choix et étapes', 'Choices and steps')}
           </a>
           {(project.gallery || project.documents) && (
-            <a href="#case-proofs" className="shrink-0 hover:text-pcb">
-              {t('Photos & Dossiers', 'Photos & Docs')}
+            <a href="#case-proofs" className="inline-flex min-h-[28px] shrink-0 items-center hover:text-pcb">
+              {t('Photos et documents', 'Photos and documents')}
             </a>
           )}
         </div>
@@ -187,57 +236,23 @@ export const ProjectDetailPage: React.FC = () => {
 
       {/* Editorial Body */}
       <article id="case-story" className="mx-auto max-w-editorial space-y-12 px-4 pt-10 sm:px-6">
-        {/* Header + KPI Strip */}
-        <header className="space-y-6">
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-            <span className="rounded bg-pcb-soft px-2.5 py-1 font-semibold text-pcb">
-              {pick(pole.label)}
-            </span>
-            <span className="rounded border border-hairline bg-surface px-2.5 py-1 text-muted">
-              {localizeLabel(project.period, lang)}
-            </span>
-            {project.isFlagship && (
-              <span className="rounded bg-copper-soft px-2.5 py-1 font-semibold text-copper">
-                {t('Projet Phare', 'Flagship')}
-              </span>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <h1 className="font-display text-3xl font-bold leading-tight text-ink sm:text-4xl lg:text-[2.65rem]">
-              {pick(project.title)}
-            </h1>
-            <p className="font-mono text-sm text-muted">{pick(project.subtitle)}</p>
-          </div>
-
+        <div className="space-y-6">
           <p className="max-w-4xl text-base leading-relaxed text-ink/90 sm:text-lg">
             {pick(project.context)}
           </p>
-
-          {/* 4 KPI Strip */}
-          <div className="grid grid-cols-2 gap-3 border-y border-hairline py-6 sm:grid-cols-4">
-            {project.kpis.map((kpi, idx) => (
-              <div key={idx} className="space-y-1">
-                <div className="tabular-nums font-display text-2xl font-bold text-ink sm:text-3xl">
-                  {kpi.value}
-                </div>
-                <div className="font-mono text-xs text-muted">{pick(kpi.label)}</div>
-              </div>
-            ))}
-          </div>
 
           {/* Tech Tags */}
           <div className="flex flex-wrap gap-2">
             {project.tags.map((tag) => (
               <span
-                key={tag}
+                key={pick(tag)}
                 className="rounded-md border border-hairline bg-surface px-2.5 py-1 font-mono text-xs text-ink"
               >
-                {tag}
+                {pick(tag)}
               </span>
             ))}
           </div>
-        </header>
+        </div>
 
         {/* Interactive SVG Architecture */}
         {project.diagram && (
@@ -259,7 +274,7 @@ export const ProjectDetailPage: React.FC = () => {
           {project.tradeoffs.length > 0 && (
             <div className="space-y-4">
               <h2 className="font-display text-2xl font-bold text-ink">
-                {t('Choix techniques et résultats', 'Technical choices and results')}
+                {t('Les choix importants', 'The choices that mattered')}
               </h2>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {project.tradeoffs.map((item, idx) => (
@@ -269,7 +284,7 @@ export const ProjectDetailPage: React.FC = () => {
                   >
                     <div>
                       <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-copper">
-                        {t('Décision d’ingénierie', 'Engineering Decision')}
+                        {t('Le choix', 'The choice')}
                       </div>
                       <p className="mt-1.5 text-sm font-medium leading-relaxed text-ink">
                         {pick(item.decision)}
@@ -277,7 +292,7 @@ export const ProjectDetailPage: React.FC = () => {
                     </div>
                     <div className="border-t border-hairline pt-3">
                       <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-pcb">
-                        {t('Résultat', 'Outcome')}
+                        {t('Le résultat', 'The result')}
                       </div>
                       <p className="mt-1 text-sm leading-relaxed text-muted">
                         {pick(item.outcome)}
@@ -292,7 +307,7 @@ export const ProjectDetailPage: React.FC = () => {
           {/* BUT GEII Competence Matrix */}
           <div className="space-y-4">
             <h2 className="font-display text-2xl font-bold text-ink">
-              {t('Démarche Ingénierie & Blocs GEII', 'Engineering Methodology & GEII Competencies')}
+              {t('Le travail, étape par étape', 'The work, step by step')}
             </h2>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {project.geii.map((block) => {
@@ -327,11 +342,10 @@ export const ProjectDetailPage: React.FC = () => {
           {project.gallery && project.gallery.length > 0 && (
             <div className="space-y-4">
               <h2 className="font-display text-2xl font-bold text-ink">
-                {t('Preuves Visuelles, Mesures & Schémas', 'Visual Evidence, Measurements & Schematics')}
+                {t('Photos, mesures et schémas', 'Photos, measurements and schematics')}
               </h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {project.gallery.map((img, idx) => {
-                  const isSvg = img.src.toLowerCase().endsWith('.svg');
                   return (
                     <button
                       key={idx}
@@ -339,14 +353,12 @@ export const ProjectDetailPage: React.FC = () => {
                       onClick={() => setLightboxSrc({ src: img.src, caption: pick(img.caption) })}
                       className="group overflow-hidden rounded-xl border border-hairline bg-surface text-left transition-colors hover:border-pcb/60"
                     >
-                      <div className={`h-56 overflow-hidden ${isSvg ? 'bg-[#FAF9F5] p-1.5' : 'bg-stage'}`}>
-                        <img
+                      <div className="aspect-[3/2] overflow-hidden bg-stage">
+                        <Photo
                           src={img.src}
-                          alt={pick(img.caption)}
-                          loading="lazy"
-                          className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
-                            isSvg ? 'object-contain' : 'object-cover'
-                          }`}
+                          alt=""
+                          sizes="(min-width: 640px) 575px, 92vw"
+                          className="transition-transform duration-500 group-hover:scale-[1.03]"
                         />
                       </div>
                       <div className="p-3 font-mono text-xs text-muted">{pick(img.caption)}</div>
@@ -361,7 +373,7 @@ export const ProjectDetailPage: React.FC = () => {
             <div className="rounded-xl border border-hairline border-l-4 border-l-pcb bg-surface p-6">
               <div className="mb-2 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-pcb">
                 <MessageSquareQuote size={15} />
-                {t('Note personnelle', 'Personal Note')}
+                {t('Ce que j’en retiens', 'What I take from it')}
               </div>
               <p className="text-sm leading-relaxed text-ink/90 sm:text-base">
                 {pick(project.reflection)}
@@ -372,7 +384,7 @@ export const ProjectDetailPage: React.FC = () => {
           {project.documents && project.documents.length > 0 && (
             <div className="space-y-3">
               <h2 className="font-display text-xl font-bold text-ink">
-                {t('Dossiers Techniques (PDF)', 'Technical Documentation (PDF)')}
+                {t('Documents du projet (PDF)', 'Project documents (PDF)')}
               </h2>
               <div className="flex flex-wrap gap-3">
                 {project.documents.map((doc) => (
@@ -384,7 +396,7 @@ export const ProjectDetailPage: React.FC = () => {
                     className="inline-flex items-center gap-2 rounded-lg border border-hairline bg-surface px-4 py-2.5 font-mono text-xs font-medium text-ink transition-colors hover:border-pcb hover:text-pcb"
                   >
                     <FileDown size={15} className="text-pcb" />
-                    {doc.title}
+                    {pick(doc.title)}
                   </a>
                 ))}
               </div>
@@ -424,37 +436,7 @@ export const ProjectDetailPage: React.FC = () => {
         </nav>
       </article>
 
-      {/* Lightbox Modal */}
-      {lightboxSrc && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0F14]/90 p-4 backdrop-blur-sm"
-          onClick={() => setLightboxSrc(null)}
-        >
-          <div
-            className="relative max-h-[92vh] max-w-5xl overflow-hidden rounded-xl border border-white/15 bg-stage"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setLightboxSrc(null)}
-              className="absolute right-3 top-3 rounded-full bg-black/60 p-2 text-white hover:bg-pcb"
-              aria-label={t('Fermer', 'Close')}
-            >
-              <X size={18} />
-            </button>
-            <img
-              src={lightboxSrc.src}
-              alt={lightboxSrc.caption}
-              className={`max-h-[80vh] w-full object-contain ${
-                lightboxSrc.src.toLowerCase().endsWith('.svg') ? 'bg-[#FAF9F5] p-2' : ''
-              }`}
-            />
-            <div className="border-t border-white/10 p-3 font-mono text-xs text-[#D1D5DB]">
-              {lightboxSrc.caption}
-            </div>
-          </div>
-        </div>
-      )}
+      <Lightbox image={lightboxSrc} onClose={() => setLightboxSrc(null)} />
     </div>
   );
 };

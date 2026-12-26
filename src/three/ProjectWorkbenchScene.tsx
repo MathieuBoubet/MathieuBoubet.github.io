@@ -15,6 +15,7 @@ import type { Model3DKind } from '../content/projects/schema';
 import { useLanguage } from '../context/LanguageContext';
 import { StageLoader } from '../components/ui/StageLoader';
 import { afterPaint } from './core/scheduling';
+import { useStageRecovery } from './core/useStageRecovery';
 
 interface ProjectWorkbenchSceneProps {
   modelKind: Model3DKind;
@@ -53,6 +54,10 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
   );
   const [webglFailed, setWebglFailed] = useState(false);
   const { t } = useLanguage();
+  const { attempt, handleLost } = useStageRecovery(
+    () => setReadyKey(null),
+    () => setWebglFailed(true)
+  );
 
   const isReady = readyKey === currentKey || isWorkbenchModelCompiled(modelKind, accentHex);
 
@@ -199,7 +204,8 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
           if (!cancelled) {
             queueMicrotask(() => setReadyKey(initKey));
           }
-        }
+        },
+        handleLost
       );
     };
 
@@ -221,7 +227,7 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
       removeListeners?.();
       detachStage?.();
     };
-  }, []);
+  }, [attempt, handleLost]);
 
   // 2. Instant hot-swap when switching project inside an already-mounted Workbench (<1ms when prewarmed!)
   useEffect(() => {
@@ -276,8 +282,13 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
 
   if (webglFailed) {
     return (
-      <div className="stage-grid-bg flex h-[300px] items-center justify-center rounded-xl border border-stage-border text-center font-mono text-xs text-[#9CA8B6]">
-        {label || '3D Workbench'}
+      <div
+        className={`stage-grid-bg flex flex-col items-center justify-center gap-2 text-center text-sm text-[#B2B7BF] ${
+          fullViewport ? 'h-full' : 'h-[300px] rounded-xl border border-stage-border'
+        }`}
+      >
+        {label && <span className="font-display text-lg font-bold text-[#F4F3EE]">{label}</span>}
+        {t('Le modèle 3D ne peut pas s’afficher ici pour le moment.', 'The 3D model cannot be displayed here right now.')}
       </div>
     );
   }
@@ -300,9 +311,9 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
         tone="dark"
         accentHex={accentHex}
         titleFr="Chargement du modèle 3D…"
-        titleEn="Loading 3D model…"
-        subtitleFr={label || 'Initialisation géométries PBR & textures'}
-        subtitleEn={label || 'Initializing PBR geometries & textures'}
+        titleEn="Loading the 3D model…"
+        subtitleFr={label || 'Encore un instant'}
+        subtitleEn={label || 'Just a moment'}
       />
 
       {!fullViewport && (
@@ -317,7 +328,7 @@ const ProjectWorkbenchScene: React.FC<ProjectWorkbenchSceneProps> = ({
 
           <div className="pointer-events-auto flex items-center gap-2">
             <span className="hidden rounded-md border border-white/10 bg-[#0B0F14]/75 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-[#9CA8B6] backdrop-blur-sm sm:inline-block">
-              {t('Glisser · Orbite 360°', 'Drag · 360° Orbit')}
+              {t('Glissez pour tourner', 'Drag to turn')}
             </span>
             <button
               type="button"

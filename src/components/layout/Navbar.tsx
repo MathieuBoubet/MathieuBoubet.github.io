@@ -3,14 +3,14 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { FileDown, Menu, Moon, Sun, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
-import { prioritizeAtelierHall } from '../../three/preload';
+import { prefetch3DChunksNow, prioritizeAtelierHall } from '../../three/preload';
 
 const navItems = [
   { to: '/', fr: 'Accueil', en: 'Home', end: true },
   { to: '/projets', fr: 'Projets', en: 'Projects', end: false },
   { to: '/parcours', fr: 'Parcours', en: 'Journey', end: false },
   { to: '/competences', fr: 'Compétences', en: 'Skills', end: false },
-  { to: '/atelier', fr: 'Atelier', en: 'Workbench', end: false },
+  { to: '/atelier', fr: 'Activités', en: 'Activities', end: false },
   { to: '/contact', fr: 'Contact', en: 'Contact', end: false },
 ];
 
@@ -40,7 +40,7 @@ export const Navbar: React.FC = () => {
         <Link
           to="/"
           className="group flex items-center gap-2.5 text-ink focus:outline-none"
-          aria-label="Mathieu Boubet — Home"
+          aria-label={t('Mathieu Boubet, accueil', 'Mathieu Boubet, home')}
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-md bg-stage font-mono text-xs font-semibold tracking-tight text-[#F4F3EE] ring-1 ring-pcb/40 transition-transform group-hover:scale-105">
             MB
@@ -50,7 +50,7 @@ export const Navbar: React.FC = () => {
               Mathieu Boubet
             </span>
             <span className="hidden font-mono text-[10px] uppercase tracking-wider text-muted sm:block">
-              {t('GEII · IA · Hardware Lab', 'GEII · AI · Hardware Lab')}
+              {t('Électronique · Radio · IA', 'Electronics · Radio · AI')}
             </span>
           </div>
         </Link>
@@ -88,7 +88,8 @@ export const Navbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setLang('fr')}
-              className={`rounded px-2 py-1 transition-colors ${
+              aria-pressed={lang === 'fr'}
+              className={`rounded px-2.5 py-1.5 transition-colors ${
                 lang === 'fr' ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
               }`}
             >
@@ -97,7 +98,8 @@ export const Navbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setLang('en')}
-              className={`rounded px-2 py-1 transition-colors ${
+              aria-pressed={lang === 'en'}
+              className={`rounded px-2.5 py-1.5 transition-colors ${
                 lang === 'en' ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
               }`}
             >
@@ -109,9 +111,9 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex h-8 w-8 items-center justify-center rounded-md border border-hairline bg-surface text-muted transition-colors hover:border-pcb/50 hover:text-ink"
+            className="flex h-9 w-9 items-center justify-center rounded-md border border-hairline bg-surface text-muted transition-colors hover:border-pcb/50 hover:text-ink"
             aria-label={t('Changer de thème', 'Toggle color theme')}
-            title={t('Thème clair / sombre', 'Light / Dark bench mode')}
+            title={t('Thème clair / sombre', 'Light / dark theme')}
           >
             {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
           </button>
@@ -130,8 +132,11 @@ export const Navbar: React.FC = () => {
           {/* Mobile Hamburger */}
           <button
             type="button"
-            onClick={() => setOpenRouteKey((prev) => (prev === routeKey ? null : routeKey))}
-            className="flex h-9 w-9 items-center justify-center rounded-md border border-hairline bg-surface text-ink lg:hidden"
+            onClick={() => {
+              if (!mobileOpen) prefetch3DChunksNow();
+              setOpenRouteKey((prev) => (prev === routeKey ? null : routeKey));
+            }}
+            className="flex h-10 w-10 items-center justify-center rounded-md border border-hairline bg-surface text-ink lg:hidden"
             aria-label={mobileOpen ? t('Fermer le menu', 'Close menu') : t('Ouvrir le menu', 'Open menu')}
             aria-expanded={mobileOpen}
           >

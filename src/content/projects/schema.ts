@@ -41,9 +41,9 @@ export type ArchNodeLayer = 'hardware' | 'rf' | 'firmware' | 'software' | 'ai' |
 
 export interface ArchDiagramNode {
   id: string;
-  eyebrow: string;
+  eyebrow: string | LocalizedText;
   title: LocalizedText;
-  spec: string;
+  spec: string | LocalizedText;
   inspector: LocalizedText;
   layer: ArchNodeLayer;
   x: number;
@@ -55,7 +55,7 @@ export interface ArchDiagramNode {
 export interface ArchDiagramEdge {
   from: string;
   to: string;
-  label?: string;
+  label?: string | LocalizedText;
   tone?: 'pcb' | 'copper';
 }
 
@@ -68,7 +68,7 @@ export interface ArchDiagramSpec {
 }
 
 export interface ProjectKpi {
-  value: string;
+  value: string | LocalizedText;
   label: LocalizedText;
 }
 
@@ -84,7 +84,7 @@ export interface ProjectGalleryImage {
 }
 
 export interface ProjectDocument {
-  title: string;
+  title: LocalizedText;
   url: string;
   kind?: string;
 }
@@ -100,11 +100,11 @@ export interface ProjectEntry {
   cover: string;
   accentHex: string;
   modelKind: Model3DKind;
-  stageLabel: string;
+  stageLabel: LocalizedText;
   summary: LocalizedText;
   context: LocalizedText;
   kpis: ProjectKpi[];
-  tags: string[];
+  tags: (string | LocalizedText)[];
   tradeoffs: {
     decision: LocalizedText;
     outcome: LocalizedText;
@@ -115,4 +115,10 @@ export interface ProjectEntry {
   gallery?: ProjectGalleryImage[];
   reflection?: LocalizedText;
   documents?: ProjectDocument[];
+  /** Dépôt public du code */
+  repo?: string;
+  /** Projet d'équipe : ce que j'ai fait moi-même, quand un document le prouve */
+  myPart?: LocalizedText;
+  /** Projet d'équipe dont la répartition n'est pas écrite : la taille de l'équipe seulement */
+  team?: LocalizedText;
 }

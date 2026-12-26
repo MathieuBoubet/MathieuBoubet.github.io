@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Info } from 'lucide-react';
+import { ArrowDown, ChevronDown, Info } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pauseOffscreen } from '../ui/pauseOffscreen';
 import type { ArchDiagramSpec, ArchNodeLayer } from '../../content/projects/schema';
@@ -25,7 +25,7 @@ const LAYER_STYLES: Record<
     accent: '#D97706',
   },
   firmware: {
-    badge: 'text-sky-600 dark:text-sky-400',
+    badge: 'text-sky-700 dark:text-sky-400',
     border: 'border-sky-500/35',
     bg: 'bg-sky-500/10',
     accent: '#0284C7',
@@ -83,7 +83,7 @@ export const InteractiveArchDiagram: React.FC<InteractiveArchDiagramProps> = ({ 
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-pcb" />
           <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
-            {t('Architecture Système Interactive', 'Interactive System Architecture')}
+            {t('Comment ça marche', 'How it works')}
           </span>
         </div>
         <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
@@ -91,8 +91,72 @@ export const InteractiveArchDiagram: React.FC<InteractiveArchDiagramProps> = ({ 
         </span>
       </div>
 
-      {/* Scrollable Diagram Canvas */}
-      <div className="overflow-x-auto pb-2">
+      {/* Téléphone et tablette : les mêmes blocs, l'un sous l'autre ; le détail s'ouvre sous le bloc touché */}
+      <ol className="lg:hidden">
+        {diagram.nodes.map((node, idx) => {
+          const style = LAYER_STYLES[node.layer];
+          const isOpen = node.id === activeId;
+          const next = diagram.nodes[idx + 1];
+          const outgoing = diagram.edges.filter((edge) => edge.from === node.id);
+          return (
+            <li key={node.id}>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setActiveId(node.id)}
+                className={`w-full rounded-lg border p-3.5 text-left ${
+                  isOpen ? 'border-ink bg-stage text-[#F4F3EE]' : `${style.border} bg-surface text-ink`
+                }`}
+              >
+                <span className="flex items-start justify-between gap-3">
+                  <span>
+                    <span
+                      className={`block font-mono text-xs font-semibold ${isOpen ? 'text-[#34D399]' : style.badge}`}
+                    >
+                      {pick(node.eyebrow)}
+                    </span>
+                    <span className="mt-0.5 block font-display text-base font-bold leading-snug">
+                      {pick(node.title)}
+                    </span>
+                    <span className={`mt-0.5 block font-mono text-xs ${isOpen ? 'text-[#9CA8B6]' : 'text-muted'}`}>
+                      {pick(node.spec)}
+                    </span>
+                  </span>
+                  <ChevronDown size={16} className={`mt-1 shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
+                </span>
+                {isOpen && (
+                  <span className="mt-3 block border-t border-white/10 pt-3 text-sm leading-relaxed text-[#D1D5DB]">
+                    {pick(node.inspector)}
+                  </span>
+                )}
+              </button>
+              {outgoing.length > 0 && (
+                <ul className="space-y-1 py-2 pl-4 font-mono text-xs text-muted">
+                  {outgoing.map((edge) => {
+                    const target = diagram.nodes.find((n) => n.id === edge.to);
+                    return (
+                      <li key={`${edge.from}-${edge.to}`} className="flex items-center gap-2">
+                        <ArrowDown
+                          size={14}
+                          className={`shrink-0 ${edge.tone === 'copper' ? 'text-copper' : 'text-pcb'}`}
+                        />
+                        <span>
+                          {edge.label && pick(edge.label)}
+                          {target && target !== next && ` → ${pick(target.title)}`}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {outgoing.length === 0 && next && <div className="h-2" />}
+            </li>
+          );
+        })}
+      </ol>
+
+      {/* Ordinateur : le schéma complet */}
+      <div className="hidden overflow-x-auto pb-2 lg:block">
         <div
           className="relative mx-auto rounded-lg border border-hairline/70 bg-paper/70"
           style={{ width: diagram.width, height: diagram.height, minWidth: diagram.width }}
@@ -221,7 +285,7 @@ export const InteractiveArchDiagram: React.FC<InteractiveArchDiagramProps> = ({ 
               const my = (y1 + y2) / 2;
               const isTightHoriz = Math.abs(x2 - x1) < 58 && Math.abs(y2 - y1) < 20;
               const labelY = isTightHoriz ? Math.max(18, Math.min(from.top, to.top) - 22) : my;
-              const pillW = edge.label.length * 6.2 + 14;
+              const pillW = pick(edge.label).length * 6.2 + 14;
 
               return (
                 <g key={`lbl-${edge.from}-${edge.to}-${idx}`} transform={`translate(${mx}, ${labelY})`}>
@@ -240,7 +304,7 @@ export const InteractiveArchDiagram: React.FC<InteractiveArchDiagramProps> = ({ 
                     y={2.8}
                     className="fill-muted font-mono text-[9.5px]"
                   >
-                    {edge.label}
+                    {pick(edge.label)}
                   </text>
                 </g>
               );
@@ -275,7 +339,7 @@ export const InteractiveArchDiagram: React.FC<InteractiveArchDiagramProps> = ({ 
                       isSelected ? 'text-[#34D399]' : style.badge
                     }`}
                   >
-                    {node.eyebrow}
+                    {pick(node.eyebrow)}
                   </div>
                   <div className="mt-0.5 font-display text-xs font-bold leading-snug">
                     {pick(node.title)}
@@ -286,7 +350,7 @@ export const InteractiveArchDiagram: React.FC<InteractiveArchDiagramProps> = ({ 
                     isSelected ? 'text-[#9CA8B6]' : 'text-muted'
                   }`}
                 >
-                  {node.spec}
+                  {pick(node.spec)}
                 </div>
               </button>
             );
@@ -296,10 +360,10 @@ export const InteractiveArchDiagram: React.FC<InteractiveArchDiagramProps> = ({ 
 
       {/* Inspector Readout */}
       {activeNode && (
-        <div className="mt-4 flex flex-col gap-2 rounded-lg border border-hairline bg-paper p-3.5 sm:flex-row sm:items-start sm:gap-4">
+        <div className="mt-4 hidden gap-4 rounded-lg border border-hairline bg-paper p-3.5 lg:flex lg:items-start">
           <div className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-pcb">
             <Info size={14} />
-            {t('Inspecteur', 'Inspector')}
+            {t('En détail', 'In detail')}
           </div>
           <div className="space-y-1 text-sm leading-relaxed text-ink">
             <span className="font-semibold">{pick(activeNode.title)} : </span>

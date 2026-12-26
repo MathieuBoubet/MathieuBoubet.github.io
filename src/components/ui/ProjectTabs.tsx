@@ -119,7 +119,7 @@ export const ProjectTabs: React.FC<ProjectTabsProps> = ({
             draggable: false,
             onMouseEnter: () => prioritizeProjectModel(p.modelKind, p.accentHex),
             onFocus: () => prioritizeProjectModel(p.modelKind, p.accentHex),
-            className: `max-w-[15rem] shrink-0 truncate rounded-full px-3 py-1 font-mono text-[11px] transition-colors ${
+            className: `max-w-[15rem] shrink-0 truncate rounded-full px-3 py-1.5 font-mono text-xs transition-colors ${
               active
                 ? 'bg-[#F4F3EE] font-semibold text-[#0B0F14]'
                 : 'text-[#9CA8B6] hover:text-white'

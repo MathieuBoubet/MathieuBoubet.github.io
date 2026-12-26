@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import {
-  RoundedBoxGeometry,
   createStudioMaterials,
   type StudioMaterials,
 } from '../core/proceduralKit';
@@ -22,8 +21,6 @@ import {
 import { buildBioelectronicPcbModel } from '../models/boardModels';
 import { buildPropellerKartModel, buildSumoRobotModel } from '../models/raceModels';
 import type { ProjectPole } from '../../content/projects';
-
-export type HallVariant = 'atelier' | 'shelf' | 'salon' | 'hybrid';
 
 export interface HallZoneBinding {
   pole: ProjectPole;
@@ -73,78 +70,6 @@ export interface ArchMaterials {
 /* ============================================================================
  * Procedural Architectural Textures (Concrete Radial Floor, Oak Parquet, Fluted Glass, Blueprints)
  * ========================================================================== */
-export function makeArchitecturalConcreteFloorTexture(withSightlines = true): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 1024;
-  const ctx = c.getContext('2d')!;
-
-  // Soft architectural concrete base (light cool slate-alabaster)
-  const bg = ctx.createRadialGradient(512, 540, 40, 512, 540, 620);
-  bg.addColorStop(0, '#B9C3CE');
-  bg.addColorStop(0.55, '#ABB6C3');
-  bg.addColorStop(1, '#98A4B3');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 1024, 1024);
-
-  // Subtle concrete tile seam grid
-  ctx.strokeStyle = 'rgba(71, 85, 105, 0.24)';
-  ctx.lineWidth = 2;
-  for (let i = 0; i <= 1024; i += 128) {
-    ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i, 1024);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(0, i);
-    ctx.lineTo(1024, i);
-    ctx.stroke();
-  }
-
-  // Fine mineral grain speckles
-  for (let i = 0; i < 1800; i++) {
-    const x = (i * 397) % 1024;
-    const y = (i * 613) % 1024;
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)';
-    ctx.fillRect(x, y, 3, 3);
-  }
-
-  if (withSightlines) {
-    // Centered museum compass reticle & 4 converging architectural sightlines
-    const cx = 512;
-    const cy = 650;
-    ctx.strokeStyle = 'rgba(241, 245, 249, 0.58)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 56, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // 4 subtle sightlines toward the 4 stations
-    const targets = [
-      [215, 310],
-      [410, 275],
-      [614, 275],
-      [809, 310],
-    ];
-    ctx.strokeStyle = 'rgba(241, 245, 249, 0.42)';
-    ctx.lineWidth = 2.5;
-    targets.forEach(([tx, ty]) => {
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(tx, ty);
-      ctx.stroke();
-    });
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
-}
 
 let cachedDarkWalnutTex: THREE.CanvasTexture | null = null;
 
@@ -189,48 +114,6 @@ export function makeDarkWalnutFloorTexture(): THREE.CanvasTexture {
   tex.anisotropy = 8;
   tex.userData.__cached = true;
   cachedDarkWalnutTex = tex;
-  return tex;
-}
-
-export function makeOakFloorTexture(): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 1024;
-  const ctx = c.getContext('2d')!;
-
-  ctx.fillStyle = '#C9A882';
-  ctx.fillRect(0, 0, 1024, 1024);
-
-  const plankH = 64;
-  const shades = ['#CCA981', '#C39E76', '#D2B28D', '#BD976E', '#C8A57D'];
-  for (let row = 0; row < 1024 / plankH; row++) {
-    const y = row * plankH;
-    const offset = (row % 3) * 180;
-    for (let x = -offset; x < 1024; x += 340) {
-      ctx.fillStyle = shades[(row * 3 + Math.abs(Math.floor(x / 100))) % shades.length];
-      ctx.fillRect(x, y, 338, plankH - 2);
-
-      // Soft oak grain lines
-      ctx.strokeStyle = 'rgba(110, 74, 42, 0.14)';
-      ctx.lineWidth = 1.5;
-      for (let g = 8; g < plankH - 6; g += 11) {
-        ctx.beginPath();
-        ctx.moveTo(x + 4, y + g);
-        ctx.bezierCurveTo(x + 110, y + g + 2, x + 220, y + g - 2, x + 334, y + g);
-        ctx.stroke();
-      }
-    }
-    // Plank seam
-    ctx.fillStyle = 'rgba(72, 48, 28, 0.28)';
-    ctx.fillRect(0, y + plankH - 2, 1024, 2);
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2.4, 2.4);
-  tex.anisotropy = 8;
   return tex;
 }
 
@@ -356,10 +239,10 @@ export function makeBlueprintPrintTexture(kind: 'pcb' | 'rf' | 'iot' | 'ai'): TH
   ctx.fillStyle = '#0F172A';
   ctx.font = 'bold 14px "JetBrains Mono", monospace';
   const titles = {
-    pcb: 'FIG 01 · PCB & FIABILITÉ',
+    pcb: 'FIG 01 · PCB ET FIABILITÉ',
     rf: 'FIG 02 · HB9CV 144 MHZ',
     iot: 'FIG 03 · 4-20mA / SOLAR',
-    ai: 'FIG 04 · VISION & STACK',
+    ai: 'FIG 04 · IA ET WEB',
   };
   ctx.fillText(titles[kind], 26, 314);
 
@@ -539,237 +422,6 @@ export function setupCozyAtelierLightingRig(scene: THREE.Scene) {
 }
 
 /* ============================================================================
- * Shared Architectural Lighting Rig: Soft Skylight Daylight + Diagonal Shadows
- * ========================================================================== */
-export function setupDaylightArchitectureRig(
-  scene: THREE.Scene,
-  skyBgHex = 0x9aa5b4,
-  warmTone = false
-) {
-  scene.background = new THREE.Color(skyBgHex);
-  scene.fog = new THREE.Fog(skyBgHex, 18, 42);
-
-  // Soft architectural skylight fill + floor bounce
-  const hemi = new THREE.HemisphereLight(
-    warmTone ? 0xfff8ed : 0xf1f5f9,
-    warmTone ? 0x9d8a74 : 0x7b8798,
-    1.18
-  );
-  scene.add(hemi);
-
-  // Primary Angled Daylight Sunbeam casting soft diagonal shadows across walls & floor!
-  const sun = new THREE.DirectionalLight(warmTone ? 0xfff3de : 0xffffff, 1.95);
-  sun.position.set(-7.5, 11.5, 6.2);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.near = 2;
-  sun.shadow.camera.far = 32;
-  sun.shadow.camera.left = -10.5;
-  sun.shadow.camera.right = 10.5;
-  sun.shadow.camera.top = 8.5;
-  sun.shadow.camera.bottom = -6.5;
-  sun.shadow.bias = -0.0005;
-  scene.add(sun);
-
-  // Cool sky counter-fill from opposite side so shadows stay architectural, never pitch black
-  const fill = new THREE.DirectionalLight(0xdbeafe, 0.55);
-  fill.position.set(8, 5, 6);
-  scene.add(fill);
-
-  // Overhead skylight shadow-casting slats (creates those gorgeous diagonal sunbeam bands on the walls!)
-  const slatMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-  for (let i = -4; i <= 4; i++) {
-    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 14), slatMat);
-    slat.position.set(i * 2.15, 7.2, 0);
-    slat.rotation.y = 0.25;
-    slat.castShadow = true;
-    slat.visible = true;
-    scene.add(slat);
-  }
-}
-
-/* ============================================================================
- * Sculpted Architectural Indoor Trees (Crimson Japanese Maple OR Emerald Ficus)
- * ========================================================================== */
-export function buildIndoorTree(
-  arch: ArchMaterials,
-  variant: 'maple-crimson' | 'ficus-emerald'
-): THREE.Group {
-  const tree = new THREE.Group();
-
-  // Matte architectural square planter + dark soil + shadow casting
-  const planter = new THREE.Mesh(new RoundedBoxGeometry(1.18, 0.78, 1.18, 3, 0.04), arch.planterMat);
-  planter.position.y = 0.39;
-  planter.castShadow = true;
-  planter.receiveShadow = true;
-  tree.add(planter);
-
-  const rim = new THREE.Mesh(new RoundedBoxGeometry(1.24, 0.06, 1.24, 2, 0.02), arch.concreteLight);
-  rim.position.y = 0.79;
-  tree.add(rim);
-
-  const soil = new THREE.Mesh(
-    new THREE.BoxGeometry(1.06, 0.04, 1.06),
-    new THREE.MeshStandardMaterial({ color: 0x3b2f26, roughness: 0.95 })
-  );
-  soil.position.y = 0.77;
-  tree.add(soil);
-
-  // Organic curved woody trunk + 4 reaching branches
-  const barkMat = new THREE.MeshStandardMaterial({ color: 0x5c3d28, roughness: 0.88 });
-  const trunkCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.76, 0),
-    new THREE.Vector3(-0.08, 1.38, 0.04),
-    new THREE.Vector3(0.06, 2.02, -0.04),
-    new THREE.Vector3(-0.02, 2.52, 0.02),
-  ]);
-  const trunk = new THREE.Mesh(new THREE.TubeGeometry(trunkCurve, 14, 0.072, 8, false), barkMat);
-  trunk.castShadow = true;
-  tree.add(trunk);
-
-  const branchSpecs: [number, number, number, number, number, number][] = [
-    [-0.04, 1.62, 0.02, -0.62, 2.24, 0.22],
-    [0.04, 1.78, -0.02, 0.64, 2.38, -0.18],
-    [-0.02, 2.04, 0.02, -0.45, 2.68, -0.36],
-    [0.03, 2.18, 0.0, 0.42, 2.78, 0.34],
-  ];
-  branchSpecs.forEach(([x0, y0, z0, x1, y1, z1]) => {
-    const bc = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(x0, y0, z0),
-      new THREE.Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.54, (z0 + z1) * 0.5),
-      new THREE.Vector3(x1, y1, z1),
-    ]);
-    const bMesh = new THREE.Mesh(new THREE.TubeGeometry(bc, 8, 0.032, 6, false), barkMat);
-    bMesh.castShadow = true;
-    tree.add(bMesh);
-  });
-
-  // Layered Foliage Clusters (warm crimson-scarlet Japanese maple OR lush emerald ficus)
-  const palette =
-    variant === 'maple-crimson'
-      ? [0xb91c1c, 0xdc2626, 0x991b1b, 0xea580c]
-      : [0x15803d, 0x16a34a, 0x166534, 0x22c55e];
-  const leafMats = palette.map(
-    (col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.65, metalness: 0.04 })
-  );
-  const leafGeo = new THREE.DodecahedronGeometry(0.18, 0);
-
-  const clusterCenters: [number, number, number, number][] = [
-    [-0.64, 2.28, 0.24, 1.0],
-    [-0.42, 2.48, 0.16, 0.9],
-    [0.64, 2.42, -0.18, 1.05],
-    [0.44, 2.62, -0.12, 0.88],
-    [-0.44, 2.72, -0.34, 0.92],
-    [0.42, 2.82, 0.32, 0.95],
-    [0.0, 2.86, 0.04, 1.15],
-    [-0.18, 2.58, 0.38, 0.82],
-    [0.22, 2.52, -0.36, 0.84],
-    [0.0, 2.38, 0.0, 0.95],
-  ];
-
-  clusterCenters.forEach(([cx, cy, cz, sc], idx) => {
-    for (let k = 0; k < 3; k++) {
-      const ang = (idx * 1.7 + k * 2.1) % (Math.PI * 2);
-      const puff = new THREE.Mesh(leafGeo, leafMats[(idx + k) % leafMats.length]);
-      puff.position.set(
-        cx + Math.cos(ang) * 0.15,
-        cy + (k - 1) * 0.09,
-        cz + Math.sin(ang) * 0.15
-      );
-      puff.scale.set(sc * (0.85 + k * 0.12), sc * 0.62, sc * (0.85 + (2 - k) * 0.1));
-      puff.rotation.set(k * 0.5, ang, idx * 0.3);
-      puff.castShadow = true;
-      tree.add(puff);
-    }
-  });
-
-  return tree;
-}
-
-/* ============================================================================
- * Overhead Industrial Ceiling Truss + Cylindrical Brushed HVAC Ducts
- * ========================================================================== */
-export function buildCeilingArchitecture(arch: ArchMaterials, yBase = 4.95): THREE.Group {
-  const g = new THREE.Group();
-
-  // Horizontal Space-Frame Steel Trusses
-  [-0.25, 0.35].forEach((tz) => {
-    [yBase, yBase + 0.42].forEach((ty) => {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(17.5, 0.055, 0.055), arch.blackSteel);
-      rail.position.set(0, ty, tz);
-      g.add(rail);
-    });
-    for (let x = -8.2; x <= 8.2; x += 0.82) {
-      const vStrut = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.42, 0.032), arch.blackSteel);
-      vStrut.position.set(x, yBase + 0.21, tz);
-      g.add(vStrut);
-
-      const dStrut = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.88, 0.026), arch.blackSteel);
-      dStrut.position.set(x + 0.41, yBase + 0.21, tz);
-      dStrut.rotation.z = Math.PI / 2.9;
-      g.add(dStrut);
-    }
-  });
-
-  // Symmetrical Brushed Aluminum Cylindrical HVAC Ducts running into the depth
-  [-5.2, 5.2].forEach((dx) => {
-    const duct = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 8.5, 24), arch.brushedAlu);
-    duct.rotation.x = Math.PI / 2;
-    duct.position.set(dx, yBase + 0.34, 1.8);
-    g.add(duct);
-
-    // Dark mounting strap collars around duct
-    [-0.5, 1.5, 3.5].forEach((sz) => {
-      const band = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.02, 8, 24), arch.blackSteel);
-      band.position.set(dx, yBase + 0.34, sz);
-      g.add(band);
-    });
-  });
-
-  return g;
-}
-
-/* ============================================================================
- * Framed Wall Blueprint Print + Gallery Bench
- * ========================================================================== */
-export function buildFramedBlueprint(
-  kind: 'pcb' | 'rf' | 'iot' | 'ai',
-  arch: ArchMaterials,
-  w = 0.62,
-  h = 0.82
-): THREE.Group {
-  const g = new THREE.Group();
-  const frame = new THREE.Mesh(new RoundedBoxGeometry(w + 0.06, h + 0.06, 0.04, 2, 0.008), arch.blackSteel);
-  frame.castShadow = true;
-  g.add(frame);
-
-  const print = new THREE.Mesh(
-    new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({ map: makeBlueprintPrintTexture(kind) })
-  );
-  print.position.z = 0.022;
-  g.add(print);
-  return g;
-}
-
-export function buildOakGalleryBench(arch: ArchMaterials): THREE.Group {
-  const g = new THREE.Group();
-  const top = new THREE.Mesh(new RoundedBoxGeometry(1.75, 0.09, 0.56, 2, 0.015), arch.oakWood);
-  top.position.y = 0.44;
-  top.castShadow = true;
-  top.receiveShadow = true;
-  g.add(top);
-
-  [-0.68, 0.68].forEach((lx) => {
-    const leg = new THREE.Mesh(new RoundedBoxGeometry(0.07, 0.42, 0.48, 2, 0.01), arch.blackSteel);
-    leg.position.set(lx, 0.21, 0);
-    leg.castShadow = true;
-    g.add(leg);
-  });
-  return g;
-}
-
-/* ============================================================================
  * Factory for Scaled Real Project 3D Artifacts (reuses our bespoke models!)
  * ========================================================================== */
 export type ArtifactKey =
@@ -881,34 +533,3 @@ export function buildHeaderPlaque(num: string, title: string, accentStr: string)
   );
 }
 
-export function buildStanchionCardTexture(num: string, title: string, accentStr: string): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 336;
-  const ctx = c.getContext('2d')!;
-
-  ctx.fillStyle = '#F8FAFC';
-  ctx.fillRect(0, 0, c.width, c.height);
-
-  ctx.fillStyle = accentStr;
-  ctx.fillRect(22, 26, 48, 8);
-
-  ctx.fillStyle = '#0F172A';
-  ctx.font = 'bold 46px "JetBrains Mono", monospace';
-  ctx.fillText(num, 22, 92);
-
-  ctx.font = 'bold 22px "JetBrains Mono", monospace';
-  ctx.fillStyle = '#334155';
-  ctx.fillText(title, 22, 146);
-
-  // Decorative miniature technical lines
-  ctx.fillStyle = '#CBD5E1';
-  ctx.fillRect(22, 184, 180, 6);
-  ctx.fillRect(22, 206, 145, 6);
-  ctx.fillRect(22, 228, 162, 6);
-  ctx.fillRect(22, 268, 96, 6);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}

@@ -90,7 +90,7 @@ export const JourneyPage: React.FC = () => {
                         to={`/projets/${item.proofSlug}`}
                         className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-pcb hover:underline"
                       >
-                        {t("Ouvrir l'étude de cas associée", 'Open related case study')}
+                        {t('Voir le projet associé', 'See the related project')}
                         <ArrowUpRight size={13} />
                       </Link>
                     </div>
@@ -110,10 +110,10 @@ export const JourneyPage: React.FC = () => {
         <div className="mx-auto flex max-w-editorial flex-col justify-between gap-4 px-4 py-10 sm:px-6 md:flex-row md:items-end">
           <div className="space-y-2">
             <div className="font-mono text-xs uppercase tracking-wider text-pcb">
-              {t('Expériences · Recherche · Formation', 'Experience · Research · Education')}
+              {t('Du lycée à aujourd’hui', 'From high school to today')}
             </div>
             <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">
-              {t('Parcours & Expériences', 'Journey & Experience')}
+              {t('Mon parcours', 'My journey')}
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
               {t(
@@ -137,13 +137,13 @@ export const JourneyPage: React.FC = () => {
 
       <div className="mx-auto max-w-editorial space-y-12 px-4 pt-10 sm:px-6">
         {renderGroup(
-          t('Expériences, Entreprise & Laboratoires', 'Experience, Venture & Research Labs'),
+          t('Expériences', 'Experience'),
           experiences.length,
           experiences
         )}
 
         {renderGroup(
-          t('Formation, Diplômes & Certifications', 'Education, Degrees & Certifications'),
+          t('Formation et diplômes', 'Education and diplomas'),
           education.length,
           education
         )}

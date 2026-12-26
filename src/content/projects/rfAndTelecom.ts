@@ -3,31 +3,35 @@ import type { ProjectEntry } from './schema';
 export const rfAndTelecomProjects: ProjectEntry[] = [
   {
     slug: 'radiogoniometre-hb9cv',
-    title: { fr: 'Radiogoniomètre 144 MHz — Antenne HB9CV', en: '144 MHz direction finder — HB9CV antenna' },
-    subtitle: { fr: 'SAE S4 (BUT2 GEII · EQ108) · Antenne, VNA et GNU Radio', en: 'S4 project (BUT2 GEII · EQ108) · Antenna, VNA and GNU Radio' },
+    title: { fr: 'Retrouver un émetteur caché à 144 MHz', en: 'Tracking down a hidden 144 MHz transmitter' },
+    subtitle: { fr: 'Radiogoniomètre à antenne HB9CV · Projet de BUT2, en binôme', en: 'Direction finder with an HB9CV antenna · Second-year project, in a pair' },
     pole: 'rf-sdr',
     origin: 'SAE',
     period: 'S4 · Jan — Mars 2026',
     isFlagship: true,
-    cover: '/media/radiogonio-hw1.webp',
+    cover: '/media/radiogonio-hw2.webp',
+    team: {
+      fr: 'deux étudiants, de la simulation aux essais.',
+      en: 'two students, from simulation to testing.',
+    },
     accentHex: '#D97706',
     modelKind: 'antenna-rf',
-    stageLabel: '144 MHZ HB9CV · 143.8 MHZ MEASURED · 17/20',
+    stageLabel: { fr: 'L’antenne HB9CV', en: 'The HB9CV antenna' },
     summary: {
-      fr: 'Une antenne directive qui permet de retrouver un émetteur caché : on la tourne, et le signal est le plus fort dans la bonne direction. Simulée, fabriquée, puis accordée à 143,8 MHz (notes : 16 et 17/20).',
-      en: 'A directional antenna for tracking down a hidden transmitter: turn it, and the signal is strongest in the right direction. Simulated, built, then tuned to 143.8 MHz (grades: 16 and 17/20).',
+      fr: 'Une antenne directive qui permet de retrouver un émetteur caché : on la tourne, et le signal est le plus fort dans la bonne direction. Nous l’avons simulée, fabriquée, puis accordée à 143,8 MHz (notes : 16 et 17/20).',
+      en: 'A directional antenna for tracking down a hidden transmitter: turn it, and the signal is strongest in the right direction. We simulated it, built it, then tuned it to 143.8 MHz (grades: 16 and 17/20).',
     },
     context: {
-      fr: "Projet de BUT2 en binôme : trouver une balise à 144 MHz avec un équipement que l'on porte à la main, de moins de 1 400 g. La simulation sous MMANA-GAL donnait 4,57 dBi de gain. Une fois construite, l'antenne résonnait pourtant à 139 MHz : ses brins étaient trop longs. Nous les avons raccourcis en suivant l'effet à l'analyseur de réseau, jusqu'à 143,8 MHz. L'ensemble pèse 1 260 g avec la tablette et le récepteur.",
-      en: 'A second-year project done in a pair: find a 144 MHz beacon using hand-held equipment under 1,400 g. The MMANA-GAL simulation gave 4.57 dBi of gain. Once built, though, the antenna resonated at 139 MHz: its elements were too long. We trimmed them while watching the effect on a network analyser, down to 143.8 MHz. The whole kit weighs 1,260 g with the tablet and receiver.',
+      fr: "Une balise émet à 144 MHz, et il faut la retrouver avec un équipement que l'on porte à la main, de moins de 1 400 g. Nous avons choisi, en binôme, une antenne HB9CV, qui capte mieux le signal devant que derrière. La simulation sous MMANA-GAL donnait 4,57 dBi de gain. Une fois construite, l'antenne résonnait pourtant à 139 MHz : ses brins étaient trop longs. Nous les avons raccourcis en suivant l'effet à l'analyseur de réseau, jusqu'à 143,8 MHz. Avec la tablette et le récepteur, l'ensemble pèse 1 260 g.",
+      en: 'A beacon is transmitting at 144 MHz, and you have to find it with hand-held equipment weighing under 1,400 g. The two of us chose an HB9CV antenna, which picks up the signal better in front than behind. The MMANA-GAL simulation gave 4.57 dBi of gain. Once built, though, the antenna resonated at 139 MHz: its elements were too long. We trimmed them while watching the effect on a network analyser, until we reached 143.8 MHz. With the tablet and the receiver, the whole kit weighs 1,260 g.',
     },
     kpis: [
-      { value: '139 → 143,8 MHz', label: { fr: 'Résonance corrigée au VNA', en: 'Resonance corrected on the VNA' } },
+      { value: '139 → 143,8 MHz', label: { fr: 'Résonance, avant et après réglage', en: 'Resonance, before and after tuning' } },
       { value: '1 260 g', label: { fr: 'Équipement complet', en: 'Complete kit' } },
       { value: '4,57 dBi', label: { fr: 'Gain simulé', en: 'Simulated gain' } },
       { value: '17/20', label: { fr: 'Note de projet', en: 'Project grade' } },
     ],
-    tags: ['Radiofréquence 144 MHz', 'HB9CV', 'MMANA-GAL', 'uSimmics', 'VNA', 'GNU Radio / RTL-SDR'],
+    tags: [{ fr: 'Radiofréquence 144 MHz', en: '144 MHz radio' }, { fr: 'Antenne HB9CV', en: 'HB9CV antenna' }, 'MMANA-GAL', 'uSimmics', { fr: 'Analyseur de réseau', en: 'Network analyser' }, 'GNU Radio'],
     tradeoffs: [
       {
         decision: {
@@ -35,8 +39,8 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
           en: 'Choose a 2-element HB9CV (1.04 × 0.26 m): the boom of a 3-element Yagi would have been 83 cm long, with 60 allowed.',
         },
         outcome: {
-          fr: 'L’équipement tient d’une main : tablette, récepteur RTL-SDR et poignée placée au centre de gravité.',
-          en: 'The kit is held in one hand: tablet, RTL-SDR receiver and a grip placed at the centre of gravity.',
+          fr: 'Avec la tablette et le récepteur RTL-SDR, l’équipement tient d’une main, grâce à une poignée placée au centre de gravité.',
+          en: 'With the tablet and the RTL-SDR receiver, the kit can be held in one hand, thanks to a grip placed at the centre of gravity.',
         },
       },
       {
@@ -53,50 +57,60 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
     geii: [
       {
         key: 'concevoir',
-        summary: { fr: 'Dimensionnement EM MMANA-GAL et réseau d’adaptation uSimmics (E24).', en: 'MMANA-GAL EM sizing and uSimmics E24 matching network.' },
+        summary: { fr: 'L’antenne et son adaptation, d’abord simulées.', en: 'The antenna and its matching, simulated first.' },
         bullets: {
-          fr: ['Simulation 12 segments : gain 4,57 dBi et lobe cardioïde directif F/B 7,61 dB.', 'Adaptation d’impédance 50 Ω en composants normalisés série E24 (écart 0,2 MHz).'],
-          en: ['12-segment EM simulation: 4.57 dBi gain and 7.61 dB front-to-back ratio.', '50 Ω impedance matching with standard E24 components (0.2 MHz offset).'],
+          fr: [
+            'La simulation, en 12 segments, donne 4,57 dBi de gain et 7,61 dB d’écart entre l’avant et l’arrière.',
+            'L’adaptation à 50 Ω se fait avec des composants courants (série E24), à 0,2 MHz près.',
+          ],
+          en: [
+            'The simulation, with 12 segments, gives 4.57 dBi of gain and 7.61 dB between front and back.',
+            'Matching to 50 Ω uses common components (E24 series), within 0.2 MHz.',
+          ],
         },
       },
       {
         key: 'verifier',
-        summary: { fr: 'Mesures au VNA, diagramme de rayonnement et essais de réception.', en: 'VNA measurements, radiation pattern and reception tests.' },
+        summary: { fr: 'Mesures à l’analyseur de réseau, diagramme de rayonnement et essais de réception.', en: 'Network analyser measurements, radiation pattern and reception tests.' },
         bullets: {
           fr: [
-            'Défaut trouvé et corrigé : résonance à 139 MHz au premier essai, 143,8 MHz après ajustement.',
-            'Réception de la balise avec un RTL-SDR et GNU Radio.',
-            'À refaire : les courbes d’adaptation n’ont pas été archivées, je ne donne donc pas de valeur.',
+            'Au premier essai, l’antenne résonnait à 139 MHz ; après ajustement, à 143,8 MHz.',
+            'La balise est reçue avec un RTL-SDR et GNU Radio.',
+            'À refaire : les courbes d’adaptation n’ont pas été archivées, donc je ne donne pas de valeur.',
           ],
           en: [
-            'Fault found and fixed: resonance at 139 MHz on the first test, 143.8 MHz after adjustment.',
-            'Beacon received with an RTL-SDR and GNU Radio.',
+            'On the first test, the antenna resonated at 139 MHz; after adjustment, at 143.8 MHz.',
+            'The beacon is received with an RTL-SDR and GNU Radio.',
             'To redo: the matching curves were not archived, so I give no figure.',
           ],
         },
       },
       {
         key: 'implanter',
-        summary: { fr: 'Soudure SMA RF et intégration mécanique ergonomique.', en: 'RF SMA assembly and ergonomic mechanical integration.' },
+        summary: { fr: 'Souder les câbles et rendre l’ensemble facile à porter.', en: 'Soldering the cables and making the kit easy to carry.' },
         bullets: {
-          fr: ['Câblage ligne coaxiale 50 Ω SMA et montage d’une crosse coulissante équilibrée (1 260 g).'],
-          en: ['50 Ω SMA coaxial feedline assembly and balanced sliding stock integration (1,260 g).'],
+          fr: [
+            'Un câble coaxial 50 Ω à connecteurs SMA, et une crosse coulissante qui équilibre les 1 260 g.',
+          ],
+          en: [
+            'A 50 Ω coaxial cable with SMA connectors, and a sliding stock that balances the 1,260 g.',
+          ],
         },
       },
     ],
     diagram: {
       width: 760,
       height: 210,
-      subtitle: { fr: 'CHAÎNE RADIOGONIOMÉTRIQUE PORTABLE · 144 MHZ', en: 'PORTABLE RF DIRECTION-FINDING CHAIN · 144 MHZ' },
+      subtitle: { fr: 'DE L’ANTENNE À LA TABLETTE', en: 'FROM THE ANTENNA TO THE TABLET' },
       nodes: [
         {
           id: 'ant',
-          eyebrow: 'CAPTEUR RF',
-          title: { fr: 'Antenne HB9CV', en: 'HB9CV Antenna' },
-          spec: '143.8 MHz · 4.57 dBi',
+          eyebrow: { fr: 'ANTENNE', en: 'ANTENNA' },
+          title: { fr: 'Antenne HB9CV', en: 'HB9CV antenna' },
+          spec: { fr: '143,8 MHz', en: '143.8 MHz' },
           inspector: {
-            fr: '2 éléments phasés aluminium (1,042 m × 0,26 m) offrant une forte directivité cardioïde (F/B 7,61 dB) pour lever l’ambiguïté avant/arrière.',
-            en: '2-element phased aluminum array (1.042 m × 0.26 m) producing a directional cardioid pattern (7.61 dB F/B).',
+            fr: 'Elle a 2 éléments découpés dans du mètre ruban (1,042 m × 0,26 m). Elle reçoit mieux devant que derrière (7,61 dB d’écart), donc on sait de quel côté chercher.',
+            en: 'It has 2 elements cut from tape measure (1.042 m × 0.26 m). It receives better in front than behind (7.61 dB apart), so you know which side to search.',
           },
           layer: 'rf',
           x: 20,
@@ -105,12 +119,12 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
         {
           id: 'match',
-          eyebrow: 'IMPÉDANCE 50 Ω',
-          title: { fr: 'Adaptation Gamma / E24', en: 'Gamma / E24 Match' },
-          spec: '50 Ω · SMA',
+          eyebrow: { fr: 'LIAISON', en: 'LINK' },
+          title: { fr: 'Adaptation', en: 'Matching' },
+          spec: '50 Ω',
           inspector: {
-            fr: 'Ligne de phasage et adaptation simulées sous uSimmics, puis réglées au VNA.',
-            en: 'Phasing line and matching simulated in uSimmics, then tuned on the VNA.',
+            fr: 'La ligne de phasage et l’adaptation ont été simulées sous uSimmics, puis réglées à l’analyseur de réseau.',
+            en: 'The phasing line and the matching were simulated in uSimmics, then tuned on the network analyser.',
           },
           layer: 'hardware',
           x: 215,
@@ -119,12 +133,12 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
         {
           id: 'sdr',
-          eyebrow: 'NUMÉRISATION',
-          title: { fr: 'Récepteur RTL-SDR', en: 'RTL-SDR Receiver' },
-          spec: 'I/Q Baseband · USB',
+          eyebrow: { fr: 'RÉCEPTEUR', en: 'RECEIVER' },
+          title: { fr: 'Récepteur RTL-SDR', en: 'RTL-SDR receiver' },
+          spec: { fr: 'Clé USB', en: 'USB stick' },
           inspector: {
-            fr: 'Convertit le signal VHF 144 MHz en flux numérique I/Q transmis par USB à la tablette.',
-            en: 'Downconverts 144 MHz VHF energy into complex I/Q samples streamed over USB.',
+            fr: 'Il transforme le signal à 144 MHz en données numériques, envoyées à la tablette par USB.',
+            en: 'It turns the 144 MHz signal into digital data, sent to the tablet over USB.',
           },
           layer: 'firmware',
           x: 410,
@@ -133,12 +147,12 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
         {
           id: 'gnuradio',
-          eyebrow: 'DSP TERRAIN',
-          title: { fr: 'GNU Radio (Surface)', en: 'GNU Radio (Tablet)' },
-          spec: 'FFT · Azimut S-Meter',
+          eyebrow: { fr: 'SUR LE TERRAIN', en: 'IN THE FIELD' },
+          title: { fr: 'GNU Radio (tablette)', en: 'GNU Radio (tablet)' },
+          spec: { fr: 'Puissance en direct', en: 'Live power reading' },
           inspector: {
-            fr: 'Flowgraph GNU Radio (code radio.grc) mesurant en direct la puissance reçue pour verrouiller l’azimut de la balise.',
-            en: 'GNU Radio flowgraph tracking live received signal power on a 10" Surface tablet to lock emitter bearing.',
+            fr: 'Il affiche en direct la puissance reçue : on tourne l’antenne jusqu’au maximum.',
+            en: 'It shows the received power live: you turn the antenna until it peaks.',
           },
           layer: 'software',
           x: 598,
@@ -147,25 +161,25 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
       ],
       edges: [
-        { from: 'ant', to: 'match', label: 'RF 144M', tone: 'copper' },
-        { from: 'match', to: 'sdr', label: 'Coax 50 Ω', tone: 'copper' },
-        { from: 'sdr', to: 'gnuradio', label: 'I/Q USB' },
+        { from: 'ant', to: 'match', label: '144 MHz', tone: 'copper' },
+        { from: 'match', to: 'sdr', label: { fr: 'Câble 50 Ω', en: '50 Ω cable' }, tone: 'copper' },
+        { from: 'sdr', to: 'gnuradio', label: 'USB' },
       ],
     },
     simulator: 'hb9cv-polar',
     gallery: [
-      { src: '/media/radiogonio-hw1.webp', caption: { fr: 'Prototype réel du radiogoniomètre HB9CV 144 MHz (1 260 g)', en: 'Built 144 MHz HB9CV direction-finder prototype (1,260 g)' } },
-      { src: '/media/radiogonio-hw2.webp', caption: { fr: 'Intégration mécanique, ligne de phasage et support tablette', en: 'Mechanical assembly, phasing line, and tablet mount' } },
-      { src: '/media/antenne-hb9cv.webp', caption: { fr: 'Vue d’ensemble de l’antenne directive', en: 'Directional antenna overview' } },
+      { src: '/media/radiogonio-hw1.webp', caption: { fr: 'Le prototype fini, 1 260 g', en: 'The finished prototype, 1,260 g' } },
+      { src: '/media/radiogonio-hw2.webp', caption: { fr: 'Montage mécanique, ligne de phasage et support de la tablette', en: 'Mechanical assembly, phasing line and tablet mount' } },
+      { src: '/media/antenne-hb9cv.webp', caption: { fr: 'L’antenne en entier, modélisée en 3D', en: 'The whole antenna, modelled in 3D' } },
     ],
     documents: [
-      { title: 'DDC — Dossier de Conception', url: '/docs/radiogoniometre/B1_DDC_EQ108_V3.pdf', kind: 'PDF' },
-      { title: 'DDV — Vérification VNA & Polaires', url: '/docs/radiogoniometre/CDR_DDV_EQ108_v1.pdf', kind: 'PDF' },
-      { title: 'DDF — Dossier de Fabrication', url: '/docs/radiogoniometre/CDR_LCF_Battit.docx.pdf', kind: 'PDF' },
+      { title: { fr: 'Dossier de conception', en: 'Design file (in French)' }, url: '/docs/radiogoniometre/B1_DDC_EQ108_V3.pdf', kind: 'PDF' },
+      { title: { fr: 'Dossier de vérification', en: 'Test file (in French)' }, url: '/docs/radiogoniometre/CDR_DDV_EQ108_v1.pdf', kind: 'PDF' },
+      { title: { fr: 'Contrôle de fabrication', en: 'Manufacturing checklist (in French)' }, url: '/docs/radiogoniometre/CDR_LCF_Battit.docx.pdf', kind: 'PDF' },
     ],
     reflection: {
-      fr: "Le projet qui m'a donné le goût de la radio. L'écart entre 139 MHz mesurés et 144 MHz calculés m'a montré qu'une simulation ne vaut que si on la confronte au montage réel.",
-      en: 'The project that got me into radio. Measuring 139 MHz where we had calculated 144 showed me that a simulation is only worth something once compared with the real build.',
+      fr: "C'est le projet qui m'a donné le goût de la radio. L'écart entre 139 MHz mesurés et 144 MHz calculés m'a montré qu'une simulation ne vaut que si on la confronte au montage réel.",
+      en: 'This is the project that got me into radio. Measuring 139 MHz where we had calculated 144 showed me that a simulation is only worth something once compared with the real build.',
     },
   },
   {
@@ -175,37 +189,36 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
       en: 'Driving an Icom IC-705 radio in Python',
     },
     subtitle: {
-      fr: 'BUT3 S5 · Protocole CI-V, spectre en direct et réception sur 143,050 MHz',
-      en: 'BUT3 S5 · CI-V protocol, live spectrum and reception on 143.050 MHz',
+      fr: 'Projet de BUT3 · Protocole CI-V, spectre en direct, radar GRAVES',
+      en: 'Third-year project · CI-V protocol, live spectrum, GRAVES radar',
     },
     pole: 'rf-sdr',
     origin: 'SAE',
     period: 'Nov — Déc 2026',
-    isFlagship: true,
     cover: '/media/graves-meteor-1.webp',
     accentHex: '#10B981',
     modelKind: 'sdr-radar',
-    stageLabel: 'ICOM IC-705 · CI-V · 143.050 MHZ GRAVES',
+    stageLabel: { fr: 'La radio IC-705', en: 'The IC-705 radio' },
     summary: {
       fr: 'Un programme Python qui règle une radio Icom IC-705 par USB, puis affiche son spectre en direct. Le but : écouter les échos du radar GRAVES sur les météores, à 143,050 MHz.',
       en: 'A Python program that sets up an Icom IC-705 radio over USB, then shows its spectrum live. The goal: listen to GRAVES radar echoes off meteors, at 143.050 MHz.',
     },
     context: {
-      fr: "La radio parle un protocole binaire, le CI-V, que j'ai d'abord décodé à la main dans un terminal série. Chaque spectre arrive en 11 morceaux qu'il faut remettre dans l'ordre pour obtenir 475 points. Le programme trouve seul le bon port USB, règle la fréquence et le mode, puis trace le spectre et son historique. Les captures de la galerie ont été enregistrées le 11 décembre 2026.",
-      en: 'The radio speaks a binary protocol, CI-V, which I first decoded by hand in a serial terminal. Each spectrum arrives in 11 pieces that must be put back in order to get 475 points. The program finds the right USB port by itself, sets frequency and mode, then plots the spectrum and its history. The captures in the gallery were recorded on December 11, 2026.',
+      fr: "Le but est d'écouter les échos du radar GRAVES sur les météores avec une radio Icom IC-705 commandée depuis un PC. Cette radio parle un protocole binaire, le CI-V, que j'ai d'abord décodé à la main dans un terminal série. Chaque spectre arrive en 11 morceaux, qu'il faut remettre dans l'ordre pour obtenir 475 points. Le programme trouve maintenant seul le bon port USB, règle la fréquence et le mode, puis trace le spectre et son historique. Les captures de la galerie datent du 11 décembre 2026 : elles sont faites sur 145,050 MHz, la fréquence de test, et ne montrent pas encore d'écho.",
+      en: 'The goal is to listen to GRAVES radar echoes off meteors with an Icom IC-705 radio controlled from a PC. The radio speaks a binary protocol, CI-V, which I first decoded by hand in a serial terminal. Each spectrum arrives in 11 pieces that must be put back in order to get 475 points. The program now finds the right USB port by itself, sets the frequency and mode, then plots the spectrum and its history. The captures in the gallery date from December 11, 2026: they were made on 145.050 MHz, the test frequency, and do not show an echo yet.',
     },
     kpis: [
       { value: '143,050 MHz', label: { fr: 'Fréquence du radar GRAVES', en: 'GRAVES radar frequency' } },
       { value: '475 points', label: { fr: 'Par spectre', en: 'Per spectrum' } },
-      { value: '11 trames', label: { fr: 'À réassembler à chaque fois', en: 'To reassemble each time' } },
-      { value: '115 200 bauds', label: { fr: 'Liaison USB série', en: 'USB serial link' } },
+      { value: { fr: '11 trames', en: '11 frames' }, label: { fr: 'À réassembler à chaque fois', en: 'To reassemble each time' } },
+      { value: { fr: '115 200 bauds', en: '115,200 baud' }, label: { fr: 'Liaison USB série', en: 'USB serial link' } },
     ],
-    tags: ['Icom IC-705', 'Protocole CI-V', 'BCD Little-Endian', 'Python Multi-Thread', 'Radar GRAVES', 'Waterfall DSP'],
+    tags: ['Icom IC-705', { fr: 'Protocole CI-V', en: 'CI-V protocol' }, 'BCD', 'Python', { fr: 'Radar GRAVES', en: 'GRAVES radar' }, { fr: 'Spectre en direct', en: 'Live spectrum' }],
     tradeoffs: [
       {
         decision: {
-          fr: 'Lire la radio dans un fil d’exécution séparé de l’affichage.',
-          en: 'Read the radio in a thread separate from the display.',
+          fr: 'Lire la radio et afficher le spectre dans deux tâches séparées.',
+          en: 'Read the radio and draw the spectrum in two separate tasks.',
         },
         outcome: {
           fr: 'Le tracé peut ralentir sans bloquer la lecture, ce qui compte pour des échos de moins d’une seconde.',
@@ -216,23 +229,29 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
     geii: [
       {
         key: 'concevoir',
-        summary: { fr: 'Décodage du protocole CI-V et reconstruction du spectre.', en: 'CI-V protocol decoding and spectrum reconstruction.' },
+        summary: { fr: 'J’ai décodé le protocole CI-V et reconstruit le spectre.', en: 'I decoded the CI-V protocol and rebuilt the spectrum.' },
         bullets: {
-          fr: ['Encodage/décodage fréquences et spans en BCD Little-Endian sur 5 octets.', 'Réassemblage temps réel des 11 trames 0x27 0x00 en vecteur spectral de 475 points.'],
-          en: ['5-byte Little-Endian BCD frequency and span encoding/decoding.', 'Real-time reassembly of 11 0x27 0x00 CI-V packets into 475-point sweeps.'],
+          fr: [
+            'Les fréquences voyagent sur 5 octets, en commençant par la fin (BCD little-endian).',
+            'Les 11 trames d’un balayage sont remises bout à bout pour donner 475 points.',
+          ],
+          en: [
+            'Frequencies travel on 5 bytes, starting from the end (little-endian BCD).',
+            'The 11 frames of a sweep are put back together to give 475 points.',
+          ],
         },
       },
       {
         key: 'verifier',
-        summary: { fr: 'Essais avec la radio, commande par commande.', en: 'Tests with the radio, one command at a time.' },
+        summary: { fr: 'J’ai essayé chaque commande avec la vraie radio.', en: 'I tried every command with the real radio.' },
         bullets: {
           fr: [
-            'Chaque réglage est confirmé par la radio (accusé 0xFB) avant de passer au suivant.',
-            'Captures du spectre enregistrées en image et en CSV horodaté.',
+            'Le programme attend que la radio confirme un réglage (0xFB) avant de passer au suivant.',
+            'Les spectres sont enregistrés en image et en CSV horodaté.',
           ],
           en: [
-            'Every setting is confirmed by the radio (0xFB acknowledgement) before moving on.',
-            'Spectrum captures saved as images and time-stamped CSV files.',
+            'The program waits for the radio to confirm a setting (0xFB) before moving on.',
+            'Spectra are saved as images and time-stamped CSV files.',
           ],
         },
       },
@@ -244,9 +263,9 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
       nodes: [
         {
           id: 'graves',
-          eyebrow: 'ÉCHO IONOSPHÈRE',
-          title: { fr: 'Radar GRAVES', en: 'GRAVES Radar' },
-          spec: '143.050 MHz · Doppler',
+          eyebrow: { fr: 'DANS LE CIEL', en: 'IN THE SKY' },
+          title: { fr: 'Radar GRAVES', en: 'GRAVES radar' },
+          spec: { fr: '143,050 MHz', en: '143.050 MHz' },
           inspector: {
             fr: 'Les météores laissent une trace ionisée qui renvoie un instant les ondes du radar français GRAVES.',
             en: 'Meteors leave an ionised trail that briefly reflects the waves of the French GRAVES radar.',
@@ -258,12 +277,12 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
         {
           id: 'ic705',
-          eyebrow: 'TRANSCEIVER SDR',
-          title: { fr: 'Icom IC-705 (0xA4)', en: 'Icom IC-705 (0xA4)' },
-          spec: 'CW-R · USB COM14',
+          eyebrow: 'RADIO',
+          title: { fr: 'Icom IC-705', en: 'Icom IC-705' },
+          spec: { fr: 'Reliée en USB', en: 'Connected by USB' },
           inspector: {
-            fr: 'Détection automatique PnP (VID_0C26 / PID_0036) sélectionnant le port série CI-V et rejetant le port GPS.',
-            en: 'PnP auto-detection (VID_0C26 / PID_0036) isolating the CI-V serial port from the secondary GPS port.',
+            fr: 'La radio ouvre deux ports sur le PC. Le programme reconnaît celui des commandes et écarte celui du GPS.',
+            en: 'The radio opens two ports on the PC. The program recognises the command port and ignores the GPS one.',
           },
           layer: 'hardware',
           x: 212,
@@ -272,12 +291,12 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
         {
           id: 'parser',
-          eyebrow: 'THREAD SÉRIE',
-          title: { fr: 'Décodeur CI-V BCD', en: 'CI-V BCD Parser' },
-          spec: '11 paquets → 475 pts',
+          eyebrow: { fr: 'LECTURE', en: 'READING' },
+          title: { fr: 'Décodeur CI-V', en: 'CI-V decoder' },
+          spec: { fr: '11 trames, 475 points', en: '11 frames, 475 points' },
           inspector: {
-            fr: 'Thread dédié lisant 115 200 bauds 8N1, vérifiant 0xFB et réassemblant les 11 paquets spectraux sans bloquer l’IHM.',
-            en: 'Dedicated 115,200 8N1 reader verifying 0xFB ACKs and defragmenting 11 scope packets without blocking UI.',
+            fr: 'Il lit la liaison à 115 200 bauds, vérifie les confirmations (0xFB) et recolle les 11 morceaux du spectre sans bloquer l’affichage.',
+            en: 'It reads the link at 115,200 baud, checks the confirmations (0xFB) and joins the 11 pieces of the spectrum without blocking the display.',
           },
           layer: 'firmware',
           x: 404,
@@ -286,12 +305,12 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
         {
           id: 'waterfall',
-          eyebrow: 'VISUALISATION',
-          title: { fr: 'Spectre + historique', en: 'Spectrum + history' },
-          spec: 'Tkinter · CSV + PNG',
+          eyebrow: { fr: 'AFFICHAGE', en: 'DISPLAY' },
+          title: { fr: 'Spectre et historique', en: 'Spectrum and history' },
+          spec: { fr: 'Images et CSV', en: 'Images and CSV' },
           inspector: {
-            fr: 'Spectre du moment et 100 derniers balayages, avec enregistrement des captures.',
-            en: 'Current spectrum and the last 100 sweeps, with saved captures.',
+            fr: 'On y voit le spectre du moment et les 100 derniers balayages, et les captures peuvent être enregistrées.',
+            en: 'It shows the current spectrum and the last 100 sweeps, and captures can be saved.',
           },
           layer: 'software',
           x: 595,
@@ -300,15 +319,15 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
       ],
       edges: [
-        { from: 'graves', to: 'ic705', label: 'VHF Echo', tone: 'copper' },
-        { from: 'ic705', to: 'parser', label: 'CI-V 115k' },
-        { from: 'parser', to: 'waterfall', label: '475 pts' },
+        { from: 'graves', to: 'ic705', label: { fr: 'Écho radio', en: 'Radio echo' }, tone: 'copper' },
+        { from: 'ic705', to: 'parser', label: 'CI-V' },
+        { from: 'parser', to: 'waterfall', label: '475 points' },
       ],
     },
     simulator: 'graves-waterfall',
     gallery: [
-      { src: '/media/graves-meteor-1.webp', caption: { fr: 'Capture du 11 décembre 2026 sur 143,050 MHz', en: 'Capture from December 11, 2026 on 143.050 MHz' } },
-      { src: '/media/graves-meteor-2.webp', caption: { fr: 'Deuxième capture, enregistrée par le programme Python', en: 'Second capture, saved by the Python program' } },
+      { src: '/media/graves-meteor-1.webp', caption: { fr: 'Capture du 11 décembre 2026 sur 145,050 MHz, la fréquence de test du TP', en: 'Capture from December 11, 2026 on 145.050 MHz, the lab’s test frequency' } },
+      { src: '/media/graves-meteor-2.webp', caption: { fr: 'Deuxième capture sur 145,050 MHz, enregistrée par le programme Python', en: 'Second capture on 145.050 MHz, saved by the Python program' } },
     ],
   },
   {
@@ -324,26 +343,25 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
     pole: 'rf-sdr',
     origin: 'PERSO',
     period: 'Juil 2026',
-    isFlagship: true,
     cover: '/media/wifi-csi-signal.webp',
     accentHex: '#10B981',
     modelKind: 'wifi-csi',
-    stageLabel: 'ESP32 TX/RX 2.4 GHZ · 64 CSI SUBCARRIERS · FFT BPM',
+    stageLabel: { fr: 'Les deux ESP32', en: 'The two ESP32 boards' },
     summary: {
       fr: 'Deux ESP32 et aucune caméra : en observant comment une personne déforme le signal Wi-Fi entre les deux, un programme Python distingue pièce vide, présence immobile et mouvement, et cherche le rythme de la respiration.',
       en: 'Two ESP32 boards and no camera: by watching how a person distorts the Wi-Fi signal between them, a Python program tells an empty room from someone still or moving, and looks for their breathing rate.',
     },
     context: {
-      fr: "Le premier ESP32 envoie 50 paquets par seconde, le second mesure l'état du canal radio sur 64 fréquences voisines et le transmet au PC. Les cartes sont à 2 ou 4 mètres l'une de l'autre. Un filtre garde les variations de 0,1 à 0,5 Hz, soit 6 à 30 respirations par minute, puis une FFT trouve le rythme dominant. C'est une expérience : la respiration ne se lit bien que si la personne reste immobile.",
-      en: 'The first ESP32 sends 50 packets per second; the second measures the radio channel on 64 neighbouring frequencies and passes it to the PC. The boards sit 2 to 4 metres apart. A filter keeps variations from 0.1 to 0.5 Hz, or 6 to 30 breaths per minute, then an FFT finds the dominant rate. This is an experiment: breathing only reads well when the person stays still.',
+      fr: "Une personne placée entre deux appareils Wi-Fi déforme le signal. L'idée est de s'en servir pour détecter sa présence, et même sa respiration, sans caméra. Le premier ESP32 envoie 50 paquets par seconde. Le second, placé à 2 ou 4 mètres, mesure l'état du canal radio sur 64 fréquences voisines et le transmet au PC. Un filtre garde les variations de 0,1 à 0,5 Hz, soit 6 à 30 respirations par minute, puis une FFT, un calcul qui sépare les fréquences d'un signal, trouve le rythme dominant. Cela reste une expérience : la respiration ne se lit bien que chez une personne immobile.",
+      en: 'A person between two Wi-Fi devices distorts the signal. The idea is to use that to detect their presence, and even their breathing, without a camera. The first ESP32 sends 50 packets per second. The second, 2 or 4 metres away, measures the radio channel on 64 neighbouring frequencies and passes it to the PC. A filter keeps variations from 0.1 to 0.5 Hz, or 6 to 30 breaths per minute, then an FFT, a calculation that separates the frequencies in a signal, finds the dominant rate. This is still an experiment: breathing only reads well when the person stays still.',
     },
     kpis: [
-      { value: '64 SC', label: { fr: 'Sous-porteuses OFDM CSI', en: 'OFDM CSI Subcarriers' } },
-      { value: '921 600 bds', label: { fr: 'Flux série temps réel', en: 'Live Serial Telemetry' } },
-      { value: '0,1–0,5 Hz', label: { fr: 'Filtre Butterworth (6–30 BPM)', en: 'Butterworth (6–30 BPM)' } },
-      { value: '50 Hz UDP', label: { fr: 'Sondage RF continu TX→RX', en: 'Continuous TX→RX Ping' } },
+      { value: '64', label: { fr: 'Fréquences voisines mesurées', en: 'Neighbouring frequencies measured' } },
+      { value: { fr: '921 600 bauds', en: '921,600 baud' }, label: { fr: 'Débit vers le PC', en: 'Speed to the PC' } },
+      { value: '0,1–0,5 Hz', label: { fr: 'Filtre (6 à 30 respirations/min)', en: 'Filter (6 to 30 breaths/min)' } },
+      { value: { fr: '50 par seconde', en: '50 per second' }, label: { fr: 'Paquets envoyés en continu', en: 'Packets sent continuously' } },
     ],
-    tags: ['Wi-Fi CSI 2,4 GHz', 'ESP32 TX/RX', 'DSP Python / SciPy', 'Butterworth SOS', 'FFT Respiration', 'Radar Passif'],
+    tags: ['Wi-Fi CSI 2,4 GHz', 'ESP32', { fr: 'Python et SciPy', en: 'Python and SciPy' }, { fr: 'Filtrage', en: 'Filtering' }, 'FFT', { fr: 'Sans caméra', en: 'No camera' }],
     tradeoffs: [
       {
         decision: {
@@ -359,34 +377,44 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
     geii: [
       {
         key: 'concevoir',
-        summary: { fr: 'Liaison radio Wi-Fi CSI dédiée (TX/RX) et chaîne DSP temps réel.', en: 'Dedicated TX/RX Wi-Fi CSI link and real-time DSP chain.' },
+        summary: { fr: 'Deux ESP32, et un traitement du signal en direct.', en: 'Two ESP32 boards, and live signal processing.' },
         bullets: {
-          fr: ['Firmware TX émettant un flux UDP continu à 50 Hz vers le point d’accès ESP32 RX extracteur de CSI.', 'Chaîne SciPy/NumPy : fenêtrage 200 échantillons, filtrage Butterworth 0,1–0,5 Hz et extraction FFT du pic BPM.'],
-          en: ['ESP32 TX firmware streaming 50 Hz UDP bursts to an ESP32 RX Access Point dumping 64-subcarrier CSI vectors.', 'SciPy/NumPy DSP pipeline: 200-sample rolling buffer, 0.1–0.5 Hz Butterworth filter, and Hanning FFT BPM estimator.'],
+          fr: [
+            'Le premier ESP32 envoie des paquets UDP à 50 Hz ; le second sert de point d’accès et mesure le canal radio.',
+            'En Python (SciPy, NumPy), le programme prend 200 mesures, les filtre de 0,1 à 0,5 Hz et cherche le rythme de la respiration par FFT.',
+          ],
+          en: [
+            'The first ESP32 sends UDP packets at 50 Hz; the second acts as the access point and measures the radio channel.',
+            'In Python (SciPy, NumPy), the program takes 200 readings, filters them from 0.1 to 0.5 Hz and looks for the breathing rate with an FFT.',
+          ],
         },
       },
       {
         key: 'verifier',
-        summary: { fr: 'Calibration des seuils d’état et diagnostic série bas niveau.', en: 'State threshold calibration and low-level serial diagnostics.' },
+        summary: { fr: 'Régler les seuils et surveiller la liaison.', en: 'Setting the thresholds and watching the link.' },
         bullets: {
-          fr: ['Journalisation temps réel du débit effectif (~8,5 Hz utile), détection de paquets perdus et validation pièce vide / immobile / passage.'],
-          en: ['Live logging of effective sampling rate (~8.5 Hz), packet-drop watchdog, and empty/static/motion classification validation.'],
+          fr: [
+            'Le programme note le débit utile (environ 8,5 Hz) et les paquets perdus. Je l’ai essayé pièce vide, avec une personne immobile, puis en mouvement.',
+          ],
+          en: [
+            'The program logs the useful rate (about 8.5 Hz) and lost packets. I tried it with an empty room, someone still, then someone moving.',
+          ],
         },
       },
     ],
     diagram: {
       width: 760,
       height: 210,
-      subtitle: { fr: 'RADAR PASSIF WI-FI 2,4 GHZ · ESP32 TX/RX → BUTTERWORTH → FFT BPM', en: '2.4 GHZ PASSIVE WI-FI RADAR · ESP32 TX/RX → BUTTERWORTH → FFT BPM' },
+      subtitle: { fr: 'DU SIGNAL WI-FI À LA RESPIRATION', en: 'FROM THE WI-FI SIGNAL TO BREATHING' },
       nodes: [
         {
           id: 'tx',
-          eyebrow: 'ÉMETTEUR RF',
-          title: { fr: 'ESP32 TX (UDP)', en: 'ESP32 TX (UDP)' },
-          spec: '2.4 GHz · 50 Hz',
+          eyebrow: { fr: 'ENVOI', en: 'SENDING' },
+          title: { fr: 'ESP32 émetteur', en: 'ESP32 transmitter' },
+          spec: { fr: '50 paquets par seconde', en: '50 packets per second' },
           inspector: {
-            fr: 'Se connecte automatiquement au réseau ESP32-CSI-Sensing et émet un train continu de trames UDP à 50 Hz sur batterie 5 V.',
-            en: 'Auto-connects to ESP32-CSI-Sensing AP and transmits continuous 50 Hz UDP probe packets on 5 V battery.',
+            fr: 'Alimenté en 5 V par une batterie, il se connecte tout seul au second ESP32 et lui envoie des paquets à 50 Hz.',
+            en: 'Powered at 5 V by a battery, it connects by itself to the second ESP32 and sends it packets at 50 Hz.',
           },
           layer: 'rf',
           x: 20,
@@ -395,12 +423,12 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
         {
           id: 'rx',
-          eyebrow: 'RÉCEPTEUR CSI',
-          title: { fr: 'ESP32 RX (AP)', en: 'ESP32 RX (AP)' },
-          spec: '64 Sous-porteuses · 921k',
+          eyebrow: { fr: 'RÉCEPTION', en: 'RECEIVING' },
+          title: { fr: 'ESP32 récepteur', en: 'ESP32 receiver' },
+          spec: { fr: '64 fréquences', en: '64 frequencies' },
           inspector: {
-            fr: 'Extrait la réponse impulsionnelle complexe du canal (64 sous-porteuses OFDM) + RSSI et pousse chaque vecteur en UART 921 600 bauds.',
-            en: 'Extracts complex channel response across 64 OFDM subcarriers + RSSI and streams frames over 921,600 baud UART.',
+            fr: 'Il mesure le canal radio sur 64 fréquences et la puissance reçue, puis envoie le tout au PC à 921 600 bauds.',
+            en: 'It measures the radio channel on 64 frequencies and the received power, then sends everything to the PC at 921,600 baud.',
           },
           layer: 'hardware',
           x: 208,
@@ -409,12 +437,12 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
         {
           id: 'dsp',
-          eyebrow: 'TRAITEMENT DSP',
-          title: { fr: 'Butterworth SOS', en: 'Butterworth SOS' },
-          spec: '0.1–0.5 Hz · 200 pts',
+          eyebrow: { fr: 'TRI', en: 'FILTERING' },
+          title: { fr: 'Filtre', en: 'Filter' },
+          spec: { fr: '0,1 à 0,5 Hz', en: '0.1 to 0.5 Hz' },
           inspector: {
-            fr: 'Filtre passe-bande d’ordre 2 isolant les micro-mouvements thoraciques (6–30 BPM) et calculant la variance glissante σ.',
-            en: '2nd-order SOS bandpass isolating chest micro-motion (6–30 BPM) alongside rolling variance σ classification.',
+            fr: 'Il ne garde que les mouvements lents de la poitrine (6 à 30 par minute). Le programme mesure aussi de combien le signal varie, pour repérer un mouvement.',
+            en: 'It keeps only the slow movements of the chest (6 to 30 per minute). The program also measures how much the signal varies, to spot movement.',
           },
           layer: 'firmware',
           x: 402,
@@ -423,12 +451,12 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
         {
           id: 'fft',
-          eyebrow: 'CLASSIFICATION',
-          title: { fr: 'FFT & Statut Live', en: 'FFT & Live Status' },
-          spec: 'Présence · BPM',
+          eyebrow: { fr: 'RÉSULTAT', en: 'RESULT' },
+          title: { fr: 'FFT et état', en: 'FFT and status' },
+          spec: { fr: 'Présence et respiration', en: 'Presence and breathing' },
           inspector: {
-            fr: 'Transformée de Fourier rapide identifiant la fréquence respiratoire en BPM et bannière temps réel (Vide / Présence / Mouvement).',
-            en: 'Fast Fourier Transform estimating breathing frequency in BPM with live room-state telemetry.',
+            fr: 'La FFT donne le nombre de respirations par minute. L’écran affiche pièce vide, présence ou mouvement.',
+            en: 'The FFT gives the number of breaths per minute. The screen shows empty room, presence or movement.',
           },
           layer: 'software',
           x: 594,
@@ -437,14 +465,14 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
       ],
       edges: [
-        { from: 'tx', to: 'rx', label: 'Fresnel 2.4G', tone: 'copper' },
-        { from: 'rx', to: 'dsp', label: 'UART 921k' },
-        { from: 'dsp', to: 'fft', label: '0.1–0.5 Hz', tone: 'copper' },
+        { from: 'tx', to: 'rx', label: '2,4 GHz', tone: 'copper' },
+        { from: 'rx', to: 'dsp', label: 'USB' },
+        { from: 'dsp', to: 'fft', label: { fr: 'Respiration', en: 'Breathing' }, tone: 'copper' },
       ],
     },
     simulator: 'wifi-csi-breathing',
     gallery: [
-      { src: '/media/wifi-csi-signal.webp', caption: { fr: 'Pipeline DSP Wi-Fi CSI : sous-porteuses 2,4 GHz, onde respiratoire Butterworth 0,1–0,5 Hz et pic FFT (BPM)', en: 'Wi-Fi CSI DSP pipeline: 2.4 GHz subcarriers, 0.1–0.5 Hz Butterworth breathing wave, and FFT BPM peak' } },
+      { src: '/media/wifi-csi-signal.webp', caption: { fr: 'Le signal à chaque étape : canal Wi-Fi à 2,4 GHz, respiration filtrée de 0,1 à 0,5 Hz, puis pic de la FFT', en: 'The signal at each step: 2.4 GHz Wi-Fi channel, breathing filtered from 0.1 to 0.5 Hz, then the FFT peak' } },
     ],
   },
   {
@@ -454,8 +482,8 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
       en: 'How real components behave up to 1.3 GHz',
     },
     subtitle: {
-      fr: 'BUT3 GEII S5 · Analyseur de réseau, abaque de Smith et uSimmics',
-      en: 'BUT3 GEII S5 · Network analyser, Smith chart and uSimmics',
+      fr: 'Travaux pratiques de BUT3 · Analyseur de réseau, abaque de Smith et uSimmics',
+      en: 'Third-year lab work · Network analyser, Smith chart and uSimmics',
     },
     pole: 'rf-sdr',
     origin: 'SAE',
@@ -463,27 +491,27 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
     cover: '/media/vna-s1p-impedance.webp',
     accentHex: '#D97706',
     modelKind: 'vna-analyzer',
-    stageLabel: 'PLANAR TR1300/1 · 300 KHZ–1.3 GHZ · TOUCHSTONE .S1P',
+    stageLabel: { fr: 'L’analyseur de réseau', en: 'The network analyser' },
     summary: {
       fr: "À haute fréquence, un condensateur finit par se comporter comme une bobine. J'ai mesuré cinq composants à l'analyseur de réseau, puis reproduit leur comportement réel en simulation.",
       en: 'At high frequency, a capacitor eventually behaves like a coil. I measured five components on a network analyser, then reproduced their real behaviour in simulation.',
     },
     context: {
-      fr: 'Travaux pratiques de haute fréquence, sur un analyseur Planar TR1300/1 étalonné avant chaque série. Chaque composant est mesuré en 2 001 points de 300 kHz à 1,3 GHz, puis converti en impédance sous uSimmics. On y lit la fréquence à partir de laquelle il ne joue plus son rôle, et ses défauts : inductance des pattes, résistance et capacité parasites.',
-      en: 'High-frequency lab work on a Planar TR1300/1 analyser, calibrated before each series. Each component is measured at 2,001 points from 300 kHz to 1.3 GHz, then converted to impedance in uSimmics. The curves show the frequency at which it stops doing its job, and its flaws: lead inductance, stray resistance and capacitance.',
+      fr: 'À haute fréquence, un composant ne fait plus ce qu’on attend de lui : un condensateur finit par se comporter comme une bobine. Pour voir à partir de quand, j’ai mesuré cinq composants en travaux pratiques, sur un analyseur Planar TR1300/1 étalonné avant chaque série. Chacun est mesuré en 2 001 points, de 300 kHz à 1,3 GHz, puis converti en impédance sous uSimmics. On y lit la fréquence à partir de laquelle il ne joue plus son rôle, et ce qui l’explique : l’inductance de ses pattes, sa résistance et sa capacité parasites.',
+      en: 'At high frequency, a component no longer does what you expect of it: a capacitor ends up behaving like a coil. To see when that happens, I measured five components in lab work, on a Planar TR1300/1 analyser calibrated before each series. Each one is measured at 2,001 points, from 300 kHz to 1.3 GHz, then converted to impedance in uSimmics. The curves show the frequency at which it stops doing its job, and what explains it: lead inductance, stray resistance and stray capacitance.',
     },
     kpis: [
-      { value: '1,3 GHz', label: { fr: 'Balayage VNA (2 001 pts)', en: 'VNA Sweep (2,001 pts)' } },
-      { value: '13,2 → 23 MHz', label: { fr: 'Limite : à pattes → en surface', en: 'Limit: leaded → surface-mount' } },
+      { value: '1,3 GHz', label: { fr: 'Fréquence maximale mesurée', en: 'Highest frequency measured' } },
+      { value: '13,2 → 23 MHz', label: { fr: 'Limite : à pattes → sans pattes', en: 'Limit: with leads → without' } },
       { value: '242,5 MHz', label: { fr: 'Limite de la bobine', en: 'Coil limit' } },
       { value: '15,95 MHz', label: { fr: 'Résonance du quartz', en: 'Crystal resonance' } },
     ],
-    tags: ['VNA Planar TR1300/1', 'Touchstone .s1p', 'Abaque de Smith', 'uSimmics', 'Calibrage SOL', 'SRF / ESL / EPC'],
+    tags: ['Planar TR1300/1', { fr: 'Fichiers .s1p', en: '.s1p files' }, { fr: 'Abaque de Smith', en: 'Smith chart' }, 'uSimmics', { fr: 'Étalonnage', en: 'Calibration' }, { fr: 'Résonances', en: 'Resonances' }],
     tradeoffs: [
       {
         decision: {
-          fr: 'Comparer le même condensateur en version à pattes et en version montée en surface.',
-          en: 'Compare the same capacitor in leaded and surface-mount versions.',
+          fr: 'Comparer le même condensateur avec des pattes, puis monté en surface (CMS).',
+          en: 'Compare the same capacitor with leads, then surface-mounted.',
         },
         outcome: {
           fr: 'Sans pattes, le condensateur reste utile jusqu’à 23 MHz au lieu de 13,2 MHz. C’est la raison concrète de placer des condensateurs CMS au plus près des puces.',
@@ -494,34 +522,44 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
     geii: [
       {
         key: 'verifier',
-        summary: { fr: 'Calibrage SOL 50 Ω et acquisition vectorielle S11 (Re/Im).', en: '50 Ω SOL calibration and vector S11 (Re/Im) sweeps.' },
+        summary: { fr: 'Étalonner l’appareil avant de mesurer.', en: 'Calibrating the instrument before measuring.' },
         bullets: {
-          fr: ['Vérification des 3 étalons Short / Open / Load 50 Ω sur abaque de Smith.', 'Relevé des fréquences d’auto-résonance (13,2 MHz, 23,0 MHz, 15,95 MHz, 75,4 MHz, 242,5 MHz).'],
-          en: ['Verified Short / Open / 50 Ω Load standards directly on the Smith Chart.', 'Extracted real self-resonant frequencies (13.2, 23.0, 15.95, 75.4, and 242.5 MHz).'],
+          fr: [
+            'Les 3 étalons (court-circuit, circuit ouvert, 50 Ω) sont vérifiés sur l’abaque de Smith.',
+            'Résonances relevées : 13,2 MHz, 23,0 MHz, 15,95 MHz, 75,4 MHz et 242,5 MHz.',
+          ],
+          en: [
+            'The 3 standards (short, open, 50 Ω) are checked on the Smith chart.',
+            'Resonances found: 13.2 MHz, 23.0 MHz, 15.95 MHz, 75.4 MHz and 242.5 MHz.',
+          ],
         },
       },
       {
         key: 'concevoir',
-        summary: { fr: 'Conversion stoz(S11) et identification de modèles équivalents RLC.', en: 'stoz(S11) conversion and equivalent RLC parasitic modeling.' },
+        summary: { fr: 'Retrouver le schéma équivalent de chaque composant.', en: 'Finding the equivalent circuit of each component.' },
         bullets: {
-          fr: ['Exploitation directe des 8 fichiers Touchstone .s1p dans uSimmics (300 kHz – 1,3 GHz) pour identifier les composants réels.'],
-          en: ['Imported all 8 real Touchstone .s1p datasets into uSimmics (300 kHz – 1.3 GHz) to synthesize equivalent RF models.'],
+          fr: [
+            'Les 8 fichiers de mesure (300 kHz – 1,3 GHz) sont repris tels quels dans uSimmics pour identifier les composants réels.',
+          ],
+          en: [
+            'The 8 measurement files (300 kHz – 1.3 GHz) go straight into uSimmics to identify the real components.',
+          ],
         },
       },
     ],
     diagram: {
       width: 760,
       height: 210,
-      subtitle: { fr: 'MÉTROLOGIE RF · CALIBRAGE SOL → PLANAR TR1300/1 → MODÈLES USIMMICS', en: 'RF METROLOGY · SOL CAL → PLANAR TR1300/1 → USIMMICS MODELS' },
+      subtitle: { fr: 'DE L’ÉTALONNAGE AU MODÈLE', en: 'FROM CALIBRATION TO MODEL' },
       nodes: [
         {
           id: 'sol',
-          eyebrow: 'ÉTAPE 1',
-          title: { fr: 'Calibrage SOL 50 Ω', en: '50 Ω SOL Cal Kit' },
-          spec: 'Short · Open · Load',
+          eyebrow: { fr: 'AVANT DE MESURER', en: 'BEFORE MEASURING' },
+          title: { fr: 'Étalonnage à 50 Ω', en: '50 Ω calibration' },
+          spec: { fr: '3 étalons', en: '3 standards' },
           inspector: {
-            fr: 'Positionnement du plan de référence au connecteur SMA pour éliminer les erreurs systématiques de directivité et de câble.',
-            en: 'Sets the measurement reference plane right at the SMA port to cancel fixture and cable phase errors.',
+            fr: 'Il place le point de mesure au niveau du connecteur, pour que le câble et l’appareil ne faussent pas le résultat.',
+            en: 'It puts the measurement point right at the connector, so the cable and the instrument do not skew the result.',
           },
           layer: 'safety',
           x: 20,
@@ -530,12 +568,12 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
         {
           id: 'vna',
-          eyebrow: 'INSTRUMENT',
+          eyebrow: { fr: 'MESURE', en: 'MEASUREMENT' },
           title: { fr: 'Planar TR1300/1', en: 'Planar TR1300/1 VNA' },
-          spec: '300 kHz – 1.3 GHz',
+          spec: { fr: 'Jusqu’à 1,3 GHz', en: 'Up to 1.3 GHz' },
           inspector: {
-            fr: 'Balayage logarithmique 2 001 points mesurant le coefficient de réflexion complexe S11 (partie réelle & imaginaire) des 5 DUT.',
-            en: '2,001-point logarithmic sweep measuring complex S11 reflection (Re/Im) across all 5 passive DUTs.',
+            fr: 'Il mesure en 2 001 points la part du signal renvoyée par chaque composant (S11). 5 composants y sont passés.',
+            en: 'It measures, at 2,001 points, how much of the signal each component sends back (S11). 5 components went through it.',
           },
           layer: 'rf',
           x: 208,
@@ -544,12 +582,12 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
         {
           id: 's1p',
-          eyebrow: 'DONNÉES .S1P',
-          title: { fr: '8 Fichiers Touchstone', en: '8 Touchstone Files' },
-          spec: 'CMS · THT · L · Quartz',
+          eyebrow: { fr: 'FICHIERS', en: 'FILES' },
+          title: { fr: '8 fichiers de mesure', en: '8 measurement files' },
+          spec: { fr: '5 composants', en: '5 components' },
           inspector: {
-            fr: 'Archive brute Re/Im exploitée à la fois sous uSimmics (stoz) et en post-traitement Python/NumPy pour tracer |Z(f)| et Smith.',
-            en: 'Raw Re/Im Touchstone files analyzed in both uSimmics (stoz) and Python/NumPy to plot |Z(f)| and Smith trajectories.',
+            fr: 'Les données brutes servent deux fois : dans uSimmics, puis en Python pour tracer l’impédance et l’abaque de Smith.',
+            en: 'The raw data is used twice: in uSimmics, then in Python to plot impedance and the Smith chart.',
           },
           layer: 'firmware',
           x: 402,
@@ -558,12 +596,12 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
         {
           id: 'model',
-          eyebrow: 'EXTRACTION',
-          title: { fr: 'Modèles Parasites', en: 'Parasitic RLC Models' },
-          spec: 'SRF · ESL · EPC · ESR',
+          eyebrow: { fr: 'MODÈLE', en: 'MODEL' },
+          title: { fr: 'Modèle réel', en: 'Real model' },
+          spec: { fr: 'Défauts compris', en: 'Flaws included' },
           inspector: {
-            fr: 'Identification des zones capacitives/inductives et choix technologique CMS pour les cartes haute fréquence.',
-            en: 'Quantifies capacitive/inductive crossover points and guides SMD decoupling selection on high-speed PCBs.',
+            fr: 'Il montre à quel moment le composant change de comportement, et pourquoi préférer le montage en surface à haute fréquence.',
+            en: 'It shows when the component changes behaviour, and why surface-mount is the better choice at high frequency.',
           },
           layer: 'software',
           x: 594,
@@ -572,14 +610,14 @@ export const rfAndTelecomProjects: ProjectEntry[] = [
         },
       ],
       edges: [
-        { from: 'sol', to: 'vna', label: 'Ref 50 Ω' },
-        { from: 'vna', to: 's1p', label: 'S11 Re/Im', tone: 'copper' },
-        { from: 's1p', to: 'model', label: 'Z = stoz(S11)', tone: 'copper' },
+        { from: 'sol', to: 'vna', label: '50 Ω' },
+        { from: 'vna', to: 's1p', label: 'S11', tone: 'copper' },
+        { from: 's1p', to: 'model', label: { fr: 'Impédance', en: 'Impedance' }, tone: 'copper' },
       ],
     },
     gallery: [
-      { src: '/media/vna-s1p-impedance.webp', caption: { fr: 'Courbes réelles |Z(f)| et |S11| mesurées au VNA Planar TR1300/1 (SRF THT 13,2 MHz vs CMS 23,0 MHz, bobine 242,5 MHz)', en: 'Measured |Z(f)| and |S11| VNA sweeps on Planar TR1300/1 (THT SRF 13.2 MHz vs SMD 23.0 MHz, inductor 242.5 MHz)' } },
-      { src: '/media/vna-s1p-smith.webp', caption: { fr: 'Abaque de Smith réel : étalons SOL 50 Ω (gauche) et trajectoires S11 CMS / THT / Bobine (droite)', en: 'Measured Smith Chart: 50 Ω SOL calibration standards (left) and SMD / THT / Inductor S11 arcs (right)' } },
+      { src: '/media/vna-s1p-impedance.webp', caption: { fr: 'Impédance et S11 mesurés. Limites relevées : 13,2 MHz pour le condensateur à pattes, 23,0 MHz pour le CMS, 242,5 MHz pour la bobine', en: 'Measured impedance and S11. Limits found: 13.2 MHz for the leaded capacitor, 23.0 MHz for the surface-mount one, 242.5 MHz for the coil' } },
+      { src: '/media/vna-s1p-smith.webp', caption: { fr: 'Abaque de Smith mesuré : les étalons (court-circuit, circuit ouvert, 50 Ω) à gauche, les composants à droite', en: 'Measured Smith chart: the standards (short, open, 50 Ω) on the left, the components on the right' } },
     ],
   },
 ];

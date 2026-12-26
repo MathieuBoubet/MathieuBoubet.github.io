@@ -1,10 +1,11 @@
-import { allProjects, projectPoles, type Model3DKind, type ProjectPole } from '../content/projects';
+import { siteProjects } from 'virtual:site-index';
+import type { Model3DKind, ProjectPole } from '../content/projects/schema';
 import { waitIdle } from './core/scheduling';
 
 /**
  * Préparation de la 3D en arrière-plan.
  *
- * - Pages de texte : seul le code est téléchargé, une fois la page chargée. L'atelier n'est construit
+ * - Pages de texte, sur ordinateur : seul le code est téléchargé, une fois la page chargée. L'atelier n'est construit
  *   d'avance que sur une machine confortable, après quelques secondes de calme.
  * - Survol d'un lien vers une scène 3D : la scène visée est préparée tout de suite.
  * - Dans l'atelier : un modèle par pôle, puis ceux du pôle survolé.
@@ -59,15 +60,24 @@ const importWorkbenchCache = () => import('./core/workbenchStageCache');
 
 const ignore = () => undefined;
 
-/** Télécharge le code des scènes 3D sans rien construire. */
+function download3DCode(): void {
+  importHallScene().catch(ignore);
+  importHallCache().catch(ignore);
+  importWorkbenchScene().catch(ignore);
+}
+
+/** Ouverture du menu sur téléphone : le visiteur va peut-être vers l'atelier. */
+export function prefetch3DChunksNow(): void {
+  if (!isDataSaverEnabled()) download3DCode();
+}
+
+/**
+ * Télécharge le code des scènes 3D sans rien construire. Sur téléphone, on attend un geste
+ * (ouverture du menu) : une page de texte n'a pas à coûter 217 Ko de 3D.
+ */
 export function prefetch3DChunksOnIdle(): void {
-  if (isDataSaverEnabled()) return;
-  const start = () =>
-    void waitIdle(4000).then(() => {
-      importHallScene().catch(ignore);
-      importHallCache().catch(ignore);
-      importWorkbenchScene().catch(ignore);
-    });
+  if (isDataSaverEnabled() || isConstrainedDevice()) return;
+  const start = () => void waitIdle(4000).then(download3DCode);
   if (document.readyState === 'complete') start();
   else window.addEventListener('load', start, { once: true });
 }
@@ -129,7 +139,7 @@ function warmModelsNext(items: ModelTask[]): void {
 }
 
 export function prioritizePoleModels(pole: ProjectPole): void {
-  warmModelsNext(allProjects.filter((p) => p.pole === pole));
+  warmModelsNext(siteProjects.filter((p) => p.pole === pole));
 }
 
 export function prioritizeProjectModel(modelKind: Model3DKind, accentHex: string): void {
@@ -139,7 +149,8 @@ export function prioritizeProjectModel(modelKind: Model3DKind, accentHex: string
 /** Depuis l'atelier : le premier projet de chaque pôle, celui qui s'ouvre au clic. */
 export function warmFirstModelOfEachPole(): void {
   if (isConstrainedDevice()) return;
-  warmModelsNext(
-    projectPoles.flatMap((pole) => allProjects.find((p) => p.pole === pole.id) ?? [])
+  const firstOfEachPole = siteProjects.filter(
+    (project, i) => siteProjects.findIndex((p) => p.pole === project.pole) === i
   );
+  warmModelsNext(firstOfEachPole);
 }

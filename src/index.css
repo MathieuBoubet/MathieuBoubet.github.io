@@ -9,6 +9,7 @@
   --color-ink: 17 19 21;
   --color-muted: 82 88 96;
   --color-hairline: 214 211 203;
+  --color-on-accent: 255 255 255;
   --color-pcb: 4 120 87;
   --color-pcb-soft: 232 247 240;
   --color-copper: 180 83 9;
@@ -23,6 +24,7 @@
   --color-ink: 244 243 238;
   --color-muted: 156 168 182;
   --color-hairline: 38 49 64;
+  --color-on-accent: 11 15 20;
   --color-pcb: 16 185 129;
   --color-pcb-soft: 11 49 38;
   --color-copper: 245 158 11;

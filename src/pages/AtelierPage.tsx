@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { interestsList, type InterestItem } from '../content/experience';
 import { profile } from '../content/profile';
 import { benchRepairs } from '../content/repairs';
+import { Photo } from '../components/ui/Photo';
 
 export const AtelierPage: React.FC = () => {
   const { t, pick } = useLanguage();
@@ -20,15 +21,15 @@ export const AtelierPage: React.FC = () => {
         <div className="mx-auto max-w-editorial px-4 py-10 sm:px-6">
           <div className="space-y-2">
             <div className="font-mono text-xs uppercase tracking-wider text-pcb">
-              {t('Paillasse Hardware · Entreprise Web · Centres d’Intérêt', 'Home Hardware Bench · Web Venture · Interests')}
+              {t('En dehors des cours', 'Outside my courses')}
             </div>
             <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">
-              {t('Atelier Personnel, DigitalExpress & Terrain', 'Workbench, DigitalExpress & Practice')}
+              {t('Réparations et activités', 'Repairs and activities')}
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
               {t(
-                'Ce que je construis, répare et pratique en dehors des cours.',
-                'What I build, repair, and practice outside academic coursework.'
+                'Je répare des appareils en panne, je développe des sites web et, le reste du temps, je cours ou je joue aux échecs.',
+                'I repair broken devices, build websites and, the rest of the time, go running or play chess.'
               )}
             </p>
           </div>
@@ -64,21 +65,18 @@ export const AtelierPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-3 gap-2 pt-2">
                 {[
-                  { src: '/media/repair-gtx1050ti.webp', id: 'gtx-1050ti', alt: 'GTX 1050 Ti AFOX' },
-                  { src: '/media/repair-ps4-top.webp', id: 'ps4-slim', alt: 'PS4 Slim FW 9.00' },
-                  { src: '/media/repair-kettle.webp', id: 'audio-electromech', alt: 'Électroménager / Paillasse' },
+                  { src: '/media/repair-gtx1050ti.webp', id: 'gtx-1050ti', alt: { fr: 'GTX 1050 Ti réparée', en: 'Repaired GTX 1050 Ti' } },
+                  { src: '/media/repair-ps4-top.webp', id: 'ps4-slim', alt: { fr: 'PS4 Slim ouverte', en: 'Opened PS4 Slim' } },
+                  { src: '/media/repair-kettle.webp', id: 'audio-electromech', alt: { fr: 'Petit électroménager sur l’établi', en: 'Small appliance on the bench' } },
                 ].map((thumb) => (
                   <Link
                     key={thumb.src}
                     to={`/reparations#${thumb.id}`}
                     className="overflow-hidden rounded-lg border border-hairline bg-stage text-left"
                   >
-                    <img
-                      src={thumb.src}
-                      alt={thumb.alt}
-                      loading="lazy"
-                      className="h-20 w-full object-cover transition-transform duration-300 hover:scale-105"
-                    />
+                    <div className="h-24">
+                      <Photo src={thumb.src} alt={pick(thumb.alt)} sizes="180px" crop />
+                    </div>
                   </Link>
                 ))}
               </div>
@@ -87,9 +85,9 @@ export const AtelierPage: React.FC = () => {
                   <Link
                     key={r.id}
                     to={`/reparations#${r.id}`}
-                    className="rounded-md border border-hairline bg-paper px-2 py-1 font-mono text-[10.5px] text-muted transition-colors hover:border-copper/60 hover:text-ink"
+                    className="rounded-md border border-hairline bg-paper px-2.5 py-1.5 font-mono text-xs text-muted transition-colors hover:border-copper/60 hover:text-ink"
                   >
-                    {pick(r.category)}
+                    {pick(r.short)}
                   </Link>
                 ))}
               </div>
@@ -98,20 +96,20 @@ export const AtelierPage: React.FC = () => {
             <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-hairline pt-4">
               <Link
                 to="/reparations"
-                className="inline-flex items-center gap-1.5 rounded-full bg-copper/15 px-3.5 py-1.5 font-mono text-xs font-semibold text-copper transition-colors hover:bg-copper hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full bg-copper/15 px-3.5 py-1.5 font-mono text-xs font-semibold text-copper transition-colors hover:bg-copper hover:text-on-accent"
               >
                 <Flame size={13} />
                 {t(
                   `Ouvrir le carnet de réparations (${benchRepairs.length})`,
-                  `Open repair workbench log (${benchRepairs.length})`
+                  `Open the repair log (${benchRepairs.length})`
                 )}
                 <ArrowRight size={13} />
               </Link>
               <Link
                 to="/projets/flipper-addams-family"
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-muted hover:text-ink"
+                className="inline-flex min-h-[28px] items-center gap-1.5 font-mono text-xs font-semibold text-muted hover:text-ink"
               >
-                {t('Flipper Bally 1992', '1992 Bally Pinball')}
+                {t('Flipper Bally de 1992', '1992 Bally pinball')}
                 <ArrowUpRight size={13} />
               </Link>
             </div>
@@ -122,46 +120,43 @@ export const AtelierPage: React.FC = () => {
             <div className="space-y-4">
               <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-pcb">
                 <Globe size={14} />
-                {t('Développement Web & Entrepreneuriat', 'Web Development & Venture')}
+                {t('Développement web', 'Web development')}
               </div>
               <h2 className="font-display text-2xl font-bold text-ink">
                 {t(
-                  "DigitalExpress EI (ROF) & Prospect'iA / Solvia",
-                  "DigitalExpress (ROF) & Prospect'iA / Solvia"
+                  "DigitalExpress et Prospect'iA / Solvia",
+                  "DigitalExpress and Prospect'iA / Solvia"
                 )}
               </h2>
               <p className="text-sm leading-relaxed text-muted">
                 {t(
-                  "Deux projets web menés pendant le BUT : la refonte du site du ROF avec mon entreprise DigitalExpress (.NET 10, Blazor, 487 praticiens dans l'annuaire), et Prospect'iA / Solvia, une application immobilière développée en équipe (FastAPI, React).",
-                  "Two web projects built during my degree: the ROF website rebuild with my own business DigitalExpress (.NET 10, Blazor, 487 practitioners in the directory), and Prospect'iA / Solvia, a real estate application built as a team (FastAPI, React)."
+                  "Pendant le BUT, j'ai travaillé sur deux projets web. Avec mon entreprise, DigitalExpress, j'ai refait le site du ROF, dont l'annuaire compte 487 praticiens (.NET 10, Blazor). En équipe, nous avons développé Prospect'iA / Solvia, une application immobilière (FastAPI, React).",
+                  "During my degree, I worked on two web projects. With my own business, DigitalExpress, I rebuilt the ROF website, whose directory lists 487 practitioners (.NET 10, Blazor). As a team, we built Prospect'iA / Solvia, a real estate application (FastAPI, React)."
                 )}
               </p>
               <div className="grid grid-cols-3 gap-2 pt-1 font-mono">
                 <div className="rounded-md border border-hairline bg-paper p-3">
-                  <div className="tabular-nums text-base font-bold text-pcb">2 996</div>
-                  <div className="text-[10px] text-muted">{t('Tests ROF verts', 'Green ROF tests')}</div>
+                  <div className="tabular-nums text-base font-bold text-pcb">{t('2 996', '2,996')}</div>
+                  <div className="text-[11px] text-muted">{t('Tests réussis (ROF)', 'Tests passed (ROF)')}</div>
                 </div>
                 <div className="rounded-md border border-hairline bg-paper p-3">
                   <div className="tabular-nums text-base font-bold text-ink">487</div>
-                  <div className="text-[10px] text-muted">{t('Praticiens ROF', 'ROF practitioners')}</div>
+                  <div className="text-[11px] text-muted">{t('Praticiens (ROF)', 'Practitioners (ROF)')}</div>
                 </div>
                 <div className="rounded-md border border-hairline bg-paper p-3">
-                  <div className="text-base font-bold text-copper">RGPD</div>
-                  <div className="text-[10px] text-muted">{t('IA 0 PII', '0-PII AI')}</div>
+                  <div className="text-base font-bold text-copper">{t('RGPD', 'GDPR')}</div>
+                  <div className="text-[11px] text-muted">{t('IA sans donnée personnelle', 'AI without personal data')}</div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 {[
-                  { src: '/media/digitalexpress-editor.webp', alt: 'ROF Editor' },
-                  { src: '/media/rof-blocs-texte-image.webp', alt: 'ROF Responsive Blocks' },
+                  { src: '/media/digitalexpress-editor.webp', alt: { fr: 'Éditeur de pages du ROF', en: 'ROF page editor' } },
+                  { src: '/media/rof-blocs-texte-image.webp', alt: { fr: 'Bloc texte et image du ROF', en: 'ROF text and image block' } },
                 ].map((thumb) => (
                   <div key={thumb.src} className="overflow-hidden rounded-lg border border-hairline bg-stage">
-                    <img
-                      src={thumb.src}
-                      alt={thumb.alt}
-                      loading="lazy"
-                      className="h-20 w-full object-cover object-top transition-transform duration-300 hover:scale-105"
-                    />
+                    <div className="aspect-square">
+                      <Photo src={thumb.src} alt={pick(thumb.alt)} sizes="(min-width: 1024px) 245px, 44vw" />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -170,16 +165,16 @@ export const AtelierPage: React.FC = () => {
             <div className="mt-6 flex flex-wrap gap-4 border-t border-hairline pt-4">
               <Link
                 to="/projets/digitalexpress-plateforme-ia"
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-pcb hover:underline"
+                className="inline-flex min-h-[28px] items-center gap-1.5 font-mono text-xs font-semibold text-pcb hover:underline"
               >
-                {t('Projet ROF × DigitalExpress (.NET 10)', 'ROF × DigitalExpress (.NET 10) Case Study')}
+                {t('Voir le projet du ROF', 'See the ROF project')}
                 <ArrowRight size={13} />
               </Link>
               <Link
                 to="/projets/saas-solvia"
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-muted hover:text-ink"
+                className="inline-flex min-h-[28px] items-center gap-1.5 font-mono text-xs font-semibold text-muted hover:text-ink"
               >
-                {t("Prospect'iA / Solvia (SaaS Full-Stack)", "Prospect'iA / Solvia (Full-Stack SaaS)")}
+                {t("Voir Prospect'iA / Solvia", "See Prospect'iA / Solvia")}
                 <ArrowUpRight size={13} />
               </Link>
             </div>
@@ -191,10 +186,10 @@ export const AtelierPage: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
             <div>
               <div className="font-mono text-xs uppercase tracking-wider text-pcb">
-                {t('Terrain & Disciplines', 'Passions & Disciplines')}
+                {t('Ce que j’aime faire', 'What I enjoy')}
               </div>
               <h2 className="font-display text-2xl font-bold text-ink">
-                {t("Centres d'intérêt Pro & Perso", 'Technical & Personal Interests')}
+                {t('Centres d’intérêt', 'Interests')}
               </h2>
             </div>
 
@@ -209,7 +204,7 @@ export const AtelierPage: React.FC = () => {
                   interestTab === 'PRO' ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
                 }`}
               >
-                {t('Technique / Pro', 'Technical / Pro')}
+                {t('Technique', 'Technical')}
               </button>
               <button
                 type="button"
@@ -241,11 +236,12 @@ export const AtelierPage: React.FC = () => {
                   }`}
                 >
                   <div className="h-32 overflow-hidden bg-stage">
-                    <img
+                    <Photo
                       src={item.image}
-                      alt={pick(item.title)}
-                      loading="lazy"
-                      className="h-full w-full object-cover opacity-85 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
+                      alt=""
+                      sizes="(min-width: 1024px) 280px, (min-width: 640px) 46vw, 92vw"
+                      crop
+                      className="transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   </div>
                   <div className="p-4">

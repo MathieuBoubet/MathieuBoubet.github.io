@@ -21,7 +21,7 @@ export const SkillsPage: React.FC = () => {
         <div className="mx-auto max-w-editorial px-4 py-10 sm:px-6">
           <div className="space-y-2">
             <div className="font-mono text-xs uppercase tracking-wider text-pcb">
-              {t('4 Piliers GEII · Stack Hardware/Software · Certification', '4 GEII Pillars · Hardware/Software Stack · Certification')}
+              {t('Ce que je sais faire', 'What I can do')}
             </div>
             <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">
               {t('Compétences', 'Skills')}
@@ -53,15 +53,15 @@ export const SkillsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => toggleStack(pillar.id)}
-                      className="inline-flex items-center gap-1 rounded-md border border-hairline bg-paper px-2.5 py-1 font-mono text-[11px] font-medium text-ink transition-colors hover:border-pcb"
+                      className="inline-flex items-center gap-1 rounded-md border border-hairline bg-paper px-2.5 py-1.5 font-mono text-xs font-medium text-ink transition-colors hover:border-pcb"
                     >
                       <Plus
                         size={12}
                         className={`transition-transform ${isOpen ? 'rotate-45 text-pcb' : ''}`}
                       />
                       {isOpen
-                        ? t('Masquer stack', 'Hide stack')
-                        : t(`Stack détaillée (${pillar.fullStack.length})`, `Full stack (${pillar.fullStack.length})`)}
+                        ? t('Masquer les outils', 'Hide the tools')
+                        : t(`Mes outils (${pillar.fullStack[lang].length})`, `My tools (${pillar.fullStack[lang].length})`)}
                     </button>
                   </div>
 
@@ -81,10 +81,10 @@ export const SkillsPage: React.FC = () => {
 
                   {isOpen && (
                     <div className="flex flex-wrap gap-1.5 rounded-lg border border-hairline bg-paper p-3">
-                      {pillar.fullStack.map((tool) => (
+                      {pillar.fullStack[lang].map((tool) => (
                         <span
                           key={tool}
-                          className="rounded border border-hairline bg-surface px-2 py-0.5 font-mono text-[11px] text-ink"
+                          className="rounded border border-hairline bg-surface px-2 py-0.5 font-mono text-xs text-ink"
                         >
                           {tool}
                         </span>
@@ -95,15 +95,15 @@ export const SkillsPage: React.FC = () => {
 
                 {/* Verified Project Evidence Links */}
                 <div className="mt-6 border-t border-hairline pt-4">
-                  <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-muted">
-                    {t('Preuves Vérifiées', 'Verified Evidence')}
+                  <div className="mb-2 font-mono text-xs uppercase tracking-wider text-muted">
+                    {t('Où je m’en suis servi', 'Where I used it')}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {pillar.evidence.map((ev) => (
                       <Link
                         key={ev.slug}
                         to={`/projets/${ev.slug}`}
-                        className="inline-flex items-center gap-1 rounded-md border border-pcb/30 bg-pcb-soft px-2.5 py-1 font-mono text-xs font-medium text-pcb transition-colors hover:bg-pcb hover:text-white"
+                        className="inline-flex items-center gap-1 rounded-md border border-pcb/30 bg-pcb-soft px-2.5 py-1.5 font-mono text-xs font-medium text-pcb transition-colors hover:bg-pcb hover:text-on-accent"
                       >
                         {pick(ev.label)}
                         <ArrowUpRight size={12} />
@@ -134,14 +134,14 @@ export const SkillsPage: React.FC = () => {
               <div>
                 <h2 className="font-display text-xl font-bold text-ink">
                   {t(
-                    'Certification Radioamateur & Preuves Laboratoire',
-                    'Amateur Radio Certification & Lab Proofs'
+                    'Certificat radio, mesure et réparation',
+                    'Radio certificate, measurement and repair'
                   )}
                 </h2>
                 <p className="font-mono text-xs text-muted">
                   {t(
-                    `0${labProofs.length} preuves · certification radioamateur, labo & paillasse`,
-                    `0${labProofs.length} proofs · amateur radio license, lab & workbench`
+                    `Ce que je peux montrer en dehors des projets`,
+                    `What I can show beyond the projects`
                   )}
                 </p>
               </div>
@@ -159,7 +159,7 @@ export const SkillsPage: React.FC = () => {
                   key={proof.code}
                   className="rounded-lg border border-hairline bg-paper p-4"
                 >
-                  <div className="font-mono text-[11px] font-semibold text-copper">{proof.code}</div>
+                  <div className="font-mono text-xs font-semibold text-copper">{proof.code}</div>
                   <h3 className="mt-1 font-display text-base font-bold text-ink">
                     {pick(proof.title)}
                   </h3>

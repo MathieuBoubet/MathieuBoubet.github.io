@@ -82,7 +82,6 @@ export function buildBioelectronicPcbModel(m: StudioMaterials): ProceduralArtifa
     ctx.font = 'bold 24px monospace';
     ctx.fillText('MEANano', 600, 40);
     ctx.font = '18px monospace';
-    ctx.fillText('GNR 2026', 600, 64);
     ctx.fillText('OUTPUT', 402, 436);
     ctx.fillText('UP', 520, 838);
     ctx.fillText('DOWN', 505, 982);
